@@ -1,6 +1,27 @@
 # Architecture and data model
  
 Starting point from the [PRD](prd.md). The C4 diagrams, ERD and class diagram get added here on their curriculum days.
+
+## Folder Layout (Quests)
+
+apps/api/
+  questbank/
+    __init__.py
+    quests/
+      __init__.py
+      router.py        # FastAPI routes: /quests, /today, /occurrences/{id}; HTTP only
+      schemas.py       # Pydantic request and response models (the JSON shapes from docs/api.md)
+      service.py       # QuestService: create_quest, archive, today_for(user)
+      domain.py        # Quest, QuestOccurrence and their rules; no fastapi or sqlalchemy imports
+      repository.py    # QuestRepository, OccurrenceRepository: the only SQL
+      models.py        # SQLAlchemy table classes (match the ERD)
+      task_types.py    # detect_task_type(title): keyword rules (QU-2)
+  tests/
+    __init__.py
+    quests/
+      __init__.py
+      test_domain.py   # fast, no database
+      test_api.py      # endpoint tests against a test database
  
 ## Technical constraints
  
@@ -99,3 +120,193 @@ Streaks, completion %, account balances (the sum of an account's entries), what 
 - Reads only: `memberships` (is the friend in this group?), then for every member with `share_titles` true, their `quest_occurrences` for the week, counting `completed` against the total.
 - Nothing is inserted. The leaderboard is computed (and cached in Redis for 60 seconds from Jan 24), so it can't go out of date.
 - A member with `share_titles` false shows only a percentage, never quest titles. That's a privacy rule the query enforces.
+
+## Context Diagram
+QuestBank is one system, drawn as a single box. Its only users are people: a user on a phone or laptop, and friends who see that user through groups. QuestBank depends on four outside services in v1. The Claude API checks photos and writes recipes and AI plans. LeetCode confirms accepted submissions. wger supplies the exercise catalogue, and Google Calendar syncs events. Any calendar app can subscribe to a user's ICS feed. Errors are reported to Sentry. Two links are planned for later and drawn dashed: an email sender for password resets, and browser push services for reminders. YouTube form videos play in an embedded player in the user's browser, so QuestBank never calls YouTube. There is no payment provider in v1. Money is tracked in QuestBank's own ledger.
+
+```mermaid
+flowchart LR
+    you([Person: user, on phone or laptop]) --> qb[QuestBank]
+    friend([Person: friend in your group]) --> qb
+    qb --> claude[Claude API: photo checks, recipes, AI plans]
+    qb --> lc[LeetCode: accepted submissions]
+    qb --> wger[wger: exercise catalogue]
+    qb --> gcal[Google Calendar: events]
+    qb --> ics[Any calendar's ICS feed]
+    qb -.->|later| email[Email sender: password reset]
+    qb -.->|later| push[Browser push services: reminders]
+    qb --> sentry[Sentry: error reports]
+    you -.->|embedded player| yt[YouTube: form videos]
+```
+
+## Container Diagram
+QuestBank runs as three containers and three data stores. The React PWA is static files served from Vercel or Cloudflare Pages. It calls the FastAPI app over HTTPS with JSON, and it uploads photos straight to S3 using a presigned URL, so large files never pass through the API. The FastAPI app runs as two or more identical copies and handles every user request. The worker service runs background jobs, and a scheduler inside it adds the nightly settle, cleanup and rollover jobs to a queue. That queue is a table in PostgreSQL, not a separate product. PostgreSQL holds all lasting data, Redis holds the cache and the shared rate limits, and S3 holds photos. Both the API and the worker read and write all three stores. The API calls the Claude API and LeetCode during requests. The worker calls the Claude API, Google Calendar and wger, and will call browser push services later. Both send errors to Sentry. Every arrow starts at something that runs code; the data stores never call anything. Where the containers run (load balancer, ECS) is shown in the deployment diagram.
+
+```mermaid
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+flowchart TB
+    subgraph people [People and devices]
+        direction LR
+        you([User])
+        cal([Calendar app])
+    end
+    subgraph qb [QuestBank]
+        direction LR
+        worker[Worker service<br/>+ scheduler]
+        pwa[React PWA<br/>static files]
+        api[FastAPI app<br/>2+ copies]
+    end
+    subgraph below [" "]
+    direction LR
+    subgraph stores [Data stores]
+        direction LR
+        s3[(S3<br/>photos)]
+        db[(PostgreSQL<br/>data + job queue)]
+        redis[(Redis<br/>cache, rate limits)]
+    end
+    subgraph ext [Outside services]
+        direction LR
+        lc[LeetCode<br/>accepted submissions]
+        email[Email sender<br/>password reset, later]
+        claude[Claude API<br/>photo checks, AI plans]
+        sentry[Sentry<br/>error reports]
+        gcal[Google Calendar<br/>event sync]
+        wger[wger<br/>exercise catalogue]
+        push[Browser push<br/>reminders, later]
+    end
+    end
+    you -->|HTTPS| pwa
+    cal -->|ICS feed| api
+    pwa -->|JSON API| api
+    pwa -->|photo upload| s3
+    api --> stores
+    worker --> stores
+    api --> lc
+    api -.-> email
+    api --> claude
+    api --> sentry
+    worker --> claude
+    worker --> sentry
+    worker --> gcal
+    worker --> wger
+    worker -.-> push
+    linkStyle 4,6,7,8,9 stroke:#2f80ed,stroke-width:2px
+    linkStyle 5,10,11,12,13,14 stroke:#e8833a,stroke-width:2px
+    style below fill:none,stroke:none
+```
+
+## Class Diagram
+The class diagram shows the domain classes grouped by module: Quests, Verification, Helpers and Ledger. Interfaces (marked <<interface>>) are the points where new behaviour plugs in without changing old code. A new proof type is a new Verifier, a new helper is a new TaskHelper registered in the HelperRegistry, and a new way to share out money is a new PayoutPolicy. Money is a small immutable value in whole cents that the rest of the ledger is built on. Each LedgerTransaction owns two or more Entries that must sum to zero. The Ledger builds transactions but never edits saved ones. The arrows between modules show what each one needs from Quests: verifiers check a QuestOccurrence, the HelperRegistry reads a Quest's task type, and the Ledger settles occurrences.
+
+```mermaid
+    classDiagram
+    direction TB
+    namespace Quests {
+        class Quest {
+            +title str
+            +task_type str
+            +days_of_week set~int~
+            +is_due_on(day) bool
+        }
+        class QuestOccurrence {
+            +quest_id UUID
+            +local_date date
+            +status str
+            +share Money
+            +can_check_in(today) bool
+            +complete(at, via)
+            +mark_missed()
+            +freeze()
+            +is_settled() bool
+        }
+    }
+    namespace Verification {
+        class Verifier {
+            <<interface>>
+            +verify(occurrence, evidence) VerificationResult
+        }
+        class PhotoVerifier
+        class LeetCodeVerifier
+        class TimerVerifier
+        class VerifierFactory {
+            +for_type(verification_type) Verifier
+        }
+    }
+    namespace Helpers {
+        class TaskHelper {
+            <<interface>>
+            +matches(title) bool
+            +suggest(occurrence, input) HelperView
+        }
+        class GymHelper
+        class InternshipHelper
+        class CookingHelper
+        class GeneralAIHelper
+        class HelperRegistry {
+            +register(helper)
+            +for_task(quest) TaskHelper
+        }
+    }
+    namespace LedgerModule {
+        class Money {
+            +cents int
+            +__add__(other) Money
+            +__sub__(other) Money
+            +split(n) list~Money~
+            +split_weighted(weights) list~Money~
+            +__str__() str
+        }
+        class Entry {
+            +account str
+            +amount Money
+            +direction str
+        }
+        class LedgerTransaction {
+            +kind str
+            +idempotency_key str
+            +entries list~Entry~
+            +is_balanced() bool
+        }
+        class Ledger {
+            +lock(pledge) LedgerTransaction
+            +release(occurrence) LedgerTransaction
+            +hold(occurrence) LedgerTransaction
+            +refund(makeup) LedgerTransaction
+            +forfeit(makeup) LedgerTransaction
+            +balance(entries, account) Money
+        }
+        class PayoutPolicy {
+            <<interface>>
+            +shares(pledge, occurrences) list~Money~
+        }
+        class EqualSplit
+        class WeightedSplit
+    }
+
+    Quest "1" --> "*" QuestOccurrence : happens as
+    QuestOccurrence --> Money : share
+
+    Verifier <|.. PhotoVerifier
+    Verifier <|.. LeetCodeVerifier
+    Verifier <|.. TimerVerifier
+    VerifierFactory ..> Verifier : creates
+    Verifier ..> QuestOccurrence : checks
+
+    TaskHelper <|.. GymHelper
+    TaskHelper <|.. InternshipHelper
+    TaskHelper <|.. CookingHelper
+    TaskHelper <|.. GeneralAIHelper
+    HelperRegistry o-- TaskHelper : falls back to GeneralAIHelper
+    HelperRegistry ..> Quest : reads task_type
+
+    LedgerTransaction *-- "2..*" Entry
+    Entry --> Money
+    Ledger ..> LedgerTransaction : builds
+    Ledger ..> QuestOccurrence : settles
+    PayoutPolicy <|.. EqualSplit
+    PayoutPolicy <|.. WeightedSplit
+    PayoutPolicy ..> Money : returns shares
+```
+
+## Sequence Diagrams
+Please see [this file](./sequence_diagrams.md)

@@ -1,6 +1,6 @@
 # Architecture and data model
  
-Starting point from the [PRD](prd.md). The C4 diagrams, ERD and class diagram get added here on their curriculum days.
+Starting point from the [PRD](../prd.md). The C4 diagrams, ERD and class diagram get added here on their curriculum days.
 
 ## Folder Layout (Quests)
 

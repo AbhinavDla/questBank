@@ -38,7 +38,7 @@ Run Python commands from apps/api (added on Day 7):
 - Occurrence: one task on one local day.
 - Makeup: yesterday's missed task, carried over one day only, merged into today by its task type.
 - at_risk: a missed share held for one day; refunded if the makeup is done, forfeited if not.
-- Rollover: unearned money that gets one more chance in the next pledge.
+- Rollover: forfeited money, always added to the next money pledge. No deadline and no limit on repeats.
 - Freeze day: a day declared in advance that counts as neither done nor missed.
 - Helper: the built-in assistant for a task type (gym, internships, cooking, AI fallback).
 

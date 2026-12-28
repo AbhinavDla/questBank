@@ -82,12 +82,12 @@ Profiles and end-to-end Given/When/Then scenarios are in [personas.md](personas.
 | **Catch-up refund** | Earning back a missed share by finishing its makeup. |
 | **Day completion** | Completed ÷ scheduled occurrences for one day, not counting excused or frozen ones. Decides the screen-time limit. |
 | **Earned back** | Shares from completed occurrences and completed makeups. |
-| **Forfeited** | Shares whose makeup was also missed. At the end of a pledge, forfeited money can **roll over** once into the next pledge if it starts within 7 days; otherwise it's gone for good (the user decides offline what to do with it, e.g. donate it). |
-| **Rollover** | Forfeited money added to the next pledge's locked amount, so it can be earned back one more time. |
+| **Forfeited** | Shares whose makeup was also missed. At the end of a pledge, forfeited money always **rolls over** into the next pledge with a money stake, with no deadline and no limit on how many times. |
+| **Rollover** | Forfeited money added to the next pledge's locked amount, so it can be earned back there. If it's forfeited again, it rolls over again. |
 | **Freeze day** | A day declared ahead of time with no stakes (sick, travel). 2 per month. |
 | **Practice week** | A new user's first 7 days: everything works, but no stakes apply. |
 | **Appeal** | A one-tap override of an AI photo rejection, 3 per month. |
-| **Ledger** | An append-only, double-entry record of every money movement between accounts (`wallet`, `locked`, `at_risk`, `earned_back`, `forfeited`, `rollover_pending`, `gone`). |
+| **Ledger** | An append-only, double-entry record of every money movement between accounts (`wallet`, `locked`, `at_risk`, `earned_back`, `forfeited`, `rollover_pending`). |
 | **Verification tier** | How a check-in is proven: **strong** (live photo + GPS + one-time code + AI check, or an API check), **medium** (in-app timer + photos), **honor**. |
 | **Calibration** | The first-time setup of a photo quest: a reference photo and GPS location of a place, e.g. the library or the gym entrance. |
 | **Settlement** | The nightly job that marks unfinished occurrences as missed, creates their makeups, moves shares to at risk or forfeited, and computes tomorrow's screen-time limit. |
@@ -167,7 +167,7 @@ Every epic, its priority, and where its stories live. Priority key: **Must** = v
  
 ## 10. Open questions
  
-1. **Money that's finally gone:** should the app suggest what to do with it (e.g. "donate to a charity you pick")? *Proposed: track only in v1; show a note.*
+1. **What happens to forfeited money:** *Decided: it always rolls into the next pledge, so no money is ever finally gone (see ST-4).*
 2. **Honor quests in pledges:** allowed with an acknowledgement (current spec) or not allowed at all?
 3. **Gym check-in vs. workout log:** VE-8 flags a gym check-in with no sets logged. Should logging sets be *required* instead? (Stronger proof, more friction.)
 4. **Groups timing:** groups are planned for Jan 18 but stay a stretch in priority. *Proposed: build them on Jan 18 only if M4 finished on time; otherwise spend Jan 18 on polish and move groups after Jan 20.*

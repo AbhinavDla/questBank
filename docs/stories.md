@@ -192,7 +192,7 @@ Priority key: **Must**, **Should**, **Could**, **Stretch**, **Won't**.
  
 **PL-7 End-of-pledge summary (Should)**
 - **Given** a pledge's last day has settled, **when** I open the app, **then** I see a summary card (completion %, earned back, forfeited, makeups done, best streak) and a "Start a new pledge" button pre-filled with the same quests.
-- **Given** the summary shows forfeited money that can roll over, **then** it says "$10.00 can roll into your next pledge until Jan 25" (see ST-4).
+- **Given** the summary shows forfeited money, **then** it says "$10.00 will roll into your next pledge" (see ST-4).
  
 **PL-8 Money stake off**
 - **Given** the money stake is off in my settings, **when** I use the app, **then** money UI (wallet, amounts, shares) is hidden everywhere and quests, check-ins, helpers and the screen-time stake still work.
@@ -255,7 +255,7 @@ Priority key: **Must**, **Should**, **Could**, **Stretch**, **Won't**.
  
 ### ST: Settlement, makeups, catch-up refunds and rollover
  
-**Why:** Missing a quest has to cost something, but one bad day shouldn't wreck a week. A missed task gets one more day as a **makeup**, merged into tomorrow's task so it stays safe and sensible. Doing it earns the money back; skipping it twice makes the loss final.
+**Why:** Missing a quest has to cost something, but one bad day shouldn't wreck a week. A missed task gets one more day as a **makeup**, merged into tomorrow's task so it stays safe and sensible. Doing it earns the money back; skipping it twice forfeits the share, and forfeited money rolls into the next pledge.
  
 **Rules:** see [ST: Settlement, makeups, catch-up refunds and rollover](specs/stakes-and-makeups.md#st-settlement-makeups-catch-up-refunds-and-rollover) in `docs/specs/stakes-and-makeups.md`.
  
@@ -264,7 +264,7 @@ Priority key: **Must**, **Should**, **Could**, **Stretch**, **Won't**.
 | ST-1 | As a user, I want missed occurrences settled automatically each night, so that stakes are real without me doing anything. | Must |
 | ST-2 | As a user, I want a missed task to come back tomorrow as a makeup merged into tomorrow's task, so that one bad day doesn't ruin my week. | Must |
 | ST-3 | As a user, I want my missed money refunded when I finish the makeup, so that catching up is worth it. | Must |
-| ST-4 | As a user, I want forfeited money to roll into my next pledge once, so that I get one more chance to earn it back. | Must |
+| ST-4 | As a user, I want forfeited money to always roll into my next pledge, so that I can keep working to earn it back. | Must |
 | ST-5 | As a user, I want makeups to be safe and sensible for any task (capped counts, no doubled workouts), so that catching up doesn't hurt me. | Must |
 | ST-6 | As a user, I want my pledge to close itself after its last makeups settle, so that all money is accounted for. | Must |
 | ST-7 | As a user with a genuine emergency, I want to end my pledge early, so that I can get my money and screen time back, but only through a process annoying enough that I won't use it casually. | Must |
@@ -289,8 +289,8 @@ Priority key: **Must**, **Should**, **Could**, **Stretch**, **Won't**.
  
 **ST-4 Rollover**
 - **Given** my pledge closed on Jan 18 with $10.00 forfeited, **when** I lock a new $50.00 pledge on Jan 21, **then** the new pledge's locked amount is $60.00 ($50.00 new + $10.00 rolled over) and the preview says so.
-- **Given** 7 days pass after close with no new pledge, **then** the $10.00 moves `rollover_pending → gone` and I see "Your $10.00 rollover expired."
-- **Given** a new pledge with $10.00 rolled over, **when** I forfeit $14.00 in it, **then** $10.00 (the rollover money) goes to `gone` and only $4.00 can roll over again.
+- **Given** my pledge closed with $10.00 forfeited, **when** 30 days pass with no new pledge, **then** the $10.00 is still in `rollover_pending` and I see "$10.00 is waiting for your next pledge."
+- **Given** a new pledge with $10.00 rolled over, **when** I forfeit $14.00 in it and it closes, **then** all $14.00 moves to `rollover_pending` and rolls into the pledge after that.
  
 **ST-5 Safe merges**
 - **Given** Mon Chest+Back missed and Tue Arms, **then** Tue's gym card is "Arms + Chest + Back" with at most 8 suggested exercises.

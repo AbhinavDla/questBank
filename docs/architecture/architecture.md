@@ -28,7 +28,7 @@ apps/api/
 | Layer | Choice |
 |---|---|
 | Backend | Python 3.13, FastAPI, Pydantic, SQLAlchemy 2.0, Alembic |
-| Background work | APScheduler enqueues jobs (nightly settlement per timezone, photo cleanup, rollover expiry) into a Postgres job queue with an outbox; a separate worker service runs them, including AI photo checks |
+| Background work | APScheduler enqueues jobs (nightly settlement per timezone, photo cleanup) into a Postgres job queue with an outbox; a separate worker service runs them, including AI photo checks |
 | Cache and rate limits | Redis (shared across API tasks) |
 | Database | PostgreSQL (Neon in production) |
 | Frontend | React + TypeScript + Vite PWA, TanStack Query, Tailwind + shadcn/ui |
@@ -48,7 +48,7 @@ Superseded by the ERD below (Day 4). Kept as the quick index of tables; where th
 |---|---|
 | `users` | id, email, password_hash, display_name, avatar_url, timezone, units, week_start, money_stake_enabled, hardcore_mode, practice_week_ends_on, theme_preset, theme_mode, diet_prefs, equipment, created_at |
 | `sessions` | id, user_id, expires_at |
-| `ledger_accounts` | id, user_id, kind (`external`, `wallet`, `locked`, `at_risk`, `earned_back`, `forfeited`, `rollover_pending`, `gone`) |
+| `ledger_accounts` | id, user_id, kind (`external`, `wallet`, `locked`, `at_risk`, `earned_back`, `forfeited`, `rollover_pending`) |
 | `ledger_transactions` | id, user_id, kind, idempotency_key (unique), created_at, description |
 | `ledger_entries` | id, transaction_id, account_id, amount_cents (signed) |
 | `pledges` | id, user_id, money_cents (nullable), screen_time_enabled, rollover_cents, rolled_from_pledge_id, starts_on, ends_on, policy, status (`active`, `closing`, `completed`, `unlocked_early`), unlock_requested_at, unlock_reason, idempotency_key |
@@ -82,7 +82,7 @@ See [ER Diagram](./er_diagram.md)
  
 ### Decisions where the starter ERD and the sketch disagreed
  
-- **Ledger account names:** kept the sketch's names (`wallet`, `rollover_pending`, `gone`, plus `external`), because `docs/specs/stakes-and-makeups.md` uses them. The starter's `available` became `wallet`.
+- **Ledger account names:** kept the sketch's names (`wallet`, `rollover_pending`, plus `external`), because `docs/specs/stakes-and-makeups.md` uses them. The starter's `available` became `wallet`. The sketch's `gone` was dropped, because forfeited money always rolls into the next pledge.
 - **Stakes:** no separate `stakes` table. A pledge already says which stakes it has (`money_cents` and `screen_time_enabled`), so a second table would store the same fact twice.
 - **Screen time:** kept the sketch's `screen_time_days`, one row per user per day, instead of the starter's `screen_time_policies`.
 - **Quest schedule:** `days_of_week smallint[]` instead of a JSON `schedule`, because Postgres can check and query an array (`3 = ANY(days_of_week)`) but can't easily constrain free JSON.
@@ -140,7 +140,7 @@ flowchart LR
 ```
 
 ## Container Diagram
-QuestBank runs as three containers and three data stores. The React PWA is static files served from Vercel or Cloudflare Pages. It calls the FastAPI app over HTTPS with JSON, and it uploads photos straight to S3 using a presigned URL, so large files never pass through the API. The FastAPI app runs as two or more identical copies and handles every user request. The worker service runs background jobs, and a scheduler inside it adds the nightly settle, cleanup and rollover jobs to a queue. That queue is a table in PostgreSQL, not a separate product. PostgreSQL holds all lasting data, Redis holds the cache and the shared rate limits, and S3 holds photos. Both the API and the worker read and write all three stores. The API calls the Claude API and LeetCode during requests. The worker calls the Claude API, Google Calendar and wger, and will call browser push services later. Both send errors to Sentry. Every arrow starts at something that runs code; the data stores never call anything. Where the containers run (load balancer, ECS) is shown in the deployment diagram.
+QuestBank runs as three containers and three data stores. The React PWA is static files served from Vercel or Cloudflare Pages. It calls the FastAPI app over HTTPS with JSON, and it uploads photos straight to S3 using a presigned URL, so large files never pass through the API. The FastAPI app runs as two or more identical copies and handles every user request. The worker service runs background jobs, and a scheduler inside it adds the nightly settle and cleanup jobs to a queue. That queue is a table in PostgreSQL, not a separate product. PostgreSQL holds all lasting data, Redis holds the cache and the shared rate limits, and S3 holds photos. Both the API and the worker read and write all three stores. The API calls the Claude API and LeetCode during requests. The worker calls the Claude API, Google Calendar and wger, and will call browser push services later. Both send errors to Sentry. Every arrow starts at something that runs code; the data stores never call anything. Where the containers run (load balancer, ECS) is shown in the deployment diagram.
 
 ```mermaid
 %%{init: {"flowchart": {"curve": "linear"}}}%%

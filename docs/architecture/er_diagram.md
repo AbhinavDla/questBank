@@ -68,13 +68,13 @@ erDiagram
     ledger_accounts {
         uuid id PK
         uuid user_id FK "null only for the shared external account"
-        text kind "external, wallet, locked, at_risk, earned_back, forfeited, rollover_pending, gone"
+        text kind "external, wallet, locked, at_risk, earned_back, forfeited, rollover_pending"
         uuid pledge_id FK "nullable; locked, at_risk, earned_back, forfeited are per pledge"
     }
     ledger_transactions {
         uuid id PK
         uuid user_id FK
-        text kind "deposit, lock, release, hold, refund, forfeit, rollover, expire, unlock_fee, close"
+        text kind "deposit, lock, release, hold, refund, forfeit, rollover, unlock_fee, close"
         text idempotency_key UK "stops double payouts"
         text description "Practice guitar, Wed Jan 7: earned back"
         uuid occurrence_id FK "nullable: which occurrence caused it"

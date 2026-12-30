@@ -17,6 +17,12 @@ This is a learning project: I write the feature code myself.
 - Docker Compose for local development
 
 ## Commands
+Run the whole app from the repo root (added on Day 9):
+- First time: `cp .env.example .env` (Windows PowerShell: `Copy-Item .env.example .env`)
+- Start: `docker compose up --build` (API on http://localhost:8000/docs)
+- Logs: `docker compose logs -f api`
+- Stop: `docker compose down` (add `-v` to also delete the database)
+
 Run Python commands from apps/api (added on Day 7):
 - Install: `uv sync`
 - Tests: `uv run pytest`
@@ -59,23 +65,17 @@ Design:
 - Sequence diagrams: docs/architecture/sequence_diagrams.md
 
 Decisions (docs/adr/):
-- docs/adr/0001-use-a-modular-monolith.md
+- docs/adr/0001-modular-monolith.md
 - docs/adr/0002-PWA-over-native-app.md
 - docs/adr/0003-ledger-over-real payments.md
 - docs/adr/0004-FastAPI-over-SpringBoot.md
 
-Written later, on their own days:
+Specs and planning:
 - Ledger, makeup and rollover rules: docs/specs/stakes-and-makeups.md
-- Security: docs/security/threat-model.md
-- Helper system and each helper: docs/specs/helpers.md
 - Milestones, cut order and risks: docs/roadmap.md
 
+Written later, on their own days:
+- Security: docs/security/threat-model.md
+- Helper system and each helper: docs/specs/helpers.md
+
 Read only the section you need (stories.md has one heading per area); don't load all of docs/.
-
-## Run the app
-
-Run the whole app from the repo root (added on Day 9):
-- First time: `cp .env.example .env` (Windows PowerShell: `Copy-Item .env.example .env`)
-- Start: `docker compose up --build` (API on http://localhost:8000/docs)
-- Logs: `docker compose logs -f api`
-- Stop: `docker compose down` (add `-v` to also delete the database)

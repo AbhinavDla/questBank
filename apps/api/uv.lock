@@ -6,11 +6,6 @@ resolution-markers = [
     "python_full_version < '3.15'",
 ]
 
-[manifest]
-members = [
-    "questbank",
-]
-
 [[package]]
 name = "annotated-doc"
 version = "0.0.7"
@@ -685,7 +680,7 @@ wheels = [
 [[package]]
 name = "questbank"
 version = "0.1.0"
-source = { virtual = "apps/api" }
+source = { virtual = "." }
 dependencies = [
     { name = "fastapi" },
     { name = "pydantic-settings" },

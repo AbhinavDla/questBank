@@ -71,3 +71,11 @@ Written later, on their own days:
 - Milestones, cut order and risks: docs/roadmap.md
 
 Read only the section you need (stories.md has one heading per area); don't load all of docs/.
+
+## Run the app
+
+Run the whole app from the repo root (added on Day 9):
+- First time: `cp .env.example .env` (Windows PowerShell: `Copy-Item .env.example .env`)
+- Start: `docker compose up --build` (API on http://localhost:8000/docs)
+- Logs: `docker compose logs -f api`
+- Stop: `docker compose down` (add `-v` to also delete the database)

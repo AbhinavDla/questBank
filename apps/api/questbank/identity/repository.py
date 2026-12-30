@@ -1,0 +1,67 @@
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from questbank.identity.domain import User
+from questbank.identity.models import UserRow
+
+
+class UserRepository:
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def add(self, user: User) -> None:
+        self._session.add(_to_row(user))
+        self._session.flush()  # send the INSERT now, so a duplicate email fails here
+
+    def get(self, user_id: UUID) -> User | None:
+        row = self._session.get(UserRow, user_id)
+        return _to_domain(row) if row else None
+
+    def get_by_email(self, email: str) -> User | None:
+        stmt = select(UserRow).where(UserRow.email == email.strip().lower())
+        row = self._session.scalars(stmt).one_or_none()
+        return _to_domain(row) if row else None
+
+
+def _to_row(user: User) -> UserRow:
+    return UserRow(
+        id=user.id,
+        email=user.email.strip().lower(),
+        password_hash=user.password_hash,
+        display_name=user.display_name,
+        avatar_url=user.avatar_url,
+        timezone=user.timezone,
+        units=user.units,
+        week_start=user.week_start,
+        money_stake_enabled=user.money_stake_enabled,
+        hardcore_mode=user.hardcore_mode,
+        practice_week_ends_on=user.practice_week_ends_on,
+        equipment=user.equipment,
+        diet_prefs=user.diet_prefs,
+        theme_preset=user.theme_preset,
+        theme_mode=user.theme_mode,
+        created_at=user.created_at,
+    )
+
+
+def _to_domain(row: UserRow) -> User:
+    return User(
+        id=row.id,
+        email=row.email,
+        password_hash=row.password_hash,
+        display_name=row.display_name,
+        avatar_url=row.avatar_url,
+        timezone=row.timezone,
+        units=row.units,
+        week_start=row.week_start,
+        money_stake_enabled=row.money_stake_enabled,
+        hardcore_mode=row.hardcore_mode,
+        practice_week_ends_on=row.practice_week_ends_on,
+        equipment=list(row.equipment),
+        diet_prefs=list(row.diet_prefs),
+        theme_preset=row.theme_preset,
+        theme_mode=row.theme_mode,
+        created_at=row.created_at,
+    )

@@ -17,6 +17,25 @@ jobs:
     name: check
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_USER: questbank
+          POSTGRES_PASSWORD: questbank
+          POSTGRES_DB: questbank
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U questbank"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
+    env:
+      # Fake values: CI only needs something to read. Real secrets never go here.
+      DATABASE_URL: postgresql+psycopg://questbank:questbank@localhost:5432/questbank
+      TEST_DATABASE_URL: postgresql+psycopg://questbank:questbank@localhost:5432/questbank
+      JWT_SECRET: ci-only-not-secret
+      ANTHROPIC_API_KEY: ci-only-not-a-key
     defaults:
       run:
         working-directory: apps/api
@@ -40,6 +59,11 @@ jobs:
 
       - name: Types
         run: uv run mypy questbank tests
+
+      - name: Migrations apply and match the models
+        run: |
+          uv run alembic upgrade head
+          uv run alembic check
 
       - name: Tests
         run: uv run pytest

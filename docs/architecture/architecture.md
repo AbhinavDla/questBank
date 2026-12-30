@@ -2,27 +2,61 @@
  
 Starting point from the [PRD](../prd.md). The C4 diagrams, ERD and class diagram get added here on their curriculum days.
 
-## Folder Layout (Quests)
+## Folder layout
 
-apps/api/
-  questbank/
-    __init__.py
-    quests/
-      __init__.py
-      router.py        # FastAPI routes: /quests, /today, /occurrences/{id}; HTTP only
-      schemas.py       # Pydantic request and response models (the JSON shapes from docs/api.md)
-      service.py       # QuestService: create_quest, archive, today_for(user)
-      domain.py        # Quest, QuestOccurrence and their rules; no fastapi or sqlalchemy imports
-      repository.py    # QuestRepository, OccurrenceRepository: the only SQL
-      models.py        # SQLAlchemy table classes (match the ERD)
-      task_types.py    # detect_task_type(title): keyword rules (QU-2)
-  tests/
-    __init__.py
-    quests/
-      __init__.py
-      test_domain.py   # fast, no database
-      test_api.py      # endpoint tests against a test database
- 
+The repo root holds the two apps and the files that start them. Inside the API, every module (`identity`, `ledger`, `quests`, `verification`, and later `helpers`) follows the same pattern as `quests/` below. A module only gets the files it needs, on the day it's built.
+
+```text
+questBank/
+  docker-compose.yml     # starts the API and Postgres (Day 9)
+  .env.example           # fake config values; copy to .env, which is git-ignored
+  apps/
+    api/
+      Dockerfile
+      .dockerignore
+      pyproject.toml
+      uv.lock
+      questbank/
+        __init__.py
+        main.py          # creates the FastAPI app and includes each module's router
+        settings.py      # Settings: config read from environment variables
+        identity/        # users, sign-up, login, sessions, profile
+          __init__.py
+        ledger/          # Money, ledger transactions, balances
+          __init__.py
+          money.py
+        quests/          # quests, occurrences, Today
+          __init__.py
+          router.py      # FastAPI routes: /quests, /today, /occurrences/{id}; HTTP only
+          schemas.py     # Pydantic request and response models (the JSON shapes from docs/api.md)
+          service.py     # QuestService: create_quest, archive, today_for(user)
+          domain.py      # Quest, QuestOccurrence and their rules; no fastapi or sqlalchemy imports
+          repository.py  # QuestRepository, OccurrenceRepository: the only SQL
+          models.py      # SQLAlchemy table classes (match the ERD)
+          task_types.py  # detect_task_type(title): keyword rules (QU-2)
+        verification/    # check-ins: verifiers and challenges
+          __init__.py
+      tests/             # mirrors questbank/: one folder per module
+        __init__.py
+        test_health.py
+        test_settings.py
+        ledger/
+          __init__.py
+          test_money.py
+        quests/
+          __init__.py
+          test_domain.py # fast, no database
+          test_api.py    # endpoint tests against a test database
+    web/                 # React PWA (from Day 14)
+```
+
+**Rules every module follows**
+
+- `domain.py` never imports FastAPI or SQLAlchemy, so its tests run with no database.
+- `repository.py` is the only place that runs SQL for that module.
+- `router.py` only translates HTTP to service calls and back.
+- One module uses another only through that module's service, never its tables.
+
 ## Technical constraints
  
 | Layer | Choice |

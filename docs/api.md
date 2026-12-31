@@ -7,7 +7,7 @@ The contract between the React app and the FastAPI server. Every Must story in [
 - **Base URL:** `/` in development (`http://localhost:8000`), `https://api.<your-domain>` in production. No version prefix in v1; if a breaking change is ever needed, add `/v2` for the changed routes.
 - **Format:** JSON in and out (`Content-Type: application/json`), except photo uploads, which use `multipart/form-data`.
 - **Names:** paths are plural nouns in kebab-case (`/screen-time-policy`); JSON fields are `snake_case`.
-- **Auth:** login sets an `HttpOnly`, `Secure`, `SameSite=Lax` session cookie. Every route except `/auth/register`, `/auth/login` and `/health` requires it. No cookie or an expired one gives `401`.
+- **Auth:** login sets an `HttpOnly`, `Secure`, `SameSite=Lax` session cookie. Every route except `/auth/singup`, `/auth/login` and `/health` requires it. No cookie or an expired one gives `401`.
 - **Ownership:** asking for another user's resource returns `404`, not `403`, so the API never confirms that someone else's ID exists. `403` is used only when you can see a thing but aren't allowed to do the action (for example a non-owner editing a group).
 - **Money:** always integer cents (`amount_cents: 6000`), never floats. The client formats it.
 - **Dates and times:** a calendar day is `YYYY-MM-DD` in the user's timezone (`local_date`). An instant is ISO 8601 in UTC (`2026-12-21T17:05:00Z`).
@@ -43,7 +43,7 @@ The contract between the React app and the FastAPI server. Every Must story in [
  
 | Method | Path | Who | Request | Success | Errors | Story |
 | --- | --- | --- | --- | --- | --- | --- |
-| POST | /auth/register | anyone | email, password, display_name, timezone | 201 user, sets session cookie | 409 `email_taken`, 422 | AUTH-1 |
+| POST | /auth/signup | anyone | email, password, display_name, timezone | 201 user, sets session cookie | 409 `email_taken`, 422 | AUTH-1 |
 | POST | /auth/login | anyone | email, password | 200 user, sets session cookie (30-day sliding expiry) | 401 `bad_credentials`, 429 | AUTH-2, AUTH-4 |
 | POST | /auth/logout | logged in | none | 204, clears cookie and deletes the session row | 401 | AUTH-3 |
 | GET | /me | logged in | none | 200 user with settings | 401 | PRO-1, AUTH-8 |

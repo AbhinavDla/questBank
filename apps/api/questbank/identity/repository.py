@@ -1,10 +1,11 @@
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from questbank.identity.domain import Session as UserSession
 from questbank.identity.domain import User
-from questbank.identity.models import UserRow
+from questbank.identity.models import SessionRow, UserRow
 
 
 class UserRepository:
@@ -23,6 +24,51 @@ class UserRepository:
         stmt = select(UserRow).where(UserRow.email == email.strip().lower())
         row = self._session.scalars(stmt).one_or_none()
         return _to_domain(row) if row else None
+
+    def update_profile(self, user: User) -> None:
+        row = self._session.get_one(UserRow, user.id)
+        row.display_name = user.display_name
+        row.timezone = user.timezone
+        self._session.flush()
+
+
+class SessionRepository:
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def add(self, user_session: UserSession) -> None:
+        self._session.add(
+            SessionRow(
+                id=user_session.id,
+                user_id=user_session.user_id,
+                token_hash=user_session.token_hash,
+                expires_at=user_session.expires_at,
+                created_at=user_session.created_at,
+            )
+        )
+        self._session.flush()
+
+    def get_by_token_hash(self, token_hash: str) -> UserSession | None:
+        stmt = select(SessionRow).where(SessionRow.token_hash == token_hash)
+        row = self._session.scalars(stmt).one_or_none()
+        if row is None:
+            return None
+        return UserSession(
+            id=row.id,
+            user_id=row.user_id,
+            token_hash=row.token_hash,
+            expires_at=row.expires_at,
+            created_at=row.created_at,
+        )
+
+    def save_expiry(self, user_session: UserSession) -> None:
+        row = self._session.get_one(SessionRow, user_session.id)
+        row.expires_at = user_session.expires_at
+        self._session.flush()
+
+    def delete(self, session_id: UUID) -> None:
+        self._session.execute(delete(SessionRow).where(SessionRow.id == session_id))
+        self._session.flush()
 
 
 def _to_row(user: User) -> UserRow:

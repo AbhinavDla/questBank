@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from uuid import UUID, uuid4
 
 
@@ -21,3 +21,28 @@ class User:
     theme_preset: str = "default"
     theme_mode: str = "system"
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+
+
+SESSION_LIFETIME = timedelta(days=30)
+
+
+@dataclass
+class Session:
+    user_id: UUID
+    token_hash: str
+    expires_at: datetime
+    id: UUID = field(default_factory=uuid4)
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+
+    @classmethod
+    def start(cls, user_id: UUID, token_hash: str, now: datetime) -> "Session":
+        return cls(
+            user_id=user_id, token_hash=token_hash, expires_at=now + SESSION_LIFETIME
+        )
+
+    def is_expired(self, now: datetime) -> bool:
+        return now >= self.expires_at
+
+    def slide(self, now: datetime) -> None:
+        """Sliding expiry: every use pushes the end 30 days past now."""
+        self.expires_at = now + SESSION_LIFETIME

@@ -1,0 +1,29 @@
+class AppError(Exception):
+    """An error the API turns into {"error": {"code": ..., "message": ...}}."""
+
+    status_code = 400
+    code = "bad_request"
+    message = "Something went wrong"
+
+    def __init__(self, message: str | None = None) -> None:
+        super().__init__(message or self.message)
+        if message is not None:
+            self.message = message
+
+
+class NotAuthenticated(AppError):
+    status_code = 401
+    code = "not_authenticated"
+    message = "Log in to continue"
+
+
+class NotFound(AppError):
+    status_code = 404
+    code = "not_found"
+    message = "Not found"
+
+
+class Conflict(AppError):
+    status_code = 409
+    code = "conflict"
+    message = "That conflicts with the current state"

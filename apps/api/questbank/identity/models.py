@@ -5,6 +5,7 @@ from sqlalchemy import (
     ARRAY,
     CheckConstraint,
     DateTime,
+    ForeignKey,
     SmallInteger,
     String,
     Text,
@@ -41,6 +42,20 @@ class UserRow(Base):
     diet_prefs: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
     theme_preset: Mapped[str] = mapped_column(Text, server_default="default")
     theme_mode: Mapped[str] = mapped_column(Text, server_default="system")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class SessionRow(Base):
+    __tablename__ = "sessions"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    token_hash: Mapped[str] = mapped_column(Text, unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

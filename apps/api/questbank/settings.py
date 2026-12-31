@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     database_url: str
     jwt_secret: SecretStr
     anthropic_api_key: SecretStr
+    session_cookie_secure: bool = True
 
 
 @lru_cache

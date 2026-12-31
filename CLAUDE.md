@@ -33,7 +33,7 @@ Run Python commands from apps/api (added on Day 7):
 - Money is integer cents, never floats.
 - Times are stored in UTC; convert to the user's time zone only for display and day boundaries.
 - Branches: feat/<ticket number>-<short-name>. Commits: Conventional Commits.
-- Every endpoint has tests for success, 401 (not logged in) and 403 (not yours).
+- Every endpoint has tests for success, 401 (not logged in) and 403 (not in your allowed permissions).
 - Ledger rows are never edited or deleted. Every money change is a balanced transaction
   with an idempotency key.
 - main is protected: every change goes through a PR. A PR closes its issue with `Closes #<n>`.

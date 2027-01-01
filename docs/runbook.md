@@ -3,11 +3,30 @@
 What to do when something is wrong. Short steps, because you'll read this under stress.
 Stop the damage first. Find the cause afterwards.
 
+## Which alarms, and what each one means
+
+| Alarm | Probably | First step |
+| --- | --- | --- |
+| More than 1% of requests fail for 5 minutes | A bad release, or the database is away | Roll back, then look |
+| 95% slower than 300 ms for 10 minutes | Waiting for database connections | Compare CPU with the time requests take |
+| `jobs_dead` above 0 | One job failed five times | Read its `last_error`, see below |
+| `oldest_job_seconds` above 600 | The worker is down | Look at the worker's logs, restart it |
+
+The last two come from the worker itself, as a log line every minute. If that line stops coming, the
+worker is down as well, so let the alarm treat missing data as bad.
+
+A dead job, and how to try it again after the cause is fixed:
+
+```sql
+SELECT id, kind, payload, last_error FROM jobs WHERE status = 'dead';
+UPDATE jobs SET status = 'ready', attempts = 0, run_at = now() WHERE id = '...';
+```
+
 ## Roll back production
 
 1. Find the last good commit: GitHub, Actions, Deploy, the last green production run.
 2. Re-run its production job and approve it. The image is still in ECR, so nothing is rebuilt.
-3. Check `https://<api>/health`, then log in from a phone.
+3. Check `https://<api>/health/ready`, then log in from a phone.
 4. Tell people, and open an issue with the bad commit.
 
 The database is **not** rolled back. If the bad release had a migration, read the next part.

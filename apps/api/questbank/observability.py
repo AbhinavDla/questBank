@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 import time
 from contextvars import ContextVar
 from datetime import UTC, datetime
@@ -9,6 +10,7 @@ from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 request_id_var: ContextVar[str] = ContextVar("request_id", default="-")
+INSTANCE = os.environ.get("HOSTNAME", "local")  # in a container: its ID
 access_log = logging.getLogger("questbank.access")
 
 
@@ -22,6 +24,7 @@ class JsonFormatter(logging.Formatter):
             "logger": record.name,
             "message": record.getMessage(),
             "request_id": request_id_var.get(),
+            "instance": INSTANCE,
             **getattr(record, "fields", {}),
         }
         if record.exc_info:

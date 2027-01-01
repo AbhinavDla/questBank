@@ -42,7 +42,7 @@ jobs:
           execution-role-arn: ${{ vars.ECS_EXECUTION_ROLE }}
           infrastructure-role-arn: ${{ vars.ECS_INFRASTRUCTURE_ROLE }}
           container-port: 8000
-          health-check-path: /health
+          health-check-path: /health/ready
           cpu: "256"
           memory: "512"
           min-task-count: 1

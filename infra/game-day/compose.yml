@@ -1,0 +1,16 @@
+# Two copies of the API behind a load balancer, to break on purpose.
+#   docker compose -f docker-compose.yml -f infra/game-day/compose.yml up --build
+services:
+  api:
+    ports: !reset []
+    deploy:
+      replicas: 2
+    environment:
+      SESSION_COOKIE_SECURE: "false" # for the load test, which uses plain HTTP
+    command: uvicorn questbank.main:app --host 0.0.0.0 --port 8000 --no-access-log --timeout-graceful-shutdown 20
+  lb:
+    image: nginx:1.31
+    ports: ["8000:80"]
+    volumes:
+      - ./infra/game-day/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [api]

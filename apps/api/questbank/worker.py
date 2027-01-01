@@ -6,11 +6,14 @@ python -m questbank.worker
 import logging
 import signal
 import threading
+import time
 from types import FrameType
 
 from sqlalchemy import create_engine
 
 from questbank.db import SessionLocal
+from questbank.identity.service import utc_now
+from questbank.jobs.metrics import report
 from questbank.jobs.queue import run_one
 from questbank.jobs.scheduler import run_scheduler
 from questbank.observability import configure_logging
@@ -36,7 +39,12 @@ def main() -> None:
     scheduler.start()
     handlers = job_handlers(SessionLocal)
     log.info("worker started")
+    next_report = 0.0
     while not stop.is_set():
+        if time.monotonic() >= next_report:
+            next_report = time.monotonic() + 60
+            with SessionLocal() as db:
+                report(db, utc_now())
         if not run_one(SessionLocal, handlers):
             stop.wait(1)  # the queue is empty; SIGTERM wakes us at once
     scheduler.join(timeout=5)

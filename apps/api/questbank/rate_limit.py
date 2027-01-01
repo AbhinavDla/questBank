@@ -47,7 +47,12 @@ class RateLimiter:
         """0 if allowed, otherwise the seconds to wait."""
         if self._script is None:
             return 0  # no Redis, no limits: local development
-        args: list[str | float] = [self._clock(), self._window, self._limit, str(uuid4())]
+        args: list[str | float] = [
+            self._clock(),
+            self._window,
+            self._limit,
+            str(uuid4()),
+        ]
         return int(self._script(keys=[f"limit:{self._name}:{key}"], args=args))
 
     def enforce(self, key: str) -> None:

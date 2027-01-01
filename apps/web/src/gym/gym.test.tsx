@@ -9,6 +9,7 @@ import { show } from "../test/render";
 import { server } from "../test/server";
 import { gymKey, type GymView, type NewSet } from "./api";
 import { FormVideo } from "./FormVideo";
+import type { Occurrence } from "../api/client";
 import { useAddSet } from "./useAddSet";
 import { describeSets, parseWeight } from "./weights";
 
@@ -46,7 +47,7 @@ test("last time's numbers, and the set for today is one tap", async () => {
       );
     }),
   );
-  show(<Helper occurrenceId="o" />);
+  show(<Helper occurrence={{ id: "o" } as Occurrence} />);
   expect(await screen.findByText(/70 lb × 12, 12, 12/)).toBeVisible();
   expect(screen.getByText(/Try 75 lb today/)).toBeVisible();
   await userEvent.click(screen.getByRole("button", { name: "Add set" }));
@@ -57,7 +58,7 @@ test("last time's numbers, and the set for today is one tap", async () => {
 
 test("nonsense in the weight field stays on the phone", async () => {
   server.use(http.get("*/occurrences/o/helper", () => HttpResponse.json(view)));
-  show(<Helper occurrenceId="o" />);
+  show(<Helper occurrence={{ id: "o" } as Occurrence} />);
   const weight = await screen.findByLabelText(/weight in lb/);
   await userEvent.clear(weight);
   await userEvent.type(weight, "-5");

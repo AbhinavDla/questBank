@@ -132,13 +132,16 @@ Rejections are `202` with `status: "rejected"`, not `4xx`: the request was valid
 | GET | /exercises/{id}/history | logged in | none | 200 each day you did it, with an estimated one-rep max | 404 | GYM-4, GYM-7 |
 | GET | /me/records | logged in | none | 200 your best set of each exercise | 401 | GYM-7 |
 | GET | /me/workouts | logged in | none | 200 your last 100 workouts | 401 | GYM-10 |
-| GET | /job-sources | logged in | `?role_type=` | 200 sources | 401 | JOB-1 |
-| POST | /occurrences/{id}/applications | owner | company, role, url | 201 application, count and target (completes the occurrence at the target) | 404, 409 `duplicate_application`, 422 `url_invalid` | JOB-2, JOB-3 |
-| DELETE | /applications/{id} | owner | none | 204 (no clawback after completion) | 404 | JOB-2 |
-| POST | /occurrences/{id}/recipe-suggestions | owner | quiz answers, or `{"skip": true}` | 200 3 recipes (cached per occurrence and answers) | 404, 502 falls back to quick picks in the body | COOK-1, COOK-2 |
-| GET | /recipes/{id} | logged in | none | 200 recipe with ingredients and steps | 404 | COOK-3 |
-| POST | /occurrences/{id}/ai-plan | owner | none | 200 plan and checklist (cached) | 404 | AI-1 |
-| PATCH | /occurrences/{id}/ai-plan/items/{item_id} | owner | checked | 200 item | 404 | AI-2 |
+| POST | /me/coach | logged in | question | 200 an answer from your own lifts | 422, 429 `ai_limit`, 503 `ai_unavailable` | none |
+| POST | /occurrences/{id}/applications | owner | company, role, url | 201 the internships view (completes the task at the target) | 404, 409 `duplicate_application`, 409 `not_today`, 422 | JOB-2, JOB-3 |
+| GET | /me/applications | logged in | none | 200 all your applications | 401 | JOB-4 |
+| PATCH | /applications/{id} | owner | status | 200 application | 404, 422 | JOB-4 |
+| DELETE | /applications/{id} | owner | none | 204 (takes nothing back after completion) | 404 | JOB-2 |
+| POST | /occurrences/{id}/recipes | owner | craving, minutes, fridge, again | 200 the cooking view. `sorry: true` when Claude couldn't help | 404, 409 `no_more_ideas`, 429 `ai_limit` | COOK-1, HE-3 |
+| POST | /me/recipes | logged in | a recipe | 201 your saved recipes | 401, 422 | COOK-4 |
+| DELETE | /me/recipes/{id} | owner | none | 204 | 404 | COOK-4 |
+| POST | /occurrences/{id}/plan | owner | none | 200 the general view with a new plan | 404, 409 `no_more_ideas`, 422 `no_plan`, 429 `ai_limit`, 503 `ai_unavailable` | AI-1, AI-3, HE-3 |
+| PATCH | /occurrences/{id}/plan/steps/{number} | owner | done | 200 the general view | 404 | AI-2 |
  
 Should and Stretch stories (calendar import, groups, leaderboards, freeze days, appeals, LeetCode, focus timer) get their rows on the days they're built.
  

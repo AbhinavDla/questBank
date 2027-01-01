@@ -30,9 +30,14 @@ export function ProfilePage() {
       <ProfileForm user={me.data} />
       <FreezeDays />
       <h2>Your history</h2>
-      <p>
-        <Link to="/workouts">Workouts and records</Link>
-      </p>
+      <ul className="grid gap-3">
+        <li>
+          <Link to="/workouts">Workouts and records</Link>
+        </li>
+        <li>
+          <Link to="/applications">Applications</Link>
+        </li>
+      </ul>
     </>
   );
 }

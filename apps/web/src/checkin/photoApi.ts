@@ -12,11 +12,13 @@ type FormOf<Path extends keyof paths> = paths[Path] extends {
   : never;
 
 /** Photos go as a form, because JSON can't hold bytes. */
-function asForm(photo: Blob, place: Place, rest: Record<string, string> = {}) {
+function asForm(photo: Blob, place?: Place, rest: Record<string, string> = {}) {
   const form = new FormData();
   form.set("photo", photo, "photo.jpg");
-  form.set("latitude", String(place.latitude));
-  form.set("longitude", String(place.longitude));
+  if (place) {
+    form.set("latitude", String(place.latitude));
+    form.set("longitude", String(place.longitude));
+  }
   for (const [name, value] of Object.entries(rest)) form.set(name, value);
   return form as unknown;
 }
@@ -37,7 +39,7 @@ export async function getCode(occurrenceId: string) {
   return (await api.POST("/verifications/challenges", { body })).data!;
 }
 
-export async function sendPhoto(challenge: Challenge, photo: Blob, place: Place) {
+export async function sendPhoto(challenge: Challenge, photo: Blob, place?: Place) {
   const rest = { challenge_id: challenge.id, code: challenge.code };
   const body = asForm(photo, place, rest) as FormOf<"/verifications">;
   return (await api.POST("/verifications", { body })).data!;

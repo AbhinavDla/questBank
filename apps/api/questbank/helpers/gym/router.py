@@ -3,12 +3,16 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
 
+from questbank.helpers.claude import MaybeClaude
+from questbank.helpers.gym.coach import ask_coach
 from questbank.helpers.gym.schemas import (
+    AnswerOut,
     ExerciseIn,
     ExerciseOut,
     GymView,
     Muscle,
     ProgressPoint,
+    QuestionIn,
     RecordOut,
     SavedSetOut,
     SetIn,
@@ -86,3 +90,10 @@ def records(user: CurrentUser, gym: Gym) -> list[RecordOut]:
 @router.get("/me/workouts")
 def workouts(user: CurrentUser, gym: Gym) -> list[WorkoutOut]:
     return gym.workouts(user)
+
+
+@router.post("/me/coach")
+def coach(
+    body: QuestionIn, user: CurrentUser, gym: Gym, claude: MaybeClaude
+) -> AnswerOut:
+    return AnswerOut(answer=ask_coach(gym, claude, user, body.question))

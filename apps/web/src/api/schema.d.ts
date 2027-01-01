@@ -717,6 +717,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/occurrences/{occurrence_id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make Plan
+         * @description Call it again for another plan.
+         */
+        post: operations["make_plan_occurrences__occurrence_id__plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/occurrences/{occurrence_id}/plan/steps/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Tick Step */
+        patch: operations["tick_step_occurrences__occurrence_id__plan_steps__number__patch"];
+        trace?: never;
+    };
     "/occurrences/{occurrence_id}/workout": {
         parameters: {
             query?: never;
@@ -838,6 +875,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/coach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Coach */
+        post: operations["coach_me_coach_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/occurrences/{occurrence_id}/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Log Application */
+        post: operations["log_application_occurrences__occurrence_id__applications_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Applications */
+        get: operations["applications_me_applications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/applications/{application_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Application */
+        delete: operations["delete_application_applications__application_id__delete"];
+        options?: never;
+        head?: never;
+        /** Change Application */
+        patch: operations["change_application_applications__application_id__patch"];
+        trace?: never;
+    };
+    "/occurrences/{occurrence_id}/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Suggest Recipes */
+        post: operations["suggest_recipes_occurrences__occurrence_id__recipes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save Recipe */
+        post: operations["save_recipe_me_recipes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/recipes/{recipe_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Forget Recipe */
+        delete: operations["forget_recipe_me_recipes__recipe_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health/live": {
         parameters: {
             query?: never;
@@ -907,10 +1064,56 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnswerOut */
+        AnswerOut: {
+            /** Answer */
+            answer: string;
+        };
         /** AppealOut */
         AppealOut: {
             /** Left This Month */
             left_this_month: number;
+        };
+        /** ApplicationIn */
+        ApplicationIn: {
+            /** Company */
+            company: string;
+            /** Role */
+            role: string;
+            /** Url */
+            url: string;
+        };
+        /** ApplicationOut */
+        ApplicationOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Company */
+            company: string;
+            /** Role */
+            role: string;
+            /** Url */
+            url: string;
+            /**
+             * Applied On
+             * Format: date
+             */
+            applied_on: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "applied" | "interview" | "offer" | "rejected";
+        };
+        /** ApplicationPatch */
+        ApplicationPatch: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "applied" | "interview" | "offer" | "rejected";
         };
         /** Body_calibrate_quests__quest_id__calibration_post */
         Body_calibrate_quests__quest_id__calibration_post: {
@@ -939,9 +1142,9 @@ export interface components {
              */
             photo: string;
             /** Latitude */
-            latitude: number;
+            latitude?: number | null;
             /** Longitude */
-            longitude: number;
+            longitude?: number | null;
         };
         /** Body_suggest_calendar_suggestions_post */
         Body_suggest_calendar_suggestions_post: {
@@ -993,6 +1196,28 @@ export interface components {
             instruction: string;
             /** Expires In Seconds */
             expires_in_seconds: number;
+        };
+        /** CookingView */
+        CookingView: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "cooking";
+            /** Diet */
+            diet: string[];
+            quiz: components["schemas"]["Quiz"] | null;
+            /** Ideas */
+            ideas: components["schemas"]["Recipe"][];
+            /**
+             * Sorry
+             * @default false
+             */
+            sorry: boolean;
+            /** Quick Picks */
+            quick_picks: components["schemas"]["Recipe"][];
+            /** Saved */
+            saved: components["schemas"]["SavedRecipe"][];
         };
         /** DepositIn */
         DepositIn: {
@@ -1065,6 +1290,7 @@ export interface components {
             kind: "general";
             /** Tips */
             tips: string[];
+            plan: components["schemas"]["Plan"] | null;
         };
         /** GuessOut */
         GuessOut: {
@@ -1106,6 +1332,24 @@ export interface components {
             /** Sentence */
             sentence: string;
         };
+        /** InternshipsView */
+        InternshipsView: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "internships";
+            /** Target */
+            target: number;
+            /** Count */
+            count: number;
+            /** Done */
+            done: boolean;
+            /** Applications */
+            applications: components["schemas"]["ApplicationOut"][];
+            /** Sources */
+            sources: components["schemas"]["SourceOut"][];
+        };
         /** LimitDayOut */
         LimitDayOut: {
             /**
@@ -1115,6 +1359,13 @@ export interface components {
             day: string;
             /** Limit Minutes */
             limit_minutes: number | null;
+        };
+        /** Link */
+        Link: {
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
         };
         /** LoginIn */
         LoginIn: {
@@ -1203,6 +1454,20 @@ export interface components {
             items: components["schemas"]["TransactionOut"][];
             /** Next Cursor */
             next_cursor: string | null;
+        };
+        /** Plan */
+        Plan: {
+            /** Steps */
+            steps: components["schemas"]["Step"][];
+            /** Links */
+            links: components["schemas"]["Link"][];
+            /**
+             * Proof
+             * @enum {string}
+             */
+            proof: "photo" | "timer" | "honor";
+            /** Proof Reason */
+            proof_reason: string;
         };
         /** PlannedExercise */
         PlannedExercise: {
@@ -1478,6 +1743,71 @@ export interface components {
             /** Target Count */
             target_count?: number | null;
         };
+        /** QuestionIn */
+        QuestionIn: {
+            /** Question */
+            question: string;
+        };
+        /** Quiz */
+        Quiz: {
+            /**
+             * Craving
+             * @default
+             */
+            craving: string;
+            /**
+             * Minutes
+             * @default 30
+             */
+            minutes: number;
+            /**
+             * Fridge
+             * @default
+             */
+            fridge: string;
+        };
+        /** Recipe */
+        Recipe: {
+            /** Title */
+            title: string;
+            /**
+             * Minutes
+             * @description Total time, with preparation
+             */
+            minutes: number;
+            /** Ingredients */
+            ingredients: string[];
+            /** Steps */
+            steps: string[];
+            /**
+             * Why It Fits
+             * @description One short sentence
+             */
+            why_it_fits: string;
+        };
+        /** RecipesIn */
+        RecipesIn: {
+            /**
+             * Craving
+             * @default
+             */
+            craving: string;
+            /**
+             * Minutes
+             * @default 30
+             */
+            minutes: number;
+            /**
+             * Fridge
+             * @default
+             */
+            fridge: string;
+            /**
+             * Again
+             * @default false
+             */
+            again: boolean;
+        };
         /** RecordOut */
         RecordOut: {
             /**
@@ -1510,6 +1840,15 @@ export interface components {
             display_name: string;
             /** Timezone */
             timezone: string;
+        };
+        /** SavedRecipe */
+        SavedRecipe: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            recipe: components["schemas"]["Recipe"];
         };
         /** SavedSetOut */
         SavedSetOut: {
@@ -1556,6 +1895,17 @@ export interface components {
             /** Reps */
             reps: number;
         };
+        /** SourceOut */
+        SourceOut: {
+            /** Name */
+            name: string;
+            /** About */
+            about: string;
+            /** Url */
+            url: string;
+            /** Roles */
+            roles: string[];
+        };
         /** StatsOut */
         StatsOut: {
             /** Percent */
@@ -1564,6 +1914,16 @@ export interface components {
             current_streak: number;
             /** Best Streak */
             best_streak: number;
+        };
+        /** Step */
+        Step: {
+            /** Text */
+            text: string;
+            /**
+             * Done
+             * @default false
+             */
+            done: boolean;
         };
         /** SuggestionOut */
         SuggestionOut: {
@@ -1605,6 +1965,11 @@ export interface components {
          * @enum {string}
          */
         TaskType: "gym" | "internships" | "cooking" | "general";
+        /** TickIn */
+        TickIn: {
+            /** Done */
+            done: boolean;
+        };
         /** TimerOut */
         TimerOut: {
             /**
@@ -1693,6 +2058,8 @@ export interface components {
             money_stake_enabled: boolean;
             /** Hardcore Mode */
             hardcore_mode: boolean;
+            /** Ai Enabled */
+            ai_enabled?: boolean;
             /**
              * Created At
              * Format: date-time
@@ -3365,7 +3732,78 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GymView"] | components["schemas"]["GeneralView"];
+                    "application/json": components["schemas"]["GymView"] | components["schemas"]["InternshipsView"] | components["schemas"]["CookingView"] | components["schemas"]["GeneralView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    make_plan_occurrences__occurrence_id__plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                occurrence_id: string;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneralView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tick_step_occurrences__occurrence_id__plan_steps__number__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                occurrence_id: string;
+                number: number;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TickIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneralView"];
                 };
             };
             /** @description Validation Error */
@@ -3673,6 +4111,280 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["WorkoutOut"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    coach_me_coach_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnswerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    log_application_occurrences__occurrence_id__applications_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                occurrence_id: string;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternshipsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    applications_me_applications_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_application_applications__application_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_application_applications__application_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_recipes_occurrences__occurrence_id__recipes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                occurrence_id: string;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CookingView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_recipe_me_recipes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Recipe"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedRecipe"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    forget_recipe_me_recipes__recipe_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recipe_id: string;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

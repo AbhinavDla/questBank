@@ -9,7 +9,7 @@ from math import ceil
 from uuid import UUID, uuid4
 
 import anthropic
-from anthropic.types import MessageParam, TextBlockParam
+from anthropic.types import Message, MessageParam, TextBlockParam, ToolUnionParam
 from anthropic.types.image_block_param import ImageBlockParam
 from pydantic import BaseModel
 from sqlalchemy import DateTime, ForeignKey, Text, func
@@ -26,6 +26,7 @@ PRICES = {
     "claude-sonnet-5-6": (2.00, 10.00),
     "claude-opus-5-6": (4.00, 20.00),
 }
+SEARCH_MILLIONTHS = 10_000  # a web search costs one cent
 
 
 class ClaudeUnavailable(Exception):
@@ -98,18 +99,57 @@ class Claude:
     ) -> Answer:
         """An answer in exactly this shape, or ClaudeUnavailable."""
         message: MessageParam = {"role": "user", "content": content}
-        try:
-            response = self._client.messages.parse(
+        response = self._paid(
+            purpose,
+            user_id,
+            lambda: self._client.messages.parse(
                 model=self._model,
                 max_tokens=16000,
                 system=system,
                 messages=[message],
                 output_config={"effort": "medium"},
                 output_format=shape,
-            )
+            ),
+        )
+        # A refusal or a cut-off answer is a 200, so check before reading it.
+        if response.stop_reason != "end_turn" or response.parsed_output is None:
+            raise ClaudeUnavailable(f"stopped: {response.stop_reason}")
+        return response.parsed_output
+
+    def talk(
+        self,
+        purpose: str,
+        user_id: UUID | None,
+        system: str,
+        messages: list[MessageParam],
+        tools: list[ToolUnionParam],
+    ) -> Message:
+        """One round of a conversation with tools. The caller runs the loop."""
+        return self._paid(
+            purpose,
+            user_id,
+            lambda: self._client.messages.create(
+                model=self._model,
+                max_tokens=16000,
+                system=system,
+                messages=messages,
+                tools=tools,
+                output_config={"effort": "medium"},
+            ),
+        )
+
+    def _paid[Answer: Message](
+        self, purpose: str, user_id: UUID | None, call: Callable[[], Answer]
+    ) -> Answer:
+        """Every call goes through here: one kind of error, one line of cost."""
+        try:
+            response = call()
         except (anthropic.APIError, ValueError) as exc:
             raise ClaudeUnavailable("no usable answer") from exc
         used = response.usage
+        searches = (
+            used.server_tool_use.web_search_requests if used.server_tool_use else 0
+        )
         self._save(
             AiCallRow(
                 user_id=user_id,
@@ -119,13 +159,11 @@ class Claude:
                 output_tokens=used.output_tokens,
                 cost_millionths=cost_millionths(
                     self._model, used.input_tokens, used.output_tokens
-                ),
+                )
+                + searches * SEARCH_MILLIONTHS,
             )
         )
-        # A refusal or a cut-off answer is a 200, so check before reading it.
-        if response.stop_reason != "end_turn" or response.parsed_output is None:
-            raise ClaudeUnavailable(f"stopped: {response.stop_reason}")
-        return response.parsed_output
+        return response
 
 
 @lru_cache

@@ -1,7 +1,10 @@
 """Every table in one import, so Alembic and the tests see the same schema."""
 
 import questbank.ai
+import questbank.helpers.cooking.models
 import questbank.helpers.gym.models
+import questbank.helpers.internships.models
+import questbank.helpers.suggestions
 import questbank.identity.login_limiter
 import questbank.identity.models
 import questbank.jobs.queue

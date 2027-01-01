@@ -67,7 +67,18 @@ def photo_bytes(photo: Annotated[UploadFile, File()]) -> bytes:
     return photo.file.read(MAX_BYTES + 1)
 
 
+def maybe_place(
+    latitude: Annotated[float | None, Form(ge=-90, le=90)] = None,
+    longitude: Annotated[float | None, Form(ge=-180, le=180)] = None,
+) -> Place | None:
+    """A meal photo has no place, and then we don't ask for one."""
+    if latitude is None or longitude is None:
+        return None
+    return Place(latitude, longitude)
+
+
 Here = Annotated[Place, Depends(place)]
+MaybeHere = Annotated[Place | None, Depends(maybe_place)]
 Photo = Annotated[bytes, Depends(photo_bytes)]
 
 
@@ -113,7 +124,7 @@ def send_photo(
     challenge_id: Annotated[UUID, Form()],
     code: Annotated[str, Form(max_length=10)],
     photo: Photo,
-    here: Here,
+    here: MaybeHere,
 ) -> VerificationOut:
     """202: the answer may come later. Ask GET /verifications/{id} for it."""
     limit.enforce(str(user.id))

@@ -1,14 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense } from "react";
-import { api } from "../api/client";
+import { api, type Occurrence } from "../api/client";
+import { PlanHelper } from "./PlanHelper";
 
 // Each helper is its own file to download, and only when a task needs it
 const GymHelper = lazy(() =>
   import("../gym/GymHelper").then((m) => ({ default: m.GymHelper })),
 );
+const InternshipHelper = lazy(() =>
+  import("../internships/InternshipHelper").then((m) => ({ default: m.InternshipHelper })),
+);
+const CookingHelper = lazy(() =>
+  import("../cooking/CookingHelper").then((m) => ({ default: m.CookingHelper })),
+);
 
 /** The right help for this task. The server decides which one it is. */
-export function Helper({ occurrenceId }: { occurrenceId: string }) {
+export function Helper({ occurrence }: { occurrence: Occurrence }) {
+  const occurrenceId = occurrence.id;
   const helper = useQuery({
     queryKey: ["helper", occurrenceId],
     queryFn: async () =>
@@ -29,12 +37,24 @@ export function Helper({ occurrenceId }: { occurrenceId: string }) {
     );
   }
   if (!helper.data) return <Skeleton />;
+  const view = helper.data;
   return (
     <Suspense fallback={<Skeleton />}>
-      {helper.data.kind === "gym" && (
-        <GymHelper occurrenceId={occurrenceId} view={helper.data} />
+      {view.kind === "gym" && <GymHelper occurrenceId={occurrenceId} view={view} />}
+      {view.kind === "internships" && (
+        <InternshipHelper occurrenceId={occurrenceId} view={view} />
       )}
-      {helper.data.kind === "general" && <Tips tips={helper.data.tips} />}
+      {view.kind === "cooking" && (
+        <CookingHelper occurrenceId={occurrenceId} view={view} />
+      )}
+      {view.kind === "general" && (
+        <PlanHelper
+          occurrenceId={occurrenceId}
+          questId={occurrence.quest_id}
+          method={occurrence.verification_method}
+          view={view}
+        />
+      )}
     </Suspense>
   );
 }
@@ -48,15 +68,5 @@ function Skeleton() {
         <div key={n} className="card bg-line/40 h-36 motion-safe:animate-pulse" />
       ))}
     </div>
-  );
-}
-
-function Tips({ tips }: { tips: string[] }) {
-  return (
-    <ul className="list-disc pl-5">
-      {tips.map((tip) => (
-        <li key={tip}>{tip}</li>
-      ))}
-    </ul>
   );
 }

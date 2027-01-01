@@ -33,9 +33,7 @@ erDiagram
     users ||--o{ applications : logs
     quest_occurrences ||--o{ applications : "counts"
     quest_occurrences ||--o{ helper_suggestions : caches
-    recipes ||--o{ saved_recipes : "is saved in"
     users ||--o{ saved_recipes : saves
-    users ||--o{ calendar_connections : connects
     users ||--o{ groups : owns
     groups ||--|{ memberships : has
     users ||--o{ memberships : joins
@@ -217,42 +215,28 @@ erDiagram
     applications {
         uuid id PK
         uuid user_id FK
-        uuid occurrence_id FK "nullable"
+        uuid occurrence_id FK
         text company
         text role
-        text url "UNIQUE with user_id and applied_on"
+        text url "cleaned. UNIQUE with user_id and applied_on, for lines that aren't deleted"
         date applied_on
         text status "applied, interview, offer, rejected"
-        text notes
+        timestamptz created_at
         timestamptz deleted_at "soft delete: no clawback, but recorded"
     }
     helper_suggestions {
         uuid id PK
         uuid occurrence_id FK
-        text kind "gym_plan, recipes, ai_plan"
-        text input_hash "UNIQUE with occurrence_id and kind"
-        jsonb payload "the answer, plus checked items for the AI checklist"
-        text model "which Claude model, or rules"
-        timestamptz created_at
-    }
-    recipes {
-        uuid id PK
-        text title
-        smallint minutes
-        jsonb ingredients
-        jsonb steps
-        text source "curated or ai"
+        text kind "recipes or plan"
+        text input_hash "what was asked, as SHA-256"
+        jsonb payload "the answer, with the ticks of a plan"
+        timestamptz created_at "newest first. Old answers stay"
     }
     saved_recipes {
-        uuid user_id PK, FK
-        uuid recipe_id PK, FK
-    }
-    calendar_connections {
         uuid id PK
         uuid user_id FK
-        text provider "ics or google"
-        text encrypted_token "nullable"
-        text ics_url "nullable"
+        text title "UNIQUE with user_id"
+        jsonb recipe
     }
     groups {
         uuid id PK
@@ -271,4 +255,4 @@ erDiagram
     }
 ```
  
-Groups and memberships are stretch tables, designed now so the leaderboard trace below works; they're built on Jan 24. The job queue tables (`jobs`) come on Jan 12. Job sources stay a YAML file, not a table.
+Groups and memberships are stretch tables, designed now so the leaderboard trace below works; they're built on Jan 24. The job queue tables (`jobs`) come on Jan 12. Job sources are a short list in the code, and calendar links are never stored, so neither has a table.

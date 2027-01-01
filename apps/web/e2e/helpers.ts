@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 /** A date in the browser's own time zone, as YYYY-MM-DD. */
 export function day(offset: number): string {
@@ -26,4 +26,13 @@ export async function createQuest(page: Page, title: string) {
   }
   await page.getByRole("button", { name: "Save" }).click();
   await page.getByRole("heading", { name: "Today" }).waitFor();
+}
+
+/** With Chromium's made-up camera. */
+export async function takePhoto(page: Page) {
+  const video = page.getByLabel("Live camera");
+  await expect
+    .poll(() => video.evaluate((v: HTMLVideoElement) => v.videoWidth))
+    .toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Take photo" }).click();
 }

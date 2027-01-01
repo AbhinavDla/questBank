@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createQuest, signUp } from "./helpers";
+import { createQuest, signUp, takePhoto } from "./helpers";
 
 const GYM = { latitude: 37.7749, longitude: -122.4194 };
 const HOME = { latitude: 37.7929, longitude: -122.4194 }; // 2 km away
@@ -28,11 +28,3 @@ test("a photo counts at the gym, and not from home", async ({ page, context }) =
   await expect(page.getByText("Done. Proof: Photo check-in")).toBeVisible();
   await expect(page.getByText("Not accepted")).toBeVisible(); // the first try
 });
-
-async function takePhoto(page: import("@playwright/test").Page) {
-  const video = page.getByLabel("Live camera");
-  await expect
-    .poll(() => video.evaluate((v: HTMLVideoElement) => v.videoWidth))
-    .toBeGreaterThan(0);
-  await page.getByRole("button", { name: "Take photo" }).click();
-}

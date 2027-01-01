@@ -44,10 +44,15 @@ def check_photo(
             return  # ran before: nothing to do
         assert row.photo_key is not None
         challenge = to_challenge(db.get_one(ChallengeRow, row.challenge_id))
-        calibration = db.get_one(CalibrationRow, row.calibration_id)
-        sent_at = row.created_at
+        calibration = (
+            db.get_one(CalibrationRow, row.calibration_id)
+            if row.calibration_id
+            else None
+        )
+        sent_at, method = row.created_at, VerificationMethod(row.method)
 
-    reference, photo = storage.load(calibration.photo_key), storage.load(row.photo_key)
+    reference = storage.load(calibration.photo_key) if calibration else None
+    photo = storage.load(row.photo_key)
     try:
         result = verifier.verify(reference, photo, challenge)
     except ClaudeUnavailable as error:
@@ -72,7 +77,7 @@ def check_photo(
             assert user is not None
             # It counts for the moment it was sent, not for the moment we looked.
             CheckInService(db, verifiers, build_bus(db), lambda: sent_at).complete(
-                user, row.occurrence_id, VerificationMethod.PHOTO
+                user, row.occurrence_id, method
             )
 
 

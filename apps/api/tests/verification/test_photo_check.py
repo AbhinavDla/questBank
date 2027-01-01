@@ -13,7 +13,12 @@ from questbank.main import app
 from questbank.quests.models import OccurrenceRow
 from questbank.quests.settlement import settle_days
 from questbank.verification.models import VerificationRow
-from questbank.verification.photo import Challenge, PhotoVerdict, PhotoVerifier
+from questbank.verification.photo import (
+    Challenge,
+    MealVerdict,
+    PhotoVerdict,
+    PhotoVerifier,
+)
 from questbank.verification.photo_check import check_photo, tidy_photos
 from questbank.verification.router import ask_claude
 from questbank.verification.storage import LocalDiskStorage
@@ -28,12 +33,21 @@ GOOD = PhotoVerdict(
     confidence=0.95,
     reason="Same door",
 )
+MEAL = MealVerdict(
+    home_cooked_meal=True,
+    code_visible=True,
+    instruction_followed=True,
+    looks_like_a_screen_or_print=False,
+    confidence=0.95,
+    reason="Soup",
+)
 SCREEN = GOOD.model_copy(update={"looks_like_a_screen_or_print": True})
 
 
 class FakeJudge:
     def __init__(self, answer: PhotoVerdict | None) -> None:
         self.answer, self.calls = answer, 0
+        self.meal = MEAL
 
     def judge(
         self, reference: bytes, photo: bytes, challenge: Challenge
@@ -42,6 +56,10 @@ class FakeJudge:
         if self.answer is None:
             raise ClaudeUnavailable("down")
         return self.answer
+
+    def judge_meal(self, photo: bytes, challenge: Challenge) -> MealVerdict:
+        self.calls += 1
+        return self.meal
 
 
 class Checker:
@@ -153,3 +171,37 @@ def test_old_photos_are_deleted_and_lost_checks_return(
     assert checker.db.get_one(VerificationRow, sent).photo_key is None
     with pytest.raises(FileNotFoundError):
         checker.storage.load(key)
+
+
+@pytest.fixture
+def dinner(checker: Checker) -> Checker:
+    """The same flow, with a meal: no reference photo, and no position."""
+    url = f"/quests/{checker.gym.quest_id}"
+    checker.gym.client.patch(url, json={"verification_method": "meal_photo"})
+    return checker
+
+
+def send_meal(dinner: Checker) -> UUID:
+    code = dinner.gym.ask()
+    assert code.status_code == 201, code.text
+    response = dinner.gym.send(code.json(), place={})
+    assert response.status_code == 202, response.text
+    return UUID(response.json()["id"])
+
+
+def test_a_meal_needs_no_place(dinner: Checker) -> None:
+    sent = send_meal(dinner)
+    assert dinner.work(sent).status == "accepted"
+    assert dinner.gym.status == "completed"
+
+
+def test_delivery_is_not_cooking(dinner: Checker) -> None:
+    dinner.judge.meal = MEAL.model_copy(update={"home_cooked_meal": False})
+    row = dinner.work(send_meal(dinner))
+    assert row.reasons == ["This doesn't look like a home-cooked meal"]
+    assert dinner.gym.status == "pending"
+
+
+def test_a_place_photo_needs_a_position(checker: Checker) -> None:
+    response = checker.gym.send(checker.gym.ask().json(), place={})
+    assert response.json()["error"]["code"] == "no_position"

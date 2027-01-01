@@ -28,12 +28,11 @@ export function CheckIn({ occurrence }: { occurrence: Occurrence }) {
       return (
         <PhotoCheckIn questId={occurrence.quest_id} occurrenceId={occurrence.id} />
       );
-    default:
+    case "meal_photo":
       return (
-        <p className="text-muted">
-          {METHODS[occurrence.verification_method]} isn't ready yet. Until then, you
-          can change this quest's proof to Honor.
-        </p>
+        <PhotoCheckIn meal questId={occurrence.quest_id} occurrenceId={occurrence.id} />
       );
+    default: // application_log
+      return <p>This completes itself when your log above reaches the target.</p>;
   }
 }

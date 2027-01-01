@@ -101,3 +101,11 @@ class WorkoutOut(BaseModel):
     muscles: list[str]
     exercises: list[str]
     total_sets: int
+
+
+class QuestionIn(BaseModel):
+    question: str = Field(min_length=3, max_length=300)
+
+
+class AnswerOut(BaseModel):
+    answer: str

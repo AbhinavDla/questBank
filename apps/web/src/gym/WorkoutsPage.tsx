@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../api/client";
 import { useMe } from "../auth/useMe";
+import { Coach } from "./Coach";
 import { ProgressChart } from "./ProgressChart";
 import { describeSets, shortDate } from "./weights";
 
@@ -31,6 +32,7 @@ export function WorkoutsPage() {
   return (
     <section>
       <h1>Workouts</h1>
+      <Coach />
       <h2>Best sets</h2>
       <ul className="card divide-line divide-y py-1">
         {records.data.map(({ exercise_id, name, weight, reps, done_on }) => (

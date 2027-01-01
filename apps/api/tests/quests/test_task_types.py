@@ -18,6 +18,9 @@ from questbank.quests.task_types import (
         ("call grandma", TaskType.GENERAL),
         ("no phone after 11 pm", TaskType.GENERAL),
         ("read about legal history", TaskType.GENERAL),  # "legal" is not "leg"
+        ("apply sunscreen", TaskType.GENERAL),
+        ("apply for a passport", TaskType.GENERAL),
+        ("5 job applications", TaskType.INTERNSHIPS),
         ("", TaskType.GENERAL),
     ],
 )

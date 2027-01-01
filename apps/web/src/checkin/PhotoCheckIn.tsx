@@ -14,20 +14,24 @@ import { isOpen, useAttempts } from "./useAttempts";
 import { useCheckIn } from "./useCheckIn";
 import { useNow } from "./useNow";
 
-type Props = { questId: string; occurrenceId: string };
+type Props = { questId: string; occurrenceId: string; meal?: boolean };
 
-export function PhotoCheckIn({ questId, occurrenceId }: Props) {
+/** A photo of your place, or of your meal. A meal can be cooked anywhere. */
+export function PhotoCheckIn({ questId, occurrenceId, meal = false }: Props) {
   const calibration = useQuery({
     queryKey: ["calibration", questId],
     queryFn: () => getCalibration(questId),
+    enabled: !meal,
   });
   const code = useMutation({ mutationFn: () => getCode(occurrenceId) });
   const attempts = useAttempts(occurrenceId);
   const open = attempts.data?.find(isOpen);
 
-  if (calibration.isError) return <p role="alert">{calibration.error.message}</p>;
-  if (!calibration.data) return <p role="status">Loading…</p>;
-  if (!calibration.data.calibrated_at) return <Calibrate questId={questId} />;
+  if (!meal) {
+    if (calibration.isError) return <p role="alert">{calibration.error.message}</p>;
+    if (!calibration.data) return <p role="status">Loading…</p>;
+    if (!calibration.data.calibrated_at) return <Calibrate questId={questId} />;
+  }
   // Read from the server, so it's still right after a reload
   if (open) return <Checking attempt={open} />;
   if (code.data) {
@@ -35,6 +39,7 @@ export function PhotoCheckIn({ questId, occurrenceId }: Props) {
       <WithCode
         key={code.data.id}
         challenge={code.data}
+        meal={meal}
         attempts={attempts.data ?? []}
         onAgain={() => code.mutate()}
       />
@@ -43,8 +48,8 @@ export function PhotoCheckIn({ questId, occurrenceId }: Props) {
   return (
     <div className="grid gap-3">
       <p>
-        Be at your place, with paper and a pen. You get a code to write down, and two
-        minutes for the photo.
+        {meal ? "Have your meal ready" : "Be at your place"}, with paper and a pen. You
+        get a code to write down, and two minutes for the photo.
       </p>
       {code.isError && <p role="alert">{code.error.message}</p>}
       <button onClick={() => code.mutate()} disabled={code.isPending}>
@@ -98,15 +103,16 @@ function Calibrate({ questId }: { questId: string }) {
 
 type WithCodeProps = {
   challenge: Challenge;
+  meal: boolean;
   attempts: Verification[];
   onAgain: () => void;
 };
 
-function WithCode({ challenge, attempts, onAgain }: WithCodeProps) {
+function WithCode({ challenge, meal, attempts, onAgain }: WithCodeProps) {
   // Both run once, when the code appears. GPS can take ten seconds, so it starts
   // now. And we count from our own start: a phone's clock may be wrong.
   const [place] = useState(() => {
-    const promise = currentPlace();
+    const promise = meal ? Promise.resolve(undefined) : currentPlace();
     promise.catch(() => {}); // shown when the photo is sent
     return promise;
   });

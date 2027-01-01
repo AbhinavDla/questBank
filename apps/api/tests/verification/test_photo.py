@@ -9,6 +9,7 @@ from questbank.verification.domain import Status
 from questbank.verification.photo import (
     BadPhoto,
     Challenge,
+    MealVerdict,
     PhotoVerdict,
     PhotoVerifier,
     Place,
@@ -81,6 +82,9 @@ class FakeJudge:
         self, reference: bytes, photo: bytes, challenge: Challenge
     ) -> PhotoVerdict:
         return self._verdict
+
+    def judge_meal(self, photo: bytes, challenge: Challenge) -> MealVerdict:
+        raise NotImplementedError
 
 
 GOOD = PhotoVerdict(

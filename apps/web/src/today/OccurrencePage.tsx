@@ -28,8 +28,8 @@ export function OccurrencePage() {
         {TASK_TYPES[task_type]}, {local_date}. Proof: {METHODS[verification_method]}
       </p>
       <MakeupLine occurrence={occurrence.data} />
-      <Helper occurrenceId={id} />
-      <h2>Check in</h2>
+      <Helper occurrence={occurrence.data} />
+      <h2 id="check-in">Check in</h2>
       <CheckIn occurrence={occurrence.data} />
       <Attempts occurrenceId={id} />
       <h2>Note</h2>

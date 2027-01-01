@@ -16,6 +16,9 @@ What changed in each release, newest first. The format follows
 - Forfeited money joins your next pledge
 - Two freeze days a month, a practice week without stakes, and three appeals a month
 - A gym helper: exercises for today's muscles, last time's numbers, a target, a rest timer, and records
+- An internships helper: where to look, and a log that completes the task at your target
+- A cooking helper: three recipes for your time, your fridge and your diet, and a photo of the meal as proof
+- A plan with real links for any other task, and a coach that answers from your own lifts
 - LeetCode tasks are proven by what you solved, with or without a tap
 - Every try, with the reason when it didn't count
 - A worker for slow work, a cache, rate limits, and health checks

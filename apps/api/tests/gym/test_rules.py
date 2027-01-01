@@ -1,7 +1,6 @@
 import pytest
 from pydantic import BaseModel
 
-from questbank.helpers.general import GeneralHelper
 from questbank.helpers.gym.rules import (
     SetDone,
     Target,
@@ -25,7 +24,7 @@ class Fake:
 
 
 def test_unknown_types_fall_back_to_the_general_helper() -> None:
-    general, gym = GeneralHelper(), Fake()
+    general, gym = Fake(), Fake()
     registry = HelperRegistry(fallback=general)
     registry.register(TaskType.GYM, gym)
     assert registry.for_type(TaskType.GYM) is gym

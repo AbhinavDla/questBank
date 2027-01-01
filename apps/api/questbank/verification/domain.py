@@ -93,5 +93,6 @@ verifiers = VerifierFactory(
         VerificationMethod.HONOR: HonorVerifier(),
         VerificationMethod.TIMER: TimerVerifier(),
         VerificationMethod.LEETCODE: CountVerifier(),
+        VerificationMethod.APPLICATION_LOG: CountVerifier(),
     }
 )

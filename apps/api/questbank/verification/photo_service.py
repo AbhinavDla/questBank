@@ -12,7 +12,7 @@ from questbank.identity.domain import User
 from questbank.jobs.queue import enqueue
 from questbank.ownership import owned_or_404
 from questbank.quests.check_in import CheckInService, WrongMethod
-from questbank.quests.models import QuestRow
+from questbank.quests.models import OccurrenceRow, QuestRow
 from questbank.quests.task_types import VerificationMethod
 from questbank.verification.domain import Status
 from questbank.verification.models import (
@@ -30,10 +30,18 @@ from questbank.verification.photo import (
 )
 from questbank.verification.storage import FileStorage
 
+PHOTO = VerificationMethod.PHOTO
+
 
 class NotCalibrated(Conflict):
     code = "not_calibrated"
     message = "First take a reference photo of your place"
+
+
+class NoPosition(AppError):
+    status_code = 422
+    code = "no_position"
+    message = "Turn on location for this page, so we can see that you're there"
 
 
 class UnreadablePhoto(AppError):
@@ -103,10 +111,9 @@ class PhotoService:
         )
 
     def challenge(self, user: User, occurrence_id: UUID) -> ChallengeRow:
-        occurrence = self._check_in.ensure_open(
-            user, occurrence_id, VerificationMethod.PHOTO
-        )
-        if self.calibration(user, occurrence.quest_id) is None:
+        method = self._method(user, occurrence_id)
+        occurrence = self._check_in.ensure_open(user, occurrence_id, method)
+        if method == PHOTO and self.calibration(user, occurrence.quest_id) is None:
             raise NotCalibrated()
         issued = Challenge.issue(user.id, occurrence_id, self._now())
         row = ChallengeRow(
@@ -122,36 +129,48 @@ class PhotoService:
         return row
 
     def submit(
-        self, user: User, challenge_id: UUID, code: str, raw: bytes, place: Place
+        self, user: User, challenge_id: UUID, code: str, raw: bytes, place: Place | None
     ) -> VerificationRow:
         """Cheap checks first. Claude looks at the picture later, in the worker."""
         challenge = self._use_code(user, challenge_id, code)
-        occurrence = self._check_in.ensure_open(
-            user, challenge.occurrence_id, VerificationMethod.PHOTO
-        )
-        calibration = self.calibration(user, occurrence.quest_id)
-        if calibration is None:
-            raise NotCalibrated()
+        method = self._method(user, challenge.occurrence_id)
+        occurrence = self._check_in.ensure_open(user, challenge.occurrence_id, method)
+        calibration, far = None, None
+        if method == PHOTO:  # a meal has no place of its own
+            calibration = self.calibration(user, occurrence.quest_id)
+            if calibration is None:
+                raise NotCalibrated()
+            if place is None:
+                raise NoPosition()
+            far = too_far(Place(calibration.latitude, calibration.longitude), place)
         photo_key = self._save(user, raw)
-        far = too_far(Place(calibration.latitude, calibration.longitude), place)
         row = VerificationRow(
             id=uuid4(),
             occurrence_id=occurrence.id,
-            method=VerificationMethod.PHOTO,
+            method=method,
             status=Status.REJECTED if far else Status.CHECKING,
             reasons=[far] if far else [],
             photo_key=photo_key,
             challenge_id=challenge.id,
-            calibration_id=calibration.id,
+            calibration_id=calibration.id if calibration else None,
         )
         self._db.add(row)
         if not far and self._ask_claude:
             enqueue(self._db, "check_photo", {"verification_id": str(row.id)})
         elif not far:
             row.status = Status.ACCEPTED
-            self._check_in.complete(user, occurrence.id, VerificationMethod.PHOTO)
+            self._check_in.complete(user, occurrence.id, method)
         self._db.commit()  # the photo's row and its job: both, or neither
         return row
+
+    def _method(self, user: User, occurrence_id: UUID) -> VerificationMethod:
+        """Which kind of photo this task asks for."""
+        row = self._db.get(OccurrenceRow, occurrence_id)
+        quest = owned_or_404(row.quest if row else None, user.id)
+        method = VerificationMethod(quest.verification_method)
+        if method not in (PHOTO, VerificationMethod.MEAL_PHOTO):
+            raise WrongMethod()
+        return method
 
     def _use_code(self, user: User, challenge_id: UUID, code: str) -> ChallengeRow:
         row = self._db.get(ChallengeRow, challenge_id)

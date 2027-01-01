@@ -40,7 +40,10 @@ _KEYWORDS: list[tuple[TaskType, re.Pattern[str]]] = [
     ),
     (
         TaskType.INTERNSHIPS,
-        re.compile(r"\b(internships?|apply|applications?|job applications?)\b"),
+        re.compile(
+            r"\binternships?\b|\bappl(y|ications?)\b.*\b(\d+|jobs?|roles?)\b"
+            r"|\b(\d+|jobs?) applications?\b"
+        ),
     ),
     (
         TaskType.COOKING,

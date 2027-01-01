@@ -5,6 +5,8 @@ from zoneinfo import available_timezones
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field
 
+from questbank.settings import get_settings
+
 _TIMEZONES = available_timezones()
 
 
@@ -63,4 +65,5 @@ class UserOut(BaseModel):
     practice_week_ends_on: date | None
     money_stake_enabled: bool
     hardcore_mode: bool
+    ai_enabled: bool = Field(default_factory=lambda: get_settings().ai_enabled)
     created_at: datetime

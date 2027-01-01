@@ -73,6 +73,23 @@ export interface paths {
         patch: operations["update_me_me_patch"];
         trace?: never;
     };
+    "/me/practice-week/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End Practice Week */
+        post: operations["end_practice_week_me_practice_week_end_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/quests": {
         parameters: {
             query?: never;
@@ -322,6 +339,75 @@ export interface paths {
         patch: operations["change_pledge_pledges__pledge_id__patch"];
         trace?: never;
     };
+    "/pledges/{pledge_id}/unlock-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request Unlock */
+        post: operations["request_unlock_pledges__pledge_id__unlock_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pledges/{pledge_id}/unlock-requests/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel Unlock */
+        delete: operations["cancel_unlock_pledges__pledge_id__unlock_requests_current_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pledges/{pledge_id}/unlock-requests/current/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Unlock */
+        post: operations["confirm_unlock_pledges__pledge_id__unlock_requests_current_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/freeze-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Freeze Days */
+        get: operations["freeze_days_me_freeze_days_get"];
+        put?: never;
+        /** Freeze Day */
+        post: operations["freeze_day_me_freeze_days_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ledger/summary": {
         parameters: {
             query?: never;
@@ -505,6 +591,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/verifications/{verification_id}/appeal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Appeal Verification */
+        post: operations["appeal_verification_verifications__verification_id__appeal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/occurrences/{occurrence_id}/leetcode": {
         parameters: {
             query?: never;
@@ -591,6 +694,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AppealOut */
+        AppealOut: {
+            /** Left This Month */
+            left_this_month: number;
+        };
         /** Body_calibrate_quests__quest_id__calibration_post */
         Body_calibrate_quests__quest_id__calibration_post: {
             /**
@@ -677,6 +785,21 @@ export interface components {
             account: string;
             /** Amount Cents */
             amount_cents: number;
+        };
+        /** FreezeIn */
+        FreezeIn: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+        };
+        /** FreezesOut */
+        FreezesOut: {
+            /** Upcoming */
+            upcoming: string[];
+            /** Left This Month */
+            left_this_month: number;
         };
         /** GuessOut */
         GuessOut: {
@@ -830,6 +953,8 @@ export interface components {
             status: string;
             /** Money Cents */
             money_cents: number;
+            /** Rollover Cents */
+            rollover_cents: number;
             /**
              * Starts On
              * Format: date
@@ -854,11 +979,14 @@ export interface components {
             earned_total: number;
             /** Forfeited Total */
             forfeited_total: number;
+            unlock: components["schemas"]["UnlockOut"] | null;
         };
         /** PreviewOut */
         PreviewOut: {
             /** Total Cents */
             total_cents: number;
+            /** Rollover Cents */
+            rollover_cents: number;
             /** Shares */
             shares: components["schemas"]["PlannedShareOut"][];
         };
@@ -1036,6 +1164,23 @@ export interface components {
             /** Entries */
             entries: components["schemas"]["EntryOut"][];
         };
+        /** UnlockIn */
+        UnlockIn: {
+            /** Reason */
+            reason: string;
+            /** Sentence */
+            sentence: string;
+        };
+        /** UnlockOut */
+        UnlockOut: {
+            /** Reason */
+            reason: string;
+            /**
+             * Cooldown Ends At
+             * Format: date-time
+             */
+            cooldown_ends_at: string;
+        };
         /** UserOut */
         UserOut: {
             /**
@@ -1061,6 +1206,8 @@ export interface components {
             diet_prefs: string[];
             /** Leetcode Username */
             leetcode_username: string;
+            /** Practice Week Ends On */
+            practice_week_ends_on: string | null;
             /** Money Stake Enabled */
             money_stake_enabled: boolean;
             /**
@@ -1107,6 +1254,8 @@ export interface components {
             created_at: string;
             /** Has Photo */
             has_photo: boolean;
+            /** Can Appeal */
+            can_appeal: boolean;
         };
     };
     responses: never;
@@ -1257,6 +1406,37 @@ export interface operations {
                 "application/json": components["schemas"]["ProfilePatch"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    end_practice_week_me_practice_week_end_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -1925,6 +2105,173 @@ export interface operations {
             };
         };
     };
+    request_unlock_pledges__pledge_id__unlock_requests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pledge_id: string;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnlockIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnlockOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_unlock_pledges__pledge_id__unlock_requests_current_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pledge_id: string;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_unlock_pledges__pledge_id__unlock_requests_current_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pledge_id: string;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PledgeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    freeze_days_me_freeze_days_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FreezesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    freeze_day_me_freeze_days_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FreezeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FreezesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     summary_ledger_summary_get: {
         parameters: {
             query?: never;
@@ -2280,6 +2627,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    appeal_verification_verifications__verification_id__appeal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                verification_id: string;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppealOut"];
                 };
             };
             /** @description Validation Error */

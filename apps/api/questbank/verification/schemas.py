@@ -28,3 +28,8 @@ class VerificationOut(BaseModel):
     reasons: list[str]
     created_at: datetime
     has_photo: bool
+    can_appeal: bool
+
+
+class AppealOut(BaseModel):
+    left_this_month: int

@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from questbank.pagination import PageQuery
 from questbank.quests.domain import Quest
-from questbank.quests.models import MakeupRow, OccurrenceRow, QuestRow
+from questbank.quests.models import FreezeDayRow, MakeupRow, OccurrenceRow, QuestRow
 from questbank.quests.task_types import TaskType, VerificationMethod
 
 
@@ -33,11 +33,30 @@ class QuestRepository:
 
     def add_occurrences(self, days: Iterable[tuple[UUID, date]]) -> None:
         """Safe to run twice: UNIQUE (quest_id, local_date) absorbs repeats."""
-        rows = [{"id": uuid4(), "quest_id": q, "local_date": d} for q, d in days]
+        planned = list(days)
+        frozen = self.frozen({quest_id for quest_id, _ in planned})
+        rows = [
+            {
+                "id": uuid4(),
+                "quest_id": quest_id,
+                "local_date": day,
+                "status": "frozen" if (quest_id, day) in frozen else "pending",
+            }
+            for quest_id, day in planned
+        ]
         if rows:
             self._session.execute(
                 insert(OccurrenceRow).values(rows).on_conflict_do_nothing()
             )
+
+    def frozen(self, quest_ids: Iterable[UUID]) -> set[tuple[UUID, date]]:
+        """The freeze days of whoever owns these quests."""
+        stmt = (
+            select(QuestRow.id, FreezeDayRow.local_date)
+            .join(FreezeDayRow, FreezeDayRow.user_id == QuestRow.user_id)
+            .where(QuestRow.id.in_(list(quest_ids)))
+        )
+        return {(quest_id, day) for quest_id, day in self._session.execute(stmt)}
 
     def active(self, user_id: UUID) -> list[Quest]:
         stmt = select(QuestRow).where(

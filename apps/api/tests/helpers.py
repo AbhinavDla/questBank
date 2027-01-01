@@ -1,7 +1,10 @@
 from fastapi.testclient import TestClient
 
 
-def register(client: TestClient, email: str, name: str) -> TestClient:
+def register(
+    client: TestClient, email: str, name: str, practice: bool = False
+) -> TestClient:
+    """Most tests are about real stakes, so the practice week is over."""
     response = client.post(
         "/auth/signup",
         json={
@@ -12,4 +15,6 @@ def register(client: TestClient, email: str, name: str) -> TestClient:
         },
     )
     assert response.status_code == 201, response.text
+    if not practice:
+        client.post("/me/practice-week/end")
     return client

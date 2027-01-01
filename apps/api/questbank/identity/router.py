@@ -82,3 +82,8 @@ def update_me(
     if body.money_stake_enabled is False and has_active_pledge(db, user.id):
         raise ActivePledge()
     return _out(service.update_profile(user, changes))
+
+
+@router.post("/me/practice-week/end")
+def end_practice_week(user: CurrentUser, service: Service) -> UserOut:
+    return _out(service.end_practice_week(user))

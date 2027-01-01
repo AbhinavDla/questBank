@@ -1,13 +1,13 @@
 from collections.abc import Callable
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DbSession
 
 from questbank.errors import NotAuthenticated
-from questbank.identity.domain import Session, User
+from questbank.identity.domain import PRACTICE_DAYS, Session, User
 from questbank.identity.errors import BadCredentials, EmailTaken
 from questbank.identity.login_limiter import LoginLimiter
 from questbank.identity.repository import SessionRepository, UserRepository
@@ -17,6 +17,7 @@ from questbank.identity.security import (
     new_session_token,
     verify_password,
 )
+from questbank.quests.domain import local_day
 
 
 def utc_now() -> datetime:
@@ -47,6 +48,8 @@ class IdentityService:
             password_hash=hash_password(password),
             display_name=display_name,
             timezone=timezone,
+            practice_week_ends_on=local_day(self._now(), timezone)
+            + timedelta(days=PRACTICE_DAYS - 1),
         )
         try:
             self._users.add(user)
@@ -101,6 +104,9 @@ class IdentityService:
         self._users.update_profile(updated)
         self._db.commit()
         return updated
+
+    def end_practice_week(self, user: User) -> User:
+        return self.update_profile(user, {"practice_week_ends_on": None})
 
     def _start_session(self, user: User) -> str:
         token = new_session_token()

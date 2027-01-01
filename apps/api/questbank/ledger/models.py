@@ -39,6 +39,7 @@ class PledgeRow(Base):
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
     money_cents: Mapped[int]
+    rollover_cents: Mapped[int] = mapped_column(server_default="0")
     starts_on: Mapped[date]
     ends_on: Mapped[date]
     status: Mapped[str] = mapped_column(Text, server_default="active")

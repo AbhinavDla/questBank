@@ -14,6 +14,9 @@ export function CheckIn({ occurrence }: { occurrence: Occurrence }) {
       </p>
     );
   }
+  if (["frozen", "excused"].includes(occurrence.status)) {
+    return <p className="text-muted">A day off. This doesn't count, either way.</p>;
+  }
   switch (occurrence.verification_method) {
     case "honor":
       return <HonorCheckIn occurrenceId={occurrence.id} />;

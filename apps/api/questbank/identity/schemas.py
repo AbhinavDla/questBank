@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 from zoneinfo import available_timezones
@@ -59,5 +59,6 @@ class UserOut(BaseModel):
     equipment: list[str]
     diet_prefs: list[str]
     leetcode_username: str
+    practice_week_ends_on: date | None
     money_stake_enabled: bool
     created_at: datetime

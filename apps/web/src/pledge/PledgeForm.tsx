@@ -142,11 +142,13 @@ function Preview({ terms }: { terms: Terms }) {
   });
   if (preview.isError) return <p role="alert">{preview.error.message}</p>;
   if (!preview.data) return <p role="status">Working out the shares…</p>;
-  const { shares, total_cents } = preview.data;
+  const { shares, total_cents, rollover_cents } = preview.data;
   return (
     <details className="card">
       <summary className="min-h-11 content-center">
         {shares.length} tasks, {formatCents(total_cents)} in total
+        {rollover_cents > 0 &&
+          `, with ${formatCents(rollover_cents)} rolled over from your last pledge`}
       </summary>
       <ul className="text-sm tabular-nums">
         {shares.map((share, n) => (

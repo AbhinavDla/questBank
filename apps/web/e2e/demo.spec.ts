@@ -6,6 +6,7 @@ test("a pledged task pays its share back", async ({ page }) => {
   await createQuest(page, "Meditate");
 
   await page.getByRole("link", { name: "Money" }).click();
+  await page.getByRole("button", { name: "End practice week" }).click();
   await page.getByLabel("Money to set aside").fill("100");
   await page.getByRole("button", { name: "Add to my wallet" }).click();
   await expect(page.getByLabel("Wallet", { exact: true })).toHaveText("$100.00");

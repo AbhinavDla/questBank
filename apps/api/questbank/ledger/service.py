@@ -35,6 +35,11 @@ class MoneyStakeOff(Conflict):
     message = "Turn the money stake on in your profile first"
 
 
+class PracticeWeek(Conflict):
+    code = "practice_week"
+    message = "You're in your practice week. End it first to use real stakes"
+
+
 class BadPledge(AppError):
     status_code = 422
     code = "bad_pledge"
@@ -78,9 +83,10 @@ class PledgeService:
     def preview(self, user: User, terms: PledgeTerms) -> list[PlannedShare]:
         """What each task would be worth. Saves nothing."""
         self._check_rules(user, terms)
+        total = terms.amount + self.rollover(user)
         days = self._scheduled(user, terms)
         weights = [terms.weight(quest.id) for _, quest in days]
-        shares = terms.policy().shares(terms.amount, weights)
+        shares = terms.policy().shares(total, weights)
         return [
             PlannedShare(day, quest, share)
             for (day, quest), share in zip(days, shares, strict=True)
@@ -92,8 +98,11 @@ class PledgeService:
             return done
         if not user.money_stake_enabled:
             raise MoneyStakeOff()
+        if user.in_practice_week(local_day(self._now(), user.timezone)):
+            raise PracticeWeek()
         plan = self.preview(user, terms)
-        pledge = self._save_pledge(user, terms, key)
+        rollover = self.rollover(user)
+        pledge = self._save_pledge(user, terms, key, rollover)
         try:
             transfer(
                 self._ledger,
@@ -110,9 +119,23 @@ class PledgeService:
             raise InsufficientWallet(
                 f"You only have {Money(wallet)} available"
             ) from error
+        if rollover.cents:  # always all of it: no deadline, and no way around it
+            transfer(
+                self._ledger,
+                user.id,
+                f"rollover:{pledge.id}",
+                rollover,
+                Account.ROLLOVER_PENDING,
+                Account.LOCKED,
+                Memo("Rolled over from your last pledge", pledge.id),
+            )
         self._put_shares_on_days(pledge, plan, terms)
         self._db.commit()
         return pledge
+
+    def rollover(self, user: User) -> Money:
+        """What earlier pledges left behind. The next pledge takes it in."""
+        return Money(self._ledger.balance(user.id, Account.ROLLOVER_PENDING))
 
     def get(self, user: User, pledge_id: UUID) -> PledgeRow:
         return owned_or_404(self._db.get(PledgeRow, pledge_id), user.id)
@@ -137,6 +160,7 @@ class PledgeService:
             quests = {i: quests[i] for i in terms.quest_ids}
         length = (terms.last - terms.first).days + 1
         over = self._quests.not_pending(quests.keys(), terms.first, terms.last)
+        over |= self._quests.frozen(quests.keys())
         days = [
             (day, quest)
             for quest in quests.values()
@@ -147,11 +171,14 @@ class PledgeService:
             raise NothingScheduled()
         return sorted(days, key=lambda d: (d[0], d[1].created_at, d[1].id))
 
-    def _save_pledge(self, user: User, terms: PledgeTerms, key: str) -> PledgeRow:
+    def _save_pledge(
+        self, user: User, terms: PledgeTerms, key: str, rollover: Money
+    ) -> PledgeRow:
         pledge = PledgeRow(
             id=uuid4(),
             user_id=user.id,
             money_cents=terms.amount.cents,
+            rollover_cents=rollover.cents,
             starts_on=terms.first,
             ends_on=terms.last,
             status="active",

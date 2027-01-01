@@ -24,7 +24,7 @@ from questbank.identity.repository import lock_user
 from questbank.quests.domain import HORIZON_DAYS, OccurrenceStatus
 from questbank.quests.events import MakeupFailed, QuestMissed
 from questbank.quests.makeups import MakeupStatus
-from questbank.quests.models import MakeupRow, OccurrenceRow, QuestRow
+from questbank.quests.models import FreezeDayRow, MakeupRow, OccurrenceRow, QuestRow
 from questbank.quests.repository import QuestRepository, to_domain
 from questbank.verification.models import VerificationRow
 
@@ -102,7 +102,7 @@ def _miss(
     if occurrence.status != OccurrenceStatus.PENDING:
         return  # done, or settled, since we made the list
     occurrence.status = OccurrenceStatus.MISSED
-    due = occurrence.local_date + ONE_DAY
+    due = _day_after(db, user_id, occurrence.local_date)
     db.add(
         MakeupRow(
             missed_occurrence_id=occurrence.id,
@@ -118,6 +118,16 @@ def _miss(
     )
     db.flush()
     build_bus(db).publish(QuestMissed(user_id, occurrence.id))
+
+
+def _day_after(db: Session, user_id: UUID, day: date) -> date:
+    """The next day that isn't a freeze day: a day off has no makeups."""
+    stmt = select(FreezeDayRow.local_date).where(FreezeDayRow.user_id == user_id)
+    frozen = set(db.scalars(stmt.where(FreezeDayRow.local_date > day)))
+    day += ONE_DAY
+    while day in frozen:
+        day += ONE_DAY
+    return day
 
 
 def _expire(

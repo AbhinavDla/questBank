@@ -28,6 +28,8 @@ class VerificationRow(Base):
     reasons: Mapped[list[str]] = mapped_column(JSONB, server_default="[]")
     evidence: Mapped[str | None] = mapped_column(Text)
     photo_key: Mapped[str | None] = mapped_column(Text)  # empty once it's deleted
+    # Code and place were right, and only Claude said no
+    can_appeal: Mapped[bool] = mapped_column(server_default="false")
     # For a photo check: what it is compared with
     challenge_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("verification_challenges.id")

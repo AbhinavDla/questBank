@@ -20,3 +20,9 @@ class WeightedSplit:
 
     def shares(self, amount: Money, weights: Sequence[int]) -> list[Money]:
         return amount.split_weighted(list(weights))
+
+
+def respread(frozen: Money, waiting: Sequence[Money]) -> list[Money]:
+    """A frozen day's money moves onto the days still to come."""
+    extra = frozen.split(len(waiting))
+    return [share + more for share, more in zip(waiting, extra, strict=True)]

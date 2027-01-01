@@ -5,5 +5,7 @@ import questbank.identity.login_limiter
 import questbank.identity.models
 import questbank.jobs.queue
 import questbank.ledger.models
+import questbank.ledger.unlock
 import questbank.quests.models
+import questbank.verification.appeals
 import questbank.verification.models  # noqa: F401

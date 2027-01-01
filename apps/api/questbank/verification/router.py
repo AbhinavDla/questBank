@@ -19,18 +19,21 @@ from questbank.quests.router import CheckIn, Service, card
 from questbank.quests.schemas import OccurrenceOut
 from questbank.rate_limit import RateLimiter
 from questbank.settings import get_settings
+from questbank.verification.appeals import appeal
 from questbank.verification.leetcode import LeetCodeClient, get_leetcode
 from questbank.verification.leetcode_check import verify_now
 from questbank.verification.models import VerificationRow
 from questbank.verification.photo import MAX_BYTES, Place
 from questbank.verification.photo_service import PhotoService
 from questbank.verification.schemas import (
+    AppealOut,
     CalibrationOut,
     ChallengeIn,
     ChallengeOut,
     VerificationOut,
 )
 from questbank.verification.storage import LocalDiskStorage, Storage
+from questbank.wiring import build_bus
 
 router = APIRouter(tags=["verification"])
 Db = Annotated[Session, Depends(get_session)]
@@ -172,6 +175,14 @@ def _out(row: VerificationRow) -> VerificationOut:
         reasons=row.reasons,
         created_at=row.created_at,
         has_photo=row.photo_key is not None,
+        can_appeal=row.can_appeal,
+    )
+
+
+@router.post("/verifications/{verification_id}/appeal")
+def appeal_verification(verification_id: UUID, user: CurrentUser, db: Db) -> AppealOut:
+    return AppealOut(
+        left_this_month=appeal(db, user, verification_id, build_bus, utc_now)
     )
 
 

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import { api } from "../api/client";
 import type { components } from "../api/schema";
 import { useMe } from "../auth/useMe";
+import { FreezeDays } from "./FreezeDays";
 
 type User = components["schemas"]["UserOut"];
 type Changes = components["schemas"]["ProfilePatch"];
@@ -23,7 +24,13 @@ const DIETS = [
 export function ProfilePage() {
   const me = useMe();
   // The form mounts only once the data is here, so its initial state is right.
-  return me.data ? <ProfileForm user={me.data} /> : <p role="status">Loading…</p>;
+  if (!me.data) return <p role="status">Loading…</p>;
+  return (
+    <>
+      <ProfileForm user={me.data} />
+      <FreezeDays />
+    </>
+  );
 }
 
 function ProfileForm({ user }: { user: User }) {

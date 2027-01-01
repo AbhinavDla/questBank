@@ -4,6 +4,7 @@ import { HonorCheckIn } from "../checkin/HonorCheckIn";
 import { formatCents } from "../pledge/money";
 import { TASK_TYPES } from "../quests/labels";
 import { MakeupLine } from "./MakeupLine";
+import { PracticeWeek } from "./PracticeWeek";
 import { ProgressRing } from "./ProgressRing";
 import { useToday } from "./useToday";
 
@@ -23,6 +24,7 @@ export function TodayPage() {
   if (occurrences.length === 0) {
     return (
       <section>
+        <PracticeWeek />
         <h1>Nothing due today</h1>
         <Link to="/quests/new">Create a quest</Link>
       </section>
@@ -30,6 +32,7 @@ export function TodayPage() {
   }
   return (
     <section>
+      <PracticeWeek />
       <header className="mb-6 flex items-center justify-between gap-4">
         <div>
           <h1 className="mb-1">Today</h1>
@@ -50,6 +53,7 @@ export function TodayPage() {
 
 function QuestCard({ occurrence }: { occurrence: Occurrence }) {
   const done = occurrence.status === "completed";
+  const off = ["frozen", "excused"].includes(occurrence.status);
   return (
     <li className="card grid gap-3">
       <div className="flex items-center justify-between gap-4">
@@ -66,8 +70,9 @@ function QuestCard({ occurrence }: { occurrence: Occurrence }) {
           <MakeupLine occurrence={occurrence} />
         </div>
         {done && <span className="text-brand text-sm font-semibold">Done</span>}
+        {off && <span className="text-muted text-sm">Day off</span>}
       </div>
-      {!done && occurrence.verification_method === "honor" && (
+      {!done && !off && occurrence.verification_method === "honor" && (
         <HonorCheckIn occurrenceId={occurrence.id} />
       )}
     </li>

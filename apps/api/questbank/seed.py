@@ -55,11 +55,11 @@ def main() -> None:
 def add_demo_user(db: Session) -> None:
     """Three weeks, played day by day through the real services."""
     users = UserRepository(db)
-    IdentityService(db, users, SessionRepository(db)).register(
+    identity = IdentityService(db, users, SessionRepository(db))
+    user, _ = identity.register(
         DEMO_EMAIL, DEMO_PASSWORD, "Demo", "America/Los_Angeles"
     )
-    user = users.get_by_email(DEMO_EMAIL)
-    assert user is not None
+    user = identity.end_practice_week(user)
     clock = utc_now() - timedelta(days=DAYS)
 
     def now() -> datetime:

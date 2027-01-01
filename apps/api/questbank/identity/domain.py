@@ -23,7 +23,12 @@ class User:
     theme_mode: str = "system"
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
+    def in_practice_week(self, today: date) -> bool:
+        ends_on = self.practice_week_ends_on
+        return ends_on is not None and today <= ends_on
 
+
+PRACTICE_DAYS = 7
 SESSION_LIFETIME = timedelta(days=30)
 
 

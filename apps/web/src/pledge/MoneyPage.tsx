@@ -1,8 +1,10 @@
 import { useMe } from "../auth/useMe";
+import { PracticeWeek } from "../today/PracticeWeek";
 import { DepositForm } from "./DepositForm";
 import { History } from "./History";
 import { formatCents } from "./money";
 import { PledgeForm } from "./PledgeForm";
+import { Unlock } from "./Unlock";
 import { useLedger, usePledges, type Ledger, type Pledge } from "./useLedger";
 
 const SHOWN = [
@@ -28,10 +30,16 @@ export function MoneyPage() {
     <section>
       <h1>Money</h1>
       <Balances ledger={ledger.data} />
+      {ledger.data.rollover_pending > 0 && (
+        <p className="mt-4">
+          {formatCents(ledger.data.rollover_pending)} is waiting for your next pledge.
+        </p>
+      )}
       <h2>{active ? "Your pledge" : "New pledge"}</h2>
       {!active && pledges.data[0]?.status === "completed" && (
         <LastPledge pledge={pledges.data[0]} />
       )}
+      <PracticeWeek />
       {active ? <ActivePledge pledge={active} /> : <PledgeForm />}
       <h2>Set money aside</h2>
       <DepositForm />
@@ -70,7 +78,7 @@ function ActivePledge({ pledge }: { pledge: Pledge }) {
   return (
     <div className="card grid gap-3">
       <p>
-        {formatCents(pledge.money_cents)} from {pledge.starts_on} to {pledge.ends_on}
+        {formatCents(pledge.money_cents + pledge.rollover_cents)} from {pledge.starts_on} to {pledge.ends_on}
       </p>
       <progress
         max={100}
@@ -81,6 +89,7 @@ function ActivePledge({ pledge }: { pledge: Pledge }) {
         {pledge.percent_of_period}% of the period has passed.{" "}
         {formatCents(pledge.locked)} is still locked.
       </p>
+      <Unlock pledge={pledge} />
     </div>
   );
 }

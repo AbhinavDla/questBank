@@ -71,6 +71,17 @@ class OccurrenceRow(Base):
     quest: Mapped[QuestRow] = relationship()
 
 
+class FreezeDayRow(Base):
+    """A day that counts as neither done nor missed."""
+
+    __tablename__ = "freeze_days"
+
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    local_date: Mapped[date] = mapped_column(primary_key=True)
+
+
 class MakeupRow(Base):
     """A missed task gets one more day. UNIQUE: a miss makes at most one."""
 

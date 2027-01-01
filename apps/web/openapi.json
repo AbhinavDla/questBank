@@ -235,6 +235,55 @@
         }
       }
     },
+    "/me/practice-week/end": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "End Practice Week",
+        "operationId": "end_practice_week_me_practice_week_end_post",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/quests": {
       "post": {
         "tags": [
@@ -1405,6 +1454,292 @@
         }
       }
     },
+    "/pledges/{pledge_id}/unlock-requests": {
+      "post": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Request Unlock",
+        "operationId": "request_unlock_pledges__pledge_id__unlock_requests_post",
+        "parameters": [
+          {
+            "name": "pledge_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Pledge Id"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnlockOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pledges/{pledge_id}/unlock-requests/current": {
+      "delete": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Cancel Unlock",
+        "operationId": "cancel_unlock_pledges__pledge_id__unlock_requests_current_delete",
+        "parameters": [
+          {
+            "name": "pledge_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Pledge Id"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pledges/{pledge_id}/unlock-requests/current/confirm": {
+      "post": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Confirm Unlock",
+        "operationId": "confirm_unlock_pledges__pledge_id__unlock_requests_current_confirm_post",
+        "parameters": [
+          {
+            "name": "pledge_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Pledge Id"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PledgeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/freeze-days": {
+      "get": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Freeze Days",
+        "operationId": "freeze_days_me_freeze_days_get",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FreezesOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Freeze Day",
+        "operationId": "freeze_day_me_freeze_days_post",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FreezeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FreezesOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/ledger/summary": {
       "get": {
         "tags": [
@@ -2077,6 +2412,65 @@
         }
       }
     },
+    "/verifications/{verification_id}/appeal": {
+      "post": {
+        "tags": [
+          "verification"
+        ],
+        "summary": "Appeal Verification",
+        "operationId": "appeal_verification_verifications__verification_id__appeal_post",
+        "parameters": [
+          {
+            "name": "verification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Verification Id"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppealOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/occurrences/{occurrence_id}/leetcode": {
       "post": {
         "tags": [
@@ -2218,6 +2612,19 @@
   },
   "components": {
     "schemas": {
+      "AppealOut": {
+        "properties": {
+          "left_this_month": {
+            "type": "integer",
+            "title": "Left This Month"
+          }
+        },
+        "type": "object",
+        "required": [
+          "left_this_month"
+        ],
+        "title": "AppealOut"
+      },
       "Body_calibrate_quests__quest_id__calibration_post": {
         "properties": {
           "photo": {
@@ -2414,6 +2821,42 @@
           "amount_cents"
         ],
         "title": "EntryOut"
+      },
+      "FreezeIn": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day"
+        ],
+        "title": "FreezeIn"
+      },
+      "FreezesOut": {
+        "properties": {
+          "upcoming": {
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "type": "array",
+            "title": "Upcoming"
+          },
+          "left_this_month": {
+            "type": "integer",
+            "title": "Left This Month"
+          }
+        },
+        "type": "object",
+        "required": [
+          "upcoming",
+          "left_this_month"
+        ],
+        "title": "FreezesOut"
       },
       "GuessOut": {
         "properties": {
@@ -2838,6 +3281,10 @@
             "type": "integer",
             "title": "Money Cents"
           },
+          "rollover_cents": {
+            "type": "integer",
+            "title": "Rollover Cents"
+          },
           "starts_on": {
             "type": "string",
             "format": "date",
@@ -2875,6 +3322,16 @@
           "forfeited_total": {
             "type": "integer",
             "title": "Forfeited Total"
+          },
+          "unlock": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UnlockOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -2882,6 +3339,7 @@
           "id",
           "status",
           "money_cents",
+          "rollover_cents",
           "starts_on",
           "ends_on",
           "percent_of_period",
@@ -2890,7 +3348,8 @@
           "earned_back",
           "forfeited",
           "earned_total",
-          "forfeited_total"
+          "forfeited_total",
+          "unlock"
         ],
         "title": "PledgeOut"
       },
@@ -2899,6 +3358,10 @@
           "total_cents": {
             "type": "integer",
             "title": "Total Cents"
+          },
+          "rollover_cents": {
+            "type": "integer",
+            "title": "Rollover Cents"
           },
           "shares": {
             "items": {
@@ -2911,6 +3374,7 @@
         "type": "object",
         "required": [
           "total_cents",
+          "rollover_cents",
           "shares"
         ],
         "title": "PreviewOut"
@@ -3519,6 +3983,46 @@
         ],
         "title": "TransactionOut"
       },
+      "UnlockIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Reason"
+          },
+          "sentence": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Sentence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason",
+          "sentence"
+        ],
+        "title": "UnlockIn"
+      },
+      "UnlockOut": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "cooldown_ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Cooldown Ends At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason",
+          "cooldown_ends_at"
+        ],
+        "title": "UnlockOut"
+      },
       "UserOut": {
         "properties": {
           "id": {
@@ -3575,6 +4079,18 @@
             "type": "string",
             "title": "Leetcode Username"
           },
+          "practice_week_ends_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Practice Week Ends On"
+          },
           "money_stake_enabled": {
             "type": "boolean",
             "title": "Money Stake Enabled"
@@ -3597,6 +4113,7 @@
           "equipment",
           "diet_prefs",
           "leetcode_username",
+          "practice_week_ends_on",
           "money_stake_enabled",
           "created_at"
         ],
@@ -3684,6 +4201,10 @@
           "has_photo": {
             "type": "boolean",
             "title": "Has Photo"
+          },
+          "can_appeal": {
+            "type": "boolean",
+            "title": "Can Appeal"
           }
         },
         "type": "object",
@@ -3693,7 +4214,8 @@
           "status",
           "reasons",
           "created_at",
-          "has_photo"
+          "has_photo",
+          "can_appeal"
         ],
         "title": "VerificationOut"
       }

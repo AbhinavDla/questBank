@@ -75,13 +75,16 @@ Archiving is a `POST` to a sub-resource, not a `DELETE`, because the quest isn't
 | --- | --- | --- | --- | --- | --- | --- |
 | POST | /wallet/deposits | logged in | amount_cents + Idempotency-Key | 201 transaction, new wallet balance | 422 `amount_invalid` | PL-1 |
 | POST | /pledges/preview | logged in | money_cents, screen_time_enabled, starts_on, ends_on, quest_ids | 200 list of occurrences with share_cents (sums exactly to money_cents) | 422 `no_occurrences_in_period` | PL-3 |
-| POST | /pledges | logged in | money_cents (nullable), screen_time_enabled, starts_on, ends_on, quest_ids + Idempotency-Key | 201 pledge, status `active` | 409 `active_pledge_exists`, 409 `insufficient_wallet`, 422 | PL-2, SCR-1 |
+| POST | /pledges | logged in | money_cents (nullable), screen_time_enabled, starts_on, ends_on, quest_ids + Idempotency-Key | 201 pledge, status `active` | 409 `active_pledge_exists`, 409 `insufficient_wallet`, 409 `practice_week`, 422 | PL-2, SCR-1 |
 | GET | /pledges | logged in | none | 200 your pledges, newest first | 401 | PL-4 |
 | GET | /pledges/{id} | owner | none | 200 pledge with progress: locked, at_risk, earned_back, forfeited, remaining, % of period | 404 | PL-4 |
 | PATCH | /pledges/{id} | owner | anything | never succeeds once locked | 409 `pledge_locked` | PL-2 |
 | POST | /pledges/{id}/unlock-requests | owner | reason, confirmation_sentence | 202 unlock request with cooldown_ends_at | 404, 409 `unlock_already_requested`, 422 `sentence_mismatch` | ST-7 |
 | DELETE | /pledges/{id}/unlock-requests/current | owner | none | 204, cancelled during cooldown | 404 | ST-7 |
 | POST | /pledges/{id}/unlock-requests/current/confirm | owner | none | 200 pledge `unlocked_early`, fee and refund amounts | 404, 409 `cooldown_not_over` | ST-7 |
+| GET | /me/freeze-days | logged in | none | 200 upcoming days, left_this_month | 401 | FAIR-1 |
+| POST | /me/freeze-days | logged in | day | 201 the same | 409 `too_late_to_freeze`, 409 `no_freezes_left`, 409 `last_pledge_day` | FAIR-1 |
+| POST | /me/practice-week/end | logged in | none | 200 user | 401 | FAIR-2 |
 | GET | /ledger/summary | logged in | none | 200 balance per account (cents) | 401 | PL-4, PL-5 |
 | GET | /ledger/transactions | logged in | `?limit=&cursor=` | 200 page of transactions with their entries, newest first | 401 | PL-5 |
  
@@ -106,6 +109,7 @@ Settlement has no public route: nothing a user sends should be able to trigger i
 | POST | /verifications/challenges | owner of occurrence | occurrence_id | 201 code, instruction, expires_at (2 min) | 404, 409 `already_completed`, 409 `not_calibrated`, 409 `not_today` | VE-2 |
 | POST | /verifications | owner | multipart: challenge code, photo, latitude, longitude + Idempotency-Key | 202 verification: status `checking` / `accepted` / `rejected`, with reasons | 404, 409 `already_completed`, 410 `code_expired`, 422 | VE-2, VE-6 |
 | GET | /verifications/{id} | owner | none | 200 verification with status and reasons | 404 | VE-6 |
+| POST | /verifications/{id}/appeal | owner | none | 200 left_this_month | 404, 409 `cannot_appeal`, 409 `no_appeals_left` | FAIR-3 |
 | POST | /occurrences/{id}/leetcode | owner | none | 200 occurrence `completed` | 404, 409 `no_leetcode_username`, 422 `verification_rejected` ("0 of 1 done today"), 503 `leetcode_unavailable` | VE-3 |
 | POST | /occurrences/{id}/honor | owner | sentence (min 10 chars) + Idempotency-Key | 200 occurrence `completed`, badge `honor` | 404, 409 `already_completed`, 409 `not_today`, 422 | VE-5 |
  

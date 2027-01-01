@@ -66,6 +66,7 @@ def check_photo(
         if row.status not in OPEN:
             return  # a second worker was faster
         row.status, row.reasons = result.status, list(result.reasons)
+        row.can_appeal = result.status is Status.REJECTED
         if result.status is Status.ACCEPTED:
             user = UserRepository(db).get(challenge.user_id)
             assert user is not None

@@ -47,6 +47,12 @@ def _close(db: Session, pledge_id: UUID, user_id: UUID) -> None:
         log.error("money left in a pledge", extra={"fields": {"id": str(pledge_id)}})
         return
     pledge.status = PledgeStatus.COMPLETED
+    empty_into_wallet(repo, user_id, pledge_id)
+
+
+def empty_into_wallet(repo: LedgerRepository, user_id: UUID, pledge_id: UUID) -> None:
+    """Earned money goes home. Forfeited money waits for the next pledge."""
+    balances = repo.balances(user_id, pledge_id)
     for source, target, said in (
         (Account.EARNED_BACK, Account.WALLET, "Pledge finished: back in your wallet"),
         (
@@ -56,15 +62,9 @@ def _close(db: Session, pledge_id: UUID, user_id: UUID) -> None:
         ),
     ):
         if cents := balances[source]:
-            transfer(
-                repo,
-                user_id,
-                f"close:{source}:{pledge_id}",
-                Money(cents),
-                source,
-                target,
-                Memo(said, pledge_id),
-            )
+            key = f"close:{source}:{pledge_id}"
+            memo = Memo(said, pledge_id)
+            transfer(repo, user_id, key, Money(cents), source, target, memo)
 
 
 def _has_open_tasks(db: Session, pledge_id: UUID) -> bool:

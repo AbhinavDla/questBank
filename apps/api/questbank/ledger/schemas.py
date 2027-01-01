@@ -2,7 +2,7 @@ from datetime import date, datetime
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from questbank.ledger.domain import Account
 from questbank.ledger.models import LedgerTransactionRow
@@ -44,13 +44,38 @@ class PlannedShareOut(BaseModel):
 
 class PreviewOut(BaseModel):
     total_cents: int
+    rollover_cents: int
     shares: list[PlannedShareOut]
+
+
+class UnlockIn(BaseModel):
+    reason: str = Field(min_length=3, max_length=200)
+    sentence: str = Field(max_length=200)
+
+
+class UnlockOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    reason: str
+    cooldown_ends_at: datetime
+
+
+class FreezeIn(BaseModel):
+    day: date
+
+
+class FreezesOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    upcoming: list[date]
+    left_this_month: int
 
 
 class PledgeOut(BaseModel):
     id: UUID
     status: str
     money_cents: int
+    rollover_cents: int  # came from the last pledge, on top of money_cents
     starts_on: date
     ends_on: date
     percent_of_period: int
@@ -61,6 +86,7 @@ class PledgeOut(BaseModel):
     # All that ever came back or was lost. Still there when the pledge is closed
     earned_total: int
     forfeited_total: int
+    unlock: UnlockOut | None  # a request that is waiting for its time to pass
 
 
 class SummaryOut(BaseModel):

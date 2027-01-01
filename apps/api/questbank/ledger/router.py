@@ -10,19 +10,25 @@ from questbank.identity.dependencies import CurrentUser
 from questbank.identity.domain import User
 from questbank.identity.service import utc_now
 from questbank.ledger.domain import Account
+from questbank.ledger.freeze import FreezeService
 from questbank.ledger.models import PledgeRow
 from questbank.ledger.money import Money
 from questbank.ledger.repository import LedgerRepository, Memo, transfer
 from questbank.ledger.schemas import (
     DepositIn,
+    FreezeIn,
+    FreezesOut,
     PlannedShareOut,
     PledgeIn,
     PledgeOut,
     PreviewOut,
     SummaryOut,
     TransactionOut,
+    UnlockIn,
+    UnlockOut,
 )
 from questbank.ledger.service import PledgeService, period_percent
+from questbank.ledger.unlock import UnlockService, open_unlock
 from questbank.pagination import Page, Paging
 from questbank.quests.domain import local_day
 
@@ -50,10 +56,12 @@ def _summary(db: Session, user_id: UUID) -> SummaryOut:
 def _pledge(db: Session, user: User, row: PledgeRow) -> PledgeOut:
     ledger = LedgerRepository(db)
     balances = ledger.balances(user.id, row.id)
+    unlock = open_unlock(db, row.id)
     return PledgeOut(
         id=row.id,
         status=row.status,
         money_cents=row.money_cents,
+        rollover_cents=row.rollover_cents,
         starts_on=row.starts_on,
         ends_on=row.ends_on,
         percent_of_period=period_percent(row, local_day(utc_now(), user.timezone)),
@@ -63,6 +71,7 @@ def _pledge(db: Session, user: User, row: PledgeRow) -> PledgeOut:
         forfeited=balances[Account.FORFEITED],
         earned_total=ledger.paid_into(user.id, Account.EARNED_BACK, row.id),
         forfeited_total=ledger.paid_into(user.id, Account.FORFEITED, row.id),
+        unlock=UnlockOut.model_validate(unlock) if unlock else None,
     )
 
 
@@ -86,6 +95,7 @@ def preview_pledge(body: PledgeIn, user: CurrentUser, pledges: Pledges) -> Previ
     plan = pledges.preview(user, body.terms())
     return PreviewOut(
         total_cents=sum(p.amount.cents for p in plan),
+        rollover_cents=pledges.rollover(user).cents,
         shares=[
             PlannedShareOut(day=p.day, title=p.quest.title, share_cents=p.amount.cents)
             for p in plan
@@ -117,6 +127,41 @@ def change_pledge(pledge_id: UUID, user: CurrentUser, pledges: Pledges) -> None:
     """Here to say no, and why. A 405 would leave people guessing."""
     pledges.get(user, pledge_id)
     raise PledgeLocked()
+
+
+@router.post(
+    "/pledges/{pledge_id}/unlock-requests", status_code=status.HTTP_202_ACCEPTED
+)
+def request_unlock(
+    pledge_id: UUID, body: UnlockIn, user: CurrentUser, db: Db
+) -> UnlockOut:
+    row = UnlockService(db, utc_now).request(
+        user, pledge_id, body.reason, body.sentence
+    )
+    return UnlockOut.model_validate(row)
+
+
+@router.delete(
+    "/pledges/{pledge_id}/unlock-requests/current",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def cancel_unlock(pledge_id: UUID, user: CurrentUser, db: Db) -> None:
+    UnlockService(db, utc_now).cancel(user, pledge_id)
+
+
+@router.post("/pledges/{pledge_id}/unlock-requests/current/confirm")
+def confirm_unlock(pledge_id: UUID, user: CurrentUser, db: Db) -> PledgeOut:
+    return _pledge(db, user, UnlockService(db, utc_now).confirm(user, pledge_id))
+
+
+@router.get("/me/freeze-days")
+def freeze_days(user: CurrentUser, db: Db) -> FreezesOut:
+    return FreezesOut.model_validate(FreezeService(db, utc_now).overview(user))
+
+
+@router.post("/me/freeze-days", status_code=status.HTTP_201_CREATED)
+def freeze_day(body: FreezeIn, user: CurrentUser, db: Db) -> FreezesOut:
+    return FreezesOut.model_validate(FreezeService(db, utc_now).freeze(user, body.day))
 
 
 @router.get("/ledger/summary")

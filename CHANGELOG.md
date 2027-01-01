@@ -10,6 +10,9 @@ What changed in each release, newest first. The format follows
 
 - Photo check-in: a code, a live photo at your place, and a check by Claude
 - If the check is down, it keeps trying for an hour. Then the photo counts
+- Emergency unlock: a reason, a sentence, a day of waiting, and a 10% fee that goes to your next pledge
+- Forfeited money joins your next pledge
+- Two freeze days a month, a practice week without stakes, and three appeals a month
 - LeetCode tasks are proven by what you solved, with or without a tap
 - Every try, with the reason when it didn't count
 - A worker for slow work, a cache, rate limits, and health checks

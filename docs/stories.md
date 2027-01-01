@@ -304,7 +304,7 @@ Priority key: **Must**, **Should**, **Could**, **Stretch**, **Won't**.
  
 **ST-7 Emergency unlock**
 - **Given** an active pledge, **when** I tap Emergency unlock, **then** I must (1) pick a reason, (2) type the sentence "I am choosing to give up on my goal" exactly, and (3) wait a **24-hour cooldown**.
-- **Given** the cooldown has passed, **when** I confirm again, **then** a **10% unlock fee** on the remaining locked and at-risk money moves to forfeited, the rest returns to my wallet, any screen-time limit is lifted, future occurrences and makeups become `excused`, my groups are notified ("David unlocked a pledge early", once groups exist), the pledge is `unlocked_early`, and my profile shows the unlock in history.
+- **Given** the cooldown has passed, **when** I confirm again, **then** a **10% unlock fee** on the remaining locked and at-risk money moves to forfeited, the rest returns to my wallet, any screen-time limit is lifted, tasks up to today become `excused`, makeups are forgiven, later tasks go on without money, my groups are notified ("David unlocked a pledge early", once groups exist), the pledge is `unlocked_early`, and my profile shows the unlock in history.
 - **Given** I cancel during the cooldown, **then** the pledge continues as normal.
 - **Given** I already used an emergency unlock in the last 30 days, **then** the cooldown is 72 hours.
  

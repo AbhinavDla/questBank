@@ -24,7 +24,7 @@ Day 40 of the plan, before 1.0.
 | Cost | ✗ | A budget alarm is in Terraform, not applied |
 
 **Decision:** good enough to use by yourself and to show to somebody. Not for strangers until every ✗
-has a date and a proof. All five need an AWS account or an API key, and none needs new code.
+has a date and a proof. All six need an AWS account or an API key, and none needs new code.
 
 ## On the day
 

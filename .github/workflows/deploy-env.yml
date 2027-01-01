@@ -1,0 +1,57 @@
+# One environment: migrate its database, then roll out the image.
+name: Deploy one environment
+
+on:
+  workflow_call:
+    inputs:
+      environment: { type: string, required: true }
+      sha: { type: string, required: true }
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ inputs.environment }} # production waits for your approval here
+    env:
+      IMAGE: ${{ vars.ECR_REPOSITORY_URL }}:${{ inputs.sha }}
+      SETTINGS: /questbank/${{ inputs.environment }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE }}
+          aws-region: us-east-1
+      - uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Migrate the database
+        run: |
+          DATABASE_URL=$(aws ssm get-parameter --with-decryption --output text \
+            --query Parameter.Value --name "$SETTINGS/DIRECT_DATABASE_URL")
+          echo "::add-mask::$DATABASE_URL"
+          export DATABASE_URL
+          docker run --rm -e DATABASE_URL -e JWT_SECRET=x -e ANTHROPIC_API_KEY=x \
+            "$IMAGE" alembic upgrade head
+
+      - uses: aws-actions/amazon-ecs-deploy-express-service@v1
+        with:
+          service-name: questbank-api-${{ inputs.environment }}
+          image: ${{ env.IMAGE }}
+          execution-role-arn: ${{ vars.ECS_EXECUTION_ROLE }}
+          infrastructure-role-arn: ${{ vars.ECS_INFRASTRUCTURE_ROLE }}
+          container-port: 8000
+          health-check-path: /health
+          cpu: "256"
+          memory: "512"
+          min-task-count: 1
+          max-task-count: 1 # the nightly job lives in the API until Day 26
+          environment-variables: |
+            [{"name": "WEB_ORIGINS", "value": "[\"${{ vars.WEB_ORIGIN }}\"]"}]
+          secrets: |
+            [
+              {"name": "DATABASE_URL", "valueFrom": "${{ env.SETTINGS }}/DATABASE_URL"},
+              {"name": "JWT_SECRET", "valueFrom": "${{ env.SETTINGS }}/JWT_SECRET"},
+              {"name": "ANTHROPIC_API_KEY", "valueFrom": "${{ env.SETTINGS }}/ANTHROPIC_API_KEY"}
+            ]

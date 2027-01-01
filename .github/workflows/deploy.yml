@@ -1,0 +1,60 @@
+# Runs after CI is green on main. Does nothing until the repository variable
+# DEPLOY is set to "on", which docs/infra.md tells you to do last.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false # never stop a deploy halfway
+
+permissions:
+  id-token: write # to ask GitHub for the OIDC token
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  IMAGE: ${{ vars.ECR_REPOSITORY_URL }}:${{ github.event.workflow_run.head_sha }}
+
+jobs:
+  build:
+    # "push" matters: a fork's pull request can also come from a branch named main
+    if: >-
+      vars.DEPLOY == 'on' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE }}
+          aws-region: ${{ env.AWS_REGION }}
+      - uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/build-push-action@v7
+        with:
+          context: apps/api
+          push: true
+          tags: ${{ env.IMAGE }}
+
+  staging:
+    needs: build
+    uses: ./.github/workflows/deploy-env.yml
+    with:
+      environment: staging
+      sha: ${{ github.event.workflow_run.head_sha }}
+
+  production:
+    needs: staging
+    uses: ./.github/workflows/deploy-env.yml
+    with:
+      environment: production
+      sha: ${{ github.event.workflow_run.head_sha }}

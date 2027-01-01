@@ -2,15 +2,19 @@
 appeal can change the past, and a saved streak would then be wrong."""
 
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
-from datetime import date, timedelta
+from dataclasses import asdict, dataclass
+from datetime import date, datetime, timedelta
 from itertools import groupby
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import case, select
 from sqlalchemy.orm import Session
 
-from questbank.quests.domain import percent
+from questbank.cache import Cache
+from questbank.identity.domain import User
+from questbank.identity.repository import UserRepository
+from questbank.quests.domain import local_day, percent
 from questbank.quests.models import MakeupRow, OccurrenceRow, QuestRow
 
 COUNTS = {"completed", "recovered"}
@@ -114,3 +118,29 @@ def day_by_day(days: Iterable[Day]) -> list[tuple[date, str]]:
         (day, whole_day(d.status for d in tasks))
         for day, tasks in groupby(days, key=lambda d: d.day)
     ]
+
+
+def stats_key(user: User, today: date) -> str:
+    """A new day or another first weekday is another question, so another key."""
+    return f"stats:{user.id}:{today}:{user.week_start}"
+
+
+def my_numbers(db: Session, user: User, today: date) -> dict[str, Any]:
+    """Reads the user's whole past. Plain data, so that it can be cached."""
+    days = history(db, user.id, date.min, today)
+    month = [d for d in days if d.day > today - timedelta(days=30)]
+    week = [d for d in days if d.day >= week_start(today, user.week_start)]
+    streaks = Stats.of([status for _, status in day_by_day(days)])
+    return {
+        "today_percent": completion(d.status for d in days if d.day == today),
+        "week_percent": completion(d.status for d in week),
+        "month": {**asdict(streaks), "percent": completion(d.status for d in month)},
+    }
+
+
+def forget_stats(db: Session, cache: Cache, user_id: UUID, now: datetime) -> None:
+    """A job, so it runs after the change is committed. Earlier, somebody could
+    read the old rows and put them straight back into the cache."""
+    user = UserRepository(db).get(user_id)
+    if user is not None:
+        cache.delete(stats_key(user, local_day(now, user.timezone)))

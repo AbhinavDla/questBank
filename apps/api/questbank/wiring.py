@@ -1,16 +1,20 @@
 """Who reacts to what: events inside a transaction, and jobs in the worker."""
 
 from datetime import datetime
+from uuid import UUID
 
 from sqlalchemy.orm import Session, sessionmaker
 
+from questbank.cache import get_cache
 from questbank.events import EventBus
 from questbank.identity.service import utc_now
-from questbank.jobs.queue import Handler
+from questbank.jobs.queue import Handler, enqueue
 from questbank.jobs.tidy import tidy
 from questbank.ledger.closing import close_finished
 from questbank.ledger.payouts import MOVES, move_share
+from questbank.quests.events import TaskEvent
 from questbank.quests.settlement import settle_days
+from questbank.quests.stats import forget_stats
 
 
 def build_bus(db: Session) -> EventBus:
@@ -18,7 +22,12 @@ def build_bus(db: Session) -> EventBus:
     bus = EventBus()
     for event_type in MOVES:
         bus.subscribe(event_type, lambda event: move_share(db, event))
+        bus.subscribe(event_type, lambda event: _forget_stats_soon(db, event))
     return bus
+
+
+def _forget_stats_soon(db: Session, event: TaskEvent) -> None:
+    enqueue(db, "forget_stats", {"user_id": str(event.user_id)})
 
 
 def settle(sessions: sessionmaker[Session], now: datetime) -> None:
@@ -30,6 +39,9 @@ def settle(sessions: sessionmaker[Session], now: datetime) -> None:
 def job_handlers(sessions: sessionmaker[Session]) -> dict[str, Handler]:
     """What the worker can do, by the name of the job."""
     return {
+        "forget_stats": lambda db, payload: forget_stats(
+            db, get_cache(), UUID(payload["user_id"]), utc_now()
+        ),
         "settle": lambda db, payload: settle(sessions, utc_now()),
         "tidy": lambda db, payload: tidy(sessions, utc_now()),
     }

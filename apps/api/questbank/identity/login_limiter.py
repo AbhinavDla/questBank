@@ -6,16 +6,10 @@ from sqlalchemy import DateTime, Index, Text, delete, func, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from questbank.db import Base
-from questbank.errors import AppError
+from questbank.errors import TooManyAttempts
 
 MAX_FAILURES = 5
 WINDOW = timedelta(minutes=15)
-
-
-class TooManyAttempts(AppError):
-    status_code = 429
-    code = "too_many_attempts"
-    message = "Too many attempts. Try again later"
 
 
 class LoginFailureRow(Base):

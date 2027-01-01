@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     direct_database_url: str | None = None
     # Connections per process. Processes x this must stay under what Postgres allows
     db_pool_size: int = Field(default=10, ge=3)
+    # Left out: no cache and no rate limits, and everything else still works
+    redis_url: str | None = None
     session_cookie_secure: bool = True
     web_origins: list[str] = ["http://localhost:5173"]
 

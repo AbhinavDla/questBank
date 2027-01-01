@@ -6,8 +6,8 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from questbank.errors import TooManyAttempts
 from questbank.identity.errors import BadCredentials
-from questbank.identity.login_limiter import TooManyAttempts
 from questbank.identity.repository import SessionRepository, UserRepository
 from questbank.identity.service import IdentityService
 from questbank.main import app

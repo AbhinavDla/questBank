@@ -10,6 +10,7 @@ you do it, and write down the name you used. On Day 41 the AWS part becomes Terr
 | Worker container | ECS on Fargate, one task, no address | `questbank-worker-staging` | `questbank-worker-production` |
 | Images, tagged with the commit | ECR | `questbank-api` (shared) | `questbank-api` (shared) |
 | Database | Neon Postgres | branch `staging` | branch `main` |
+| Cache and limits | ElastiCache Serverless for Valkey, or none: the app works without | | |
 | Settings and secrets | SSM Parameter Store | `/questbank/staging/*` | `/questbank/production/*` |
 | Logs | CloudWatch | | |
 

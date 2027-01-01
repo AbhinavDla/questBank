@@ -15,12 +15,18 @@ services:
       timeout: 3s
       retries: 15
 
+  redis: # cache and rate limits. Losing it loses nothing, so it has no volume
+    image: redis:8
+    command: redis-server --save "" --maxmemory 64mb --maxmemory-policy allkeys-lru
+    ports: ["6379:6379"]
+
   migrate: # creates or updates the tables, then stops
     build: ./apps/api
     env_file: .env
     environment: &in-compose
       # Inside Compose the database's host name is the service name, "db"
       DATABASE_URL: postgresql+psycopg://questbank:questbank@db:5432/questbank
+      REDIS_URL: redis://redis:6379/0
       # Windows and macOS bind mounts don't always send file-change events
       WATCHFILES_FORCE_POLLING: "true"
     depends_on:

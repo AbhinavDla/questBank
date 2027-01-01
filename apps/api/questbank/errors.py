@@ -30,3 +30,9 @@ class Conflict(AppError):
     status_code = 409
     code = "conflict"
     message = "That conflicts with the current state"
+
+
+class TooManyAttempts(AppError):
+    status_code = 429
+    code = "too_many_attempts"
+    message = "Too many attempts. Try again later"

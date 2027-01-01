@@ -30,6 +30,9 @@ jobs:
           --health-interval 2s
           --health-timeout 3s
           --health-retries 15
+      redis:
+        image: redis:8
+        ports: ["6379:6379"]
     env:
       # Fake values: CI only needs something to read. Real secrets never go here.
       DATABASE_URL: postgresql+psycopg://questbank:questbank@localhost:5432/questbank

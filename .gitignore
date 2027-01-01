@@ -25,3 +25,7 @@ playwright-report/
 
 # Photos, when there is no S3 bucket
 .photos/
+
+# Eval pictures show real places
+apps/api/evals/photos/*
+!apps/api/evals/photos/.gitkeep

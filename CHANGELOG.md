@@ -10,6 +10,7 @@ What changed in each release, newest first. The format follows
 
 - Photo check-in: a code, a live photo at your place, and a check by Claude
 - If the check is down, it keeps trying for an hour. Then the photo counts
+- LeetCode tasks are proven by what you solved, with or without a tap
 - Every try, with the reason when it didn't count
 - A worker for slow work, a cache, rate limits, and health checks
 

@@ -56,7 +56,7 @@ def get_check_in(db: Annotated[Session, Depends(get_session)]) -> CheckInService
 CheckIn = Annotated[CheckInService, Depends(get_check_in)]
 
 
-def _card(service: QuestService, row: OccurrenceRow) -> OccurrenceOut:
+def card(service: QuestService, row: OccurrenceRow) -> OccurrenceOut:
     return OccurrenceOut.build(*service.with_makeup(row))
 
 
@@ -121,14 +121,14 @@ def today(user: CurrentUser, service: Service) -> TodayOut:
 def get_occurrence(
     occurrence_id: UUID, user: CurrentUser, service: Service
 ) -> OccurrenceOut:
-    return _card(service, service.occurrence(user, occurrence_id))
+    return card(service, service.occurrence(user, occurrence_id))
 
 
 @router.patch("/occurrences/{occurrence_id}")
 def set_note(
     occurrence_id: UUID, body: NoteIn, user: CurrentUser, service: Service
 ) -> OccurrenceOut:
-    return _card(service, service.set_note(user, occurrence_id, body.focus_note))
+    return card(service, service.set_note(user, occurrence_id, body.focus_note))
 
 
 @router.get("/makeups")
@@ -147,7 +147,7 @@ def honor(
     service: Service,
     check_in: CheckIn,
 ) -> OccurrenceOut:
-    return _card(service, check_in.honor(user, occurrence_id, body.sentence))
+    return card(service, check_in.honor(user, occurrence_id, body.sentence))
 
 
 @router.post("/occurrences/{occurrence_id}/timer")
@@ -160,4 +160,4 @@ def start_timer(occurrence_id: UUID, user: CurrentUser, check_in: CheckIn) -> Ti
 def finish_timer(
     occurrence_id: UUID, user: CurrentUser, service: Service, check_in: CheckIn
 ) -> OccurrenceOut:
-    return _card(service, check_in.finish_timer(user, occurrence_id))
+    return card(service, check_in.finish_timer(user, occurrence_id))

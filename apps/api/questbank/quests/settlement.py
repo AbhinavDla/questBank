@@ -31,7 +31,7 @@ from questbank.verification.models import VerificationRow
 log = logging.getLogger("questbank.settlement")
 SETTLE_AFTER = timedelta(hours=3)  # 03:00 local, clear of midnight and clock changes
 FURTHEST_AHEAD = timedelta(hours=14)  # no time zone is further ahead of UTC
-WAIT_FOR_CHECK = timedelta(hours=2)
+WAIT_FOR_CHECK = timedelta(days=1)
 ONE_DAY = timedelta(days=1)
 
 

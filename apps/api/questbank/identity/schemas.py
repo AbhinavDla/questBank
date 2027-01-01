@@ -44,6 +44,7 @@ class ProfilePatch(BaseModel):
     week_start: Annotated[int, Field(ge=1, le=7)] | None = None
     equipment: list[Equipment] | None = Field(default=None, max_length=5)
     diet_prefs: list[Diet] | None = Field(default=None, max_length=7)
+    leetcode_username: str | None = Field(default=None, pattern=r"^[\w-]{0,40}$")
     money_stake_enabled: bool | None = None
 
 
@@ -57,5 +58,6 @@ class UserOut(BaseModel):
     week_start: int
     equipment: list[str]
     diet_prefs: list[str]
+    leetcode_username: str
     money_stake_enabled: bool
     created_at: datetime

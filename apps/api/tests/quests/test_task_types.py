@@ -49,6 +49,7 @@ def test_cooking_defaults_to_meal_photo() -> None:
     ("title", "method"),
     [
         ("practice guitar 30 min", VerificationMethod.TIMER),
+        ("solve 2 leetcode problems", VerificationMethod.LEETCODE),
         ("call grandma", VerificationMethod.HONOR),
         ("no phone after 11 pm", VerificationMethod.HONOR),
     ],

@@ -1,6 +1,7 @@
 import type { Occurrence } from "../api/client";
 import { METHODS } from "../quests/labels";
 import { HonorCheckIn } from "./HonorCheckIn";
+import { LeetCodeCheckIn } from "./LeetCodeCheckIn";
 import { PhotoCheckIn } from "./PhotoCheckIn";
 import { TimerCheckIn } from "./TimerCheckIn";
 
@@ -18,6 +19,8 @@ export function CheckIn({ occurrence }: { occurrence: Occurrence }) {
       return <HonorCheckIn occurrenceId={occurrence.id} />;
     case "timer":
       return <TimerCheckIn occurrenceId={occurrence.id} />;
+    case "leetcode":
+      return <LeetCodeCheckIn occurrenceId={occurrence.id} />;
     case "photo":
       return (
         <PhotoCheckIn questId={occurrence.quest_id} occurrenceId={occurrence.id} />

@@ -17,6 +17,8 @@ from questbank.quests.events import TaskEvent
 from questbank.quests.settlement import settle_days
 from questbank.quests.stats import forget_stats
 from questbank.settings import get_settings
+from questbank.verification.leetcode import get_leetcode
+from questbank.verification.leetcode_check import check_open_tasks
 from questbank.verification.photo import ClaudePhotoJudge, PhotoVerifier
 from questbank.verification.photo_check import check_photo, tidy_photos
 from questbank.verification.storage import get_storage
@@ -56,6 +58,9 @@ def job_handlers(sessions: sessionmaker[Session]) -> dict[str, Handler]:
     return {
         "forget_stats": lambda db, payload: forget_stats(
             db, get_cache(), UUID(payload["user_id"]), utc_now()
+        ),
+        "check_leetcode": lambda db, payload: check_open_tasks(
+            sessions, get_leetcode(), build_bus, utc_now()
         ),
         "settle": lambda db, payload: settle(sessions, utc_now()),
         "check_photo": lambda db, payload: check_photo(

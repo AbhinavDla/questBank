@@ -39,13 +39,13 @@ def test_honor_needs_a_sentence(sentence: str, status: Status) -> None:
 def test_the_timer_needs_the_full_time(
     took: timedelta, status: Status, reasons: tuple[str, ...]
 ) -> None:
-    evidence = Evidence(NOON + took, started_at=NOON, minutes=30)
+    evidence = Evidence(NOON + took, started_at=NOON, needed=30)
     result = TimerVerifier().verify(evidence)
     assert (result.status, result.reasons) == (status, reasons)
 
 
 def test_a_timer_that_never_started() -> None:
-    result = TimerVerifier().verify(Evidence(NOON, minutes=30))
+    result = TimerVerifier().verify(Evidence(NOON, needed=30))
     assert result.reasons == ("Start the timer first",)
 
 

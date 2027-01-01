@@ -24,13 +24,14 @@ class Evidence:
     submitted_at: datetime
     sentence: str = ""
     started_at: datetime | None = None
-    minutes: int = 0
+    count: int | None = None
+    needed: int = 0  # minutes, or a count
 
     @property
     def units(self) -> int | None:
-        """Whole minutes on the timer. None when the proof isn't a number."""
+        """A count, or whole minutes. None when the proof isn't a number."""
         if self.started_at is None:
-            return None
+            return self.count
         return int((self.submitted_at - self.started_at).total_seconds() // 60)
 
 
@@ -55,11 +56,20 @@ class TimerVerifier:
     def verify(self, evidence: Evidence) -> VerificationResult:
         if evidence.started_at is None:
             return VerificationResult(Status.REJECTED, ("Start the timer first",))
-        ends_at = evidence.started_at + timedelta(minutes=evidence.minutes)
+        ends_at = evidence.started_at + timedelta(minutes=evidence.needed)
         left = ends_at - evidence.submitted_at
         if left > timedelta(0):
             minutes = ceil(left.total_seconds() / 60)
             return VerificationResult(Status.REJECTED, (f"{minutes} min to go",))
+        return VerificationResult(Status.ACCEPTED)
+
+
+class CountVerifier:
+    def verify(self, evidence: Evidence) -> VerificationResult:
+        count = evidence.count or 0
+        if count < max(1, evidence.needed):
+            reason = f"{count} of {evidence.needed} done today"
+            return VerificationResult(Status.REJECTED, (reason,))
         return VerificationResult(Status.ACCEPTED)
 
 
@@ -82,5 +92,6 @@ verifiers = VerifierFactory(
     {
         VerificationMethod.HONOR: HonorVerifier(),
         VerificationMethod.TIMER: TimerVerifier(),
+        VerificationMethod.LEETCODE: CountVerifier(),
     }
 )

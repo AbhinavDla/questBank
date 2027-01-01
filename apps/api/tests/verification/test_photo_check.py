@@ -134,7 +134,7 @@ def test_settlement_waits_for_an_open_check(checker: Checker) -> None:
     settle_days(checker.sessions(), build_bus, utc_now())
     checker.db.refresh(occurrence)
     assert occurrence.status == "pending"
-    settle_days(checker.sessions(), build_bus, utc_now() + timedelta(hours=3))
+    settle_days(checker.sessions(), build_bus, utc_now() + timedelta(hours=25))
     checker.db.refresh(occurrence)
     assert occurrence.status == "missed"  # nobody waits forever
 

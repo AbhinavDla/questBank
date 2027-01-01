@@ -505,6 +505,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/occurrences/{occurrence_id}/leetcode": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check Leetcode */
+        post: operations["check_leetcode_occurrences__occurrence_id__leetcode_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health/live": {
         parameters: {
             query?: never;
@@ -859,6 +876,8 @@ export interface components {
             equipment?: ("barbell" | "dumbbells" | "machines" | "cables" | "bodyweight")[] | null;
             /** Diet Prefs */
             diet_prefs?: ("vegetarian" | "vegan" | "halal" | "kosher" | "gluten_free" | "dairy_free" | "nut_free")[] | null;
+            /** Leetcode Username */
+            leetcode_username?: string | null;
             /** Money Stake Enabled */
             money_stake_enabled?: boolean | null;
         };
@@ -1040,6 +1059,8 @@ export interface components {
             equipment: string[];
             /** Diet Prefs */
             diet_prefs: string[];
+            /** Leetcode Username */
+            leetcode_username: string;
             /** Money Stake Enabled */
             money_stake_enabled: boolean;
             /**
@@ -2259,6 +2280,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_leetcode_occurrences__occurrence_id__leetcode_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                occurrence_id: string;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccurrenceOut"];
                 };
             };
             /** @description Validation Error */

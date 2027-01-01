@@ -106,6 +106,7 @@ Settlement has no public route: nothing a user sends should be able to trigger i
 | POST | /verifications/challenges | owner of occurrence | occurrence_id | 201 code, instruction, expires_at (2 min) | 404, 409 `already_completed`, 409 `not_calibrated`, 409 `not_today` | VE-2 |
 | POST | /verifications | owner | multipart: challenge code, photo, latitude, longitude + Idempotency-Key | 202 verification: status `checking` / `accepted` / `rejected`, with reasons | 404, 409 `already_completed`, 410 `code_expired`, 422 | VE-2, VE-6 |
 | GET | /verifications/{id} | owner | none | 200 verification with status and reasons | 404 | VE-6 |
+| POST | /occurrences/{id}/leetcode | owner | none | 200 occurrence `completed` | 404, 409 `no_leetcode_username`, 422 `verification_rejected` ("0 of 1 done today"), 503 `leetcode_unavailable` | VE-3 |
 | POST | /occurrences/{id}/honor | owner | sentence (min 10 chars) + Idempotency-Key | 200 occurrence `completed`, badge `honor` | 404, 409 `already_completed`, 409 `not_today`, 422 | VE-5 |
  
 The photo is checked by the worker, so the answer may be `checking`, or `pending_review` while Claude is down. Ask `GET /verifications/{id}` again until it's `accepted` or `rejected`.

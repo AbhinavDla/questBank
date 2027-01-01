@@ -2077,6 +2077,65 @@
         }
       }
     },
+    "/occurrences/{occurrence_id}/leetcode": {
+      "post": {
+        "tags": [
+          "verification"
+        ],
+        "summary": "Check Leetcode",
+        "operationId": "check_leetcode_occurrences__occurrence_id__leetcode_post",
+        "parameters": [
+          {
+            "name": "occurrence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Occurrence Id"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccurrenceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health/live": {
       "get": {
         "tags": [
@@ -2956,6 +3015,18 @@
             ],
             "title": "Diet Prefs"
           },
+          "leetcode_username": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[\\w-]{0,40}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leetcode Username"
+          },
           "money_stake_enabled": {
             "anyOf": [
               {
@@ -3500,6 +3571,10 @@
             "type": "array",
             "title": "Diet Prefs"
           },
+          "leetcode_username": {
+            "type": "string",
+            "title": "Leetcode Username"
+          },
           "money_stake_enabled": {
             "type": "boolean",
             "title": "Money Stake Enabled"
@@ -3521,6 +3596,7 @@
           "week_start",
           "equipment",
           "diet_prefs",
+          "leetcode_username",
           "money_stake_enabled",
           "created_at"
         ],

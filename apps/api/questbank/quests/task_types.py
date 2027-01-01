@@ -68,6 +68,10 @@ def detect_task_type(title: str) -> TaskTypeGuess:
                 target = int(match.group(1))
             return TaskTypeGuess(task_type, _DEFAULT_METHOD[task_type], target)
 
+    if "leetcode" in text:
+        match = _COUNT.search(text)
+        target = int(match.group(1)) if match else 1
+        return TaskTypeGuess(TaskType.GENERAL, VerificationMethod.LEETCODE, target)
     # General: suggest a timer when the title names a duration, else honor.
     if match := _DURATION.search(text):
         minutes = int(match[1]) * (60 if match[2].startswith("h") else 1)

@@ -18,6 +18,7 @@ class User:
     practice_week_ends_on: date | None = None
     equipment: list[str] = field(default_factory=list)
     diet_prefs: list[str] = field(default_factory=list)
+    leetcode_username: str = ""
     theme_preset: str = "default"
     theme_mode: str = "system"
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))

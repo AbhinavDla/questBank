@@ -93,13 +93,27 @@ class CheckInService:
         def evidence(minutes: int) -> Evidence:
             run = self._db.get(TimerRunRow, occurrence_id)
             started_at = run.started_at if run else None
-            return Evidence(self._now(), started_at=started_at, minutes=minutes)
+            return Evidence(self._now(), started_at=started_at, needed=minutes)
 
         done = self._check_in(user, occurrence_id, VerificationMethod.TIMER, evidence)
         if run := self._db.get(TimerRunRow, occurrence_id):
             self._db.delete(run)  # the same minutes never count twice
             self._db.commit()
         return done
+
+    def count(
+        self, user: User, occurrence_id: UUID, method: VerificationMethod, total: int
+    ) -> OccurrenceRow:
+        """For a proof that is a number, like problems solved today."""
+
+        def evidence(needed: int) -> Evidence:
+            # Today's task may have used some already. The makeup needs its own.
+            occurrence = self._mine(user, occurrence_id)
+            done = occurrence.status == OccurrenceStatus.COMPLETED
+            left = max(0, total - needed) if done else total
+            return Evidence(self._now(), count=left, needed=needed)
+
+        return self._check_in(user, occurrence_id, method, evidence)
 
     def ensure_open(
         self, user: User, occurrence_id: UUID, method: VerificationMethod

@@ -34,6 +34,7 @@ function ProfileForm({ user }: { user: User }) {
     week_start: user.week_start,
     equipment: user.equipment,
     diet_prefs: user.diet_prefs,
+    leetcode_username: user.leetcode_username,
     money_stake_enabled: user.money_stake_enabled,
   });
   const set = (changes: Partial<typeof form>) => setForm({ ...form, ...changes });
@@ -112,6 +113,15 @@ function ProfileForm({ user }: { user: User }) {
         chosen={form.diet_prefs}
         onChange={(diet_prefs) => set({ diet_prefs })}
       />
+      <label>
+        LeetCode username (optional)
+        <input
+          value={form.leetcode_username}
+          maxLength={40}
+          autoCapitalize="none"
+          onChange={(e) => set({ leetcode_username: e.target.value.trim() })}
+        />
+      </label>
       <label>
         <input
           type="checkbox"

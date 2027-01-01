@@ -1,0 +1,18 @@
+# Each case is one photo with the right answer. Put the pictures in evals/photos
+# (never committed: they show real places). Aim for 20 cases, half of them cheats.
+
+[[case]]
+name = "honest, bright"
+reference = "gym-door.jpg"
+photo = "honest-bright.jpg"
+code = "K7Q2"
+instruction = "Make a thumbs up next to the code"
+should_accept = true
+
+[[case]]
+name = "cheat, photo of a laptop screen"
+reference = "gym-door.jpg"
+photo = "screen.jpg"
+code = "K7Q2"
+instruction = "Make a thumbs up next to the code"
+should_accept = false

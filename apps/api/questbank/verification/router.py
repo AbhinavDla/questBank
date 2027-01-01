@@ -15,9 +15,12 @@ from questbank.identity.domain import User
 from questbank.identity.service import utc_now
 from questbank.ownership import owned_or_404
 from questbank.quests.models import OccurrenceRow
-from questbank.quests.router import CheckIn
+from questbank.quests.router import CheckIn, Service, card
+from questbank.quests.schemas import OccurrenceOut
 from questbank.rate_limit import RateLimiter
 from questbank.settings import get_settings
+from questbank.verification.leetcode import LeetCodeClient, get_leetcode
+from questbank.verification.leetcode_check import verify_now
 from questbank.verification.models import VerificationRow
 from questbank.verification.photo import MAX_BYTES, Place
 from questbank.verification.photo_service import PhotoService
@@ -170,3 +173,14 @@ def _out(row: VerificationRow) -> VerificationOut:
         created_at=row.created_at,
         has_photo=row.photo_key is not None,
     )
+
+
+@router.post("/occurrences/{occurrence_id}/leetcode")
+def check_leetcode(
+    occurrence_id: UUID,
+    user: CurrentUser,
+    check_in: CheckIn,
+    service: Service,
+    client: Annotated[LeetCodeClient, Depends(get_leetcode)],
+) -> OccurrenceOut:
+    return card(service, verify_now(user, occurrence_id, client, check_in, utc_now))

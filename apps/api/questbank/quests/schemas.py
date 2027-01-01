@@ -47,6 +47,35 @@ class QuestOut(BaseModel):
     archived_at: datetime | None
 
 
+class StatsOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    percent: int | None  # None: nothing decided yet
+    current_streak: int
+    best_streak: int
+
+
+class QuestDetailOut(QuestOut):
+    stats: StatsOut
+
+
+class MyStatsOut(BaseModel):
+    today_percent: int | None
+    week_percent: int | None
+    month: StatsOut  # the last 30 days; the best streak is of all time
+    earned_back: int
+    forfeited: int
+
+
+class CalendarOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    quest_id: UUID
+    title: str
+    day: date
+    status: str
+
+
 class GuessOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

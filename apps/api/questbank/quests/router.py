@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Annotated
 from uuid import UUID
 
@@ -6,8 +7,10 @@ from sqlalchemy.orm import Session
 
 from questbank.db import get_session
 from questbank.identity.dependencies import CurrentUser
+from questbank.identity.domain import User
 from questbank.identity.service import utc_now
 from questbank.quests.check_in import CheckInService
+from questbank.quests.domain import local_day
 from questbank.quests.models import OccurrenceRow
 from questbank.quests.repository import QuestRepository
 from questbank.quests.schemas import (
@@ -16,18 +19,26 @@ from questbank.quests.schemas import (
     NoteIn,
     OccurrenceOut,
     ProgressOut,
+    QuestDetailOut,
     QuestIn,
     QuestOut,
     QuestPatch,
+    StatsOut,
     TimerOut,
     TodayOut,
 )
 from questbank.quests.service import QuestService
+from questbank.quests.stats import Stats, history
 from questbank.quests.task_types import detect_task_type
 from questbank.verification.domain import verifiers
 from questbank.wiring import build_bus
 
 router = APIRouter(tags=["quests"])
+Db = Annotated[Session, Depends(get_session)]
+
+
+def _today(user: User) -> date:
+    return local_day(utc_now(), user.timezone)
 
 
 def get_quest_service(db: Annotated[Session, Depends(get_session)]) -> QuestService:
@@ -56,7 +67,7 @@ def create_quest(body: QuestIn, user: CurrentUser, service: Service) -> QuestOut
 @router.get("/quests")
 def list_quests(
     user: CurrentUser,
-    db: Annotated[Session, Depends(get_session)],
+    db: Db,
     include_archived: bool = False,
 ) -> list[QuestOut]:
     rows = QuestRepository(db).list_for(user.id, include_archived)
@@ -71,8 +82,13 @@ def detect(
 
 
 @router.get("/quests/{quest_id}")
-def get_quest(quest_id: UUID, user: CurrentUser, service: Service) -> QuestOut:
-    return QuestOut.model_validate(service.get(user, quest_id))
+def get_quest(
+    quest_id: UUID, user: CurrentUser, service: Service, db: Db
+) -> QuestDetailOut:
+    quest = QuestOut.model_validate(service.get(user, quest_id))
+    days = history(db, user.id, date.min, _today(user), quest_id)
+    stats = StatsOut.model_validate(Stats.of([d.status for d in days]))
+    return QuestDetailOut(**quest.model_dump(), stats=stats)
 
 
 @router.patch("/quests/{quest_id}")

@@ -9,6 +9,7 @@
   --color-brand: #0f6b4f;
   --color-onbrand: #ffffff;
   --color-risk: #97540a;
+  --color-locked: #3b6ea8;
   --color-bad: #b3261e;
   --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
 }
@@ -24,6 +25,7 @@
     --color-brand: #5cc79f;
     --color-onbrand: #08130e;
     --color-risk: #e6a555;
+    --color-locked: #7fb0e6;
     --color-bad: #ff9a92;
   }
 }

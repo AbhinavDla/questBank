@@ -58,6 +58,9 @@ class PledgeOut(BaseModel):
     at_risk: int
     earned_back: int
     forfeited: int
+    # All that ever came back or was lost. Still there when the pledge is closed
+    earned_total: int
+    forfeited_total: int
 
 
 class SummaryOut(BaseModel):

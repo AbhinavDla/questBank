@@ -47,7 +47,8 @@ def _summary(db: Session, user_id: UUID) -> SummaryOut:
 
 
 def _pledge(db: Session, user: User, row: PledgeRow) -> PledgeOut:
-    balances = LedgerRepository(db).balances(user.id, row.id)
+    ledger = LedgerRepository(db)
+    balances = ledger.balances(user.id, row.id)
     return PledgeOut(
         id=row.id,
         status=row.status,
@@ -59,6 +60,8 @@ def _pledge(db: Session, user: User, row: PledgeRow) -> PledgeOut:
         at_risk=balances[Account.AT_RISK],
         earned_back=balances[Account.EARNED_BACK],
         forfeited=balances[Account.FORFEITED],
+        earned_total=ledger.paid_into(user.id, Account.EARNED_BACK, row.id),
+        forfeited_total=ledger.paid_into(user.id, Account.FORFEITED, row.id),
     )
 
 

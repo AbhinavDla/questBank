@@ -8,7 +8,7 @@ export function useCheckIn<T>(send: () => Promise<T>) {
     // Forget one of these and that screen goes stale.
     onSuccess: () =>
       Promise.all(
-        ["today", "occurrence", "ledger"].map((key) =>
+        ["today", "occurrence", "ledger", "stats"].map((key) =>
           queryClient.invalidateQueries({ queryKey: [key] }),
         ),
       ),

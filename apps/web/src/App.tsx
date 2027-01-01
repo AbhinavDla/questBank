@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { LoginPage } from "./auth/LoginPage";
 import { RegisterPage } from "./auth/RegisterPage";
@@ -10,6 +11,11 @@ import { EditQuestPage, NewQuestPage, QuestsPage } from "./quests/QuestsPage";
 import { OccurrencePage } from "./today/OccurrencePage";
 import { TodayPage } from "./today/TodayPage";
 import { UpdateBar } from "./UpdateBar";
+
+// Loaded when somebody opens it, so the first screen stays small.
+const ProgressPage = lazy(() =>
+  import("./progress/ProgressPage").then((m) => ({ default: m.ProgressPage })),
+);
 
 const queryClient = new QueryClient();
 
@@ -29,6 +35,7 @@ export default function App() {
               <Route path="/quests/new" element={<NewQuestPage />} />
               <Route path="/quests/:id" element={<EditQuestPage />} />
               <Route path="/money" element={<MoneyPage />} />
+              <Route path="/progress" element={<ProgressPage />} />
               <Route path="/profile" element={<ProfilePage />} />
             </Route>
           </Route>

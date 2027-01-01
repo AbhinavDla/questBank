@@ -138,6 +138,7 @@ def test_a_whole_week_to_the_cent(world: World) -> None:
     world.settle()
     assert pledge.status == "completed"
     assert world.money(WALLET, ROLLOVER) == (4286, 714)
+    assert world.ledger.paid_into(world.user.id, EARNED, pledge.id) == 4286
     assert world.money(LOCKED, AT_RISK, EARNED, FORFEITED) == (0, 0, 0, 0)
 
 

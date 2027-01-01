@@ -456,7 +456,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/QuestOut"
+                  "$ref": "#/components/schemas/QuestDetailOut"
                 }
               }
             }
@@ -1483,6 +1483,126 @@
         }
       }
     },
+    "/me/stats": {
+      "get": {
+        "tags": [
+          "progress"
+        ],
+        "summary": "My Stats",
+        "operationId": "my_stats_me_stats_get",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyStatsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calendar": {
+      "get": {
+        "tags": [
+          "progress"
+        ],
+        "summary": "Calendar",
+        "description": "Seven days, starting on the user's first day of the week.",
+        "operationId": "calendar_calendar_get",
+        "parameters": [
+          {
+            "name": "week_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Week Of"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CalendarOut"
+                  },
+                  "title": "Response Calendar Calendar Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -1502,6 +1622,36 @@
   },
   "components": {
     "schemas": {
+      "CalendarOut": {
+        "properties": {
+          "quest_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Quest Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quest_id",
+          "title",
+          "day",
+          "status"
+        ],
+        "title": "CalendarOut"
+      },
       "DepositIn": {
         "properties": {
           "amount_cents": {
@@ -1633,6 +1783,52 @@
           "own_card"
         ],
         "title": "MakeupOut"
+      },
+      "MyStatsOut": {
+        "properties": {
+          "today_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Today Percent"
+          },
+          "week_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Week Percent"
+          },
+          "month": {
+            "$ref": "#/components/schemas/StatsOut"
+          },
+          "earned_back": {
+            "type": "integer",
+            "title": "Earned Back"
+          },
+          "forfeited": {
+            "type": "integer",
+            "title": "Forfeited"
+          }
+        },
+        "type": "object",
+        "required": [
+          "today_percent",
+          "week_percent",
+          "month",
+          "earned_back",
+          "forfeited"
+        ],
+        "title": "MyStatsOut"
       },
       "NoteIn": {
         "properties": {
@@ -1885,6 +2081,14 @@
           "forfeited": {
             "type": "integer",
             "title": "Forfeited"
+          },
+          "earned_total": {
+            "type": "integer",
+            "title": "Earned Total"
+          },
+          "forfeited_total": {
+            "type": "integer",
+            "title": "Forfeited Total"
           }
         },
         "type": "object",
@@ -1898,7 +2102,9 @@
           "locked",
           "at_risk",
           "earned_back",
-          "forfeited"
+          "forfeited",
+          "earned_total",
+          "forfeited_total"
         ],
         "title": "PledgeOut"
       },
@@ -2061,6 +2267,72 @@
           "percent"
         ],
         "title": "ProgressOut"
+      },
+      "QuestDetailOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "task_type": {
+            "type": "string",
+            "title": "Task Type"
+          },
+          "verification_method": {
+            "type": "string",
+            "title": "Verification Method"
+          },
+          "target_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Count"
+          },
+          "days_of_week": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Days Of Week"
+          },
+          "archived_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/StatsOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "task_type",
+          "verification_method",
+          "target_count",
+          "days_of_week",
+          "archived_at",
+          "stats"
+        ],
+        "title": "QuestDetailOut"
       },
       "QuestIn": {
         "properties": {
@@ -2287,6 +2559,36 @@
           "timezone"
         ],
         "title": "RegisterIn"
+      },
+      "StatsOut": {
+        "properties": {
+          "percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          },
+          "current_streak": {
+            "type": "integer",
+            "title": "Current Streak"
+          },
+          "best_streak": {
+            "type": "integer",
+            "title": "Best Streak"
+          }
+        },
+        "type": "object",
+        "required": [
+          "percent",
+          "current_streak",
+          "best_streak"
+        ],
+        "title": "StatsOut"
       },
       "SummaryOut": {
         "properties": {

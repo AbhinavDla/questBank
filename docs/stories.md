@@ -128,7 +128,7 @@ Priority key: **Must**, **Should**, **Could**, **Stretch**, **Won't**.
 - **Given** I archive a quest, **then** it disappears from Today and Quests, but its history and stats remain.
  
 **QU-6 Stats**
-- **Given** I completed Mon and Wed and missed Fri, **when** I view the quest, **then** completion is 67% and current streak is 0, best streak 2.
+- **Given** I completed Mon and Wed and missed Fri, **when** I view the quest, **then** completion is 66% (rounded down, so 100% always means all) and current streak is 0, best streak 2.
 - **Given** excused occurrences, **then** they don't count for or against completion %.
  
 **QU-7 Week view (Should)**

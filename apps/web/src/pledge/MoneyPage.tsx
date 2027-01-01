@@ -23,12 +23,15 @@ export function MoneyPage() {
   }
   if (ledger.isError) return <p role="alert">{ledger.error.message}</p>;
   if (!ledger.data || !pledges.data) return <p role="status">Loading…</p>;
-  const active = pledges.data.find((pledge) => pledge.status === "active");
+  const active = pledges.data.find((p) => ["active", "closing"].includes(p.status));
   return (
     <section>
       <h1>Money</h1>
       <Balances ledger={ledger.data} />
       <h2>{active ? "Your pledge" : "New pledge"}</h2>
+      {!active && pledges.data[0]?.status === "completed" && (
+        <LastPledge pledge={pledges.data[0]} />
+      )}
       {active ? <ActivePledge pledge={active} /> : <PledgeForm />}
       <h2>Set money aside</h2>
       <DepositForm />
@@ -48,6 +51,18 @@ function Balances({ ledger }: { ledger: Ledger }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+function LastPledge({ pledge }: { pledge: Pledge }) {
+  return (
+    <p className="card mb-4">
+      Your last pledge is finished. {formatCents(pledge.earned_total)} came back to your
+      wallet
+      {pledge.forfeited_total > 0
+        ? `, and ${formatCents(pledge.forfeited_total)} waits for your next pledge.`
+        : ". Every cent of it."}
+    </p>
   );
 }
 

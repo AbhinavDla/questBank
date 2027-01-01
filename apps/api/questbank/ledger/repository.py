@@ -98,6 +98,23 @@ class LedgerRepository:
             found[Account(account)] = int(cents)
         return found
 
+    def paid_into(
+        self, user_id: UUID, account: Account, pledge_id: UUID | None = None
+    ) -> int:
+        """All that ever went in, even if it has moved on since."""
+        stmt = (
+            select(func.coalesce(func.sum(LedgerEntryRow.amount_cents), 0))
+            .join(LedgerTransactionRow)
+            .where(
+                LedgerTransactionRow.user_id == user_id,
+                LedgerEntryRow.account == account,
+                LedgerEntryRow.amount_cents > 0,
+            )
+        )
+        if pledge_id is not None:
+            stmt = stmt.where(LedgerTransactionRow.pledge_id == pledge_id)
+        return int(self._session.scalar(stmt) or 0)
+
     def has(self, user_id: UUID, key: str) -> bool:
         stmt = select(LedgerTransactionRow.id).where(
             LedgerTransactionRow.user_id == user_id,

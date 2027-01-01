@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { NavLink, Outlet } from "react-router";
 import { useMe } from "./auth/useMe";
 
@@ -5,6 +6,7 @@ const LINKS = [
   ["/today", "Today"],
   ["/quests", "Quests"],
   ["/money", "Money"],
+  ["/progress", "Progress"],
   ["/profile", "Profile"],
 ];
 
@@ -15,7 +17,9 @@ export function Layout() {
   return (
     <>
       <main className="mx-auto max-w-xl px-4 pt-6 pb-28">
-        <Outlet />
+        <Suspense fallback={<p role="status">Loading…</p>}>
+          <Outlet />
+        </Suspense>
       </main>
       <nav className="border-line bg-card fixed inset-x-0 bottom-0 border-t pb-[env(safe-area-inset-bottom)]">
         <ul className="mx-auto flex max-w-xl">

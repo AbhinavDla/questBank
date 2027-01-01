@@ -66,6 +66,11 @@ export function EditQuestPage() {
   return (
     <section>
       <h1>{quest.data.title}</h1>
+      <p className="text-muted mb-6">
+        {quest.data.stats.percent === null
+          ? "No finished days yet."
+          : `${quest.data.stats.percent}% done. Streak ${quest.data.stats.current_streak}, best ${quest.data.stats.best_streak}.`}
+      </p>
       <QuestForm quest={quest.data} onSaved={() => navigate("/quests")} />
       {archive.isError && <p role="alert">{archive.error.message}</p>}
       <button className="plain mt-4" onClick={() => archive.mutate()}>

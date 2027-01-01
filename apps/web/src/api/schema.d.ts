@@ -356,6 +356,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Stats */
+        get: operations["my_stats_me_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Calendar
+         * @description Seven days, starting on the user's first day of the week.
+         */
+        get: operations["calendar_calendar_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -377,6 +414,23 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** CalendarOut */
+        CalendarOut: {
+            /**
+             * Quest Id
+             * Format: uuid
+             */
+            quest_id: string;
+            /** Title */
+            title: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Status */
+            status: string;
+        };
         /** DepositIn */
         DepositIn: {
             /** Amount Cents */
@@ -427,6 +481,18 @@ export interface components {
             status: string;
             /** Own Card */
             own_card: boolean;
+        };
+        /** MyStatsOut */
+        MyStatsOut: {
+            /** Today Percent */
+            today_percent: number | null;
+            /** Week Percent */
+            week_percent: number | null;
+            month: components["schemas"]["StatsOut"];
+            /** Earned Back */
+            earned_back: number;
+            /** Forfeited */
+            forfeited: number;
         };
         /** NoteIn */
         NoteIn: {
@@ -535,6 +601,10 @@ export interface components {
             earned_back: number;
             /** Forfeited */
             forfeited: number;
+            /** Earned Total */
+            earned_total: number;
+            /** Forfeited Total */
+            forfeited_total: number;
         };
         /** PreviewOut */
         PreviewOut: {
@@ -568,6 +638,27 @@ export interface components {
             total: number;
             /** Percent */
             percent: number;
+        };
+        /** QuestDetailOut */
+        QuestDetailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Task Type */
+            task_type: string;
+            /** Verification Method */
+            verification_method: string;
+            /** Target Count */
+            target_count: number | null;
+            /** Days Of Week */
+            days_of_week: number[];
+            /** Archived At */
+            archived_at: string | null;
+            stats: components["schemas"]["StatsOut"];
         };
         /** QuestIn */
         QuestIn: {
@@ -624,6 +715,15 @@ export interface components {
             display_name: string;
             /** Timezone */
             timezone: string;
+        };
+        /** StatsOut */
+        StatsOut: {
+            /** Percent */
+            percent: number | null;
+            /** Current Streak */
+            current_streak: number;
+            /** Best Streak */
+            best_streak: number;
         };
         /** SummaryOut */
         SummaryOut: {
@@ -1024,7 +1124,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["QuestOut"];
+                    "application/json": components["schemas"]["QuestDetailOut"];
                 };
             };
             /** @description Validation Error */
@@ -1598,6 +1698,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TransactionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_stats_me_stats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyStatsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    calendar_calendar_get: {
+        parameters: {
+            query?: {
+                week_of?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarOut"][];
                 };
             };
             /** @description Validation Error */

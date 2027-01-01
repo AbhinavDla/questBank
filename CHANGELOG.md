@@ -4,6 +4,24 @@ What changed in each release, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com), and the numbers follow
 [Semantic Versioning](https://semver.org).
 
+## [0.3.0] - 2027-01-14
+
+The whole promise: what happens when you miss a day, and what your days add up to.
+
+### Added
+
+- Each night at 03:00 your time, missed tasks are found and their money goes on hold
+- One day to make up for it. Done: the money is back. Not done: it waits for your next pledge
+- A makeup joins the same task of the next day, or gets a card of its own
+- Pledges close by themselves, and the money you earned returns to your wallet
+- Progress: streaks, completion, your week, and where your money is
+- A production image, a deploy workflow (off until AWS is set up), and a runbook
+- Demo data with three weeks of history: `python -m questbank.seed`
+
+### Security
+
+- Security headers on every answer, and writes only from our own site
+
 ## [0.2.0] - 2027-01-11
 
 The money demo: put an amount at stake, and earn it back task by task.

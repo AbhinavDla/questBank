@@ -8,47 +8,43 @@ The repo root holds the two apps and the files that start them. Inside the API, 
 
 ```text
 questBank/
-  docker-compose.yml     # starts the API and Postgres (Day 9)
+  docker-compose.yml     # Postgres, Redis, migrations, the API and the worker
   .env.example           # fake config values; copy to .env, which is git-ignored
   apps/
     api/
-      Dockerfile
-      .dockerignore
-      pyproject.toml
-      uv.lock
       questbank/
-        __init__.py
-        main.py          # creates the FastAPI app and includes each module's router
-        settings.py      # Settings: config read from environment variables
-        identity/        # users, sign-up, login, sessions, profile
-          __init__.py
-        ledger/          # Money, ledger transactions, balances
-          __init__.py
-          money.py
-        quests/          # quests, occurrences, Today
-          __init__.py
-          router.py      # FastAPI routes: /quests, /today, /occurrences/{id}; HTTP only
-          schemas.py     # Pydantic request and response models (the JSON shapes from docs/api.md)
-          service.py     # QuestService: create_quest, archive, today_for(user)
-          domain.py      # Quest, QuestOccurrence and their rules; no fastapi or sqlalchemy imports
-          repository.py  # QuestRepository, OccurrenceRepository: the only SQL
-          models.py      # SQLAlchemy table classes (match the ERD)
-          task_types.py  # detect_task_type(title): keyword rules (QU-2)
-        verification/    # check-ins: verifiers and challenges
-          __init__.py
+        main.py          # the API: includes each module's router
+        worker.py        # the second program: jobs and the nightly schedule
+        wiring.py        # who reacts to which event, and which job calls what
+        events.py        # the event bus, inside one transaction
+        ai.py            # the only door to Claude: limits, costs, errors
+        identity/        # users, sessions, login limiter, profile
+        quests/          # quests, occurrences, Today, settlement, makeups, stats
+        ledger/          # money, pledges, payouts, unlock, closing
+        verification/    # verifiers, photo codes, storage, LeetCode, appeals
+        screen_time/     # the other stake: a limit computed from yesterday
+        calendars/       # import from a link or a file, with suggestions
+        helpers/         # the registry, and gym/, internships/, cooking/, general.py
+        social/          # groups, leaderboard, feed
+        privacy/         # export and delete, with one rule for every table
+        jobs/            # the queue in Postgres, the scheduler, tidying up
+      migrations/        # one file per change of the tables
       tests/             # mirrors questbank/: one folder per module
-        __init__.py
-        test_health.py
-        test_settings.py
-        ledger/
-          __init__.py
-          test_money.py
-        quests/
-          __init__.py
-          test_domain.py # fast, no database
-          test_api.py    # endpoint tests against a test database
-    web/                 # React PWA (from Day 14)
+      evals/             # cases for the photo check
+      loadtests/
+    web/
+      src/               # one folder per area: today, pledge, gym, groups, ...
+      e2e/               # stories in a real browser
+  infra/
+    db/                  # extra database for the tests
+    game-day/            # two copies of the API behind a load balancer
+    terraform/           # AWS
+  tools/mcp/             # lets Claude Code ask what is due today
 ```
+
+Inside a module, the files have the same jobs everywhere: `router.py` (HTTP only), `schemas.py` (JSON
+shapes), `service.py` (what happens), `domain.py` or `rules.py` (pure rules), `repository.py` (SQL)
+and `models.py` (tables). A module only has the files it needs.
 
 **Rules every module follows**
 
@@ -56,6 +52,23 @@ questBank/
 - `repository.py` is the only place that runs SQL for that module.
 - `router.py` only translates HTTP to service calls and back.
 - One module uses another only through that module's service, never its tables.
+
+## What turned out differently
+
+The rest of this page is the plan from before the code. Where the two disagree, the code and the
+[ER diagram](./er_diagram.md) are right.
+
+- **Photos go through the API**, not straight to S3. It has to read them anyway, to remove the GPS
+  position and refuse what isn't a picture. At our size that's cheap.
+- **Ledger accounts are labels** on an entry, not rows of their own ([ADR 0006](../adr/0006-ledger-accounts-are-labels.md)).
+- **The screen-time limit is computed**, not stored. Only "I set it on my phone" is a row.
+- **The scheduler is a small loop** with a database lock, not APScheduler: one nightly time and one
+  hourly job didn't need a library.
+- **Our own exercise catalogue** of 37, not wger's: small, checked, and it never changes under us.
+- **Calendars by link or file**, not Google sign-in, and no feed of our own yet.
+- **No Sentry and no shadcn/ui.** Structured logs with a request ID, and a few styles of our own, did it.
+- **Modules do read each other's tables** in two places, on purpose: `social` and `quests/stats.py`
+  need joins that would be slow in Python, and `privacy` must know every table.
 
 ## Technical constraints
  

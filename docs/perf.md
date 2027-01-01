@@ -9,9 +9,9 @@ They show what breaks first. They don't say what a 0.25 CPU container on AWS can
 
 | Date | Change | Users | Requests/s | p50 | p95 | p99 | Errors | What limited it |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Jan 15 | before any fix | 200 | 0 | | | | all timed out | A deadlock, see below |
-| Jan 15 | one turn per connection, two hashes at a time | 100 | 34 | 17 ms | 80 ms | 220 ms | 0% | Nothing. 35% of one core |
-| Jan 15 | the same | 300 | 81 | 650 ms | 2,000 ms | 2,300 ms | 0% | The CPU: Python uses one core per process |
+| Day 24 | before any fix | 200 | 0 | | | | all timed out | A deadlock, see below |
+| Day 24 | one turn per connection, two hashes at a time | 100 | 34 | 17 ms | 80 ms | 220 ms | 0% | Nothing. 35% of one core |
+| Day 24 | the same | 300 | 81 | 650 ms | 2,000 ms | 2,300 ms | 0% | The CPU: Python uses one core per process |
 
 So one process is comfortable up to about 60 requests per second. More needs a second process or
 container, and [ADR 0007](adr/0007-stateless-api-and-more-copies.md) says what that takes.

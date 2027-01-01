@@ -2,7 +2,8 @@
 
 What changed in each release, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com), and the numbers follow
-[Semantic Versioning](https://semver.org).
+[Semantic Versioning](https://semver.org). "Day" means the day of the plan in
+[docs/roadmap.md](docs/roadmap.md). None is tagged yet: put in the real date when you tag it.
 
 ## [Unreleased]
 
@@ -32,7 +33,7 @@ What changed in each release, newest first. The format follows
 - Photos of your place are kept while the quest lives. Only photo checks expire after 30 days
 - Photos lose their metadata, have private links, and are deleted after 30 days
 
-## [0.3.0] - 2027-01-14
+## [0.3.0] - Day 23
 
 The whole promise: what happens when you miss a day, and what your days add up to.
 
@@ -50,7 +51,7 @@ The whole promise: what happens when you miss a day, and what your days add up t
 
 - Security headers on every answer, and writes only from our own site
 
-## [0.2.0] - 2027-01-11
+## [0.2.0] - Day 20
 
 The money demo: put an amount at stake, and earn it back task by task.
 
@@ -68,7 +69,7 @@ The money demo: put an amount at stake, and earn it back task by task.
 - The same request sent twice moves money once
 - While money is on a quest, its days, proof and target can't be made easier
 
-## [0.1.0] - 2027-01-07
+## [0.1.0] - Day 16
 
 The first slice: sign up, plan your days, and check in from your phone.
 

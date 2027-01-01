@@ -1,6 +1,6 @@
 # Game day: one of two API copies is killed under load
 
-Date: 2027-01-19. Practice, on a development machine, with the setup in `infra/game-day`.
+Day 28 of the plan. Practice, on a development machine, with the setup in `infra/game-day`.
 Impact: no failed requests out of 1,647. About 20 reads took one second longer.
 
 ## What we expected

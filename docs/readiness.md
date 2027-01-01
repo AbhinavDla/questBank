@@ -1,7 +1,7 @@
 # Is it ready?
 
 Read before each release. Every line needs proof, and "I think so" isn't proof. Last time:
-2027-01-31, before 1.0.
+Day 40 of the plan, before 1.0.
 
 | Area | | Evidence, or what is missing |
 | --- | --- | --- |

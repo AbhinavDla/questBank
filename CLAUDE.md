@@ -22,12 +22,23 @@ Run the whole app from the repo root (added on Day 9):
 - Start: `docker compose up --build` (API on http://localhost:8000/docs)
 - Logs: `docker compose logs -f api`
 - Stop: `docker compose down` (add `-v` to also delete the database)
+- Demo user with history: `docker compose exec api python -m questbank.seed`
 
 Run Python commands from apps/api (added on Day 7):
 - Install: `uv sync`
 - Tests: `uv run pytest`
 - Lint and format: `uv run ruff check .` and `uv run ruff format .`
 - Types: `uv run mypy questbank tests`
+- New migration: `uv run alembic revision --autogenerate -m "..."`, read it, then `uv run alembic upgrade head`
+- Is the money right? `uv run python -m questbank.check_ledger`
+
+Run web commands from apps/web (Node 24):
+- Start: `npm install`, then `npm run dev` (http://localhost:5173)
+- Tests: `npm test`. Stories in a browser, with the app running: `npm run test:e2e`
+- Lint and types: `npm run lint` and `npm run typecheck`
+- After a change to a route or schema: see "Changing the API" in README.md
+
+Terraform, from infra/terraform (no AWS account needed): `terraform fmt -recursive`, `terraform validate`, `terraform test`
 
 ## Conventions
 - Money is integer cents, never floats.
@@ -36,6 +47,7 @@ Run Python commands from apps/api (added on Day 7):
 - Every endpoint has tests for success, 401 (not logged in) and 403 (not in your allowed permissions).
 - Ledger rows are never edited or deleted. Every money change is a balanced transaction
   with an idempotency key.
+- A new table needs a line in questbank/privacy/rules.py: whose rows, and what happens when they leave.
 - main is protected: every change goes through a PR. A PR closes its issue with `Closes #<n>`.
 
 ## Domain words
@@ -65,17 +77,19 @@ Design:
 - Sequence diagrams: docs/architecture/sequence_diagrams.md
 
 Decisions (docs/adr/):
-- docs/adr/0001-modular-monolith.md
-- docs/adr/0002-PWA-over-native-app.md
-- docs/adr/0003-ledger-over-real payments.md
-- docs/adr/0004-FastAPI-over-SpringBoot.md
+- 0001 modular monolith, 0002 PWA, 0003 ledger instead of real payments, 0004 FastAPI
+- 0005 sessions in a cookie, 0006 ledger accounts are labels, 0007 stateless API
+- 0008 job queue in Postgres, 0009 Redis only for what we can lose
 
 Specs and planning:
 - Ledger, makeup and rollover rules: docs/specs/stakes-and-makeups.md
 - Milestones, cut order and risks: docs/roadmap.md
 
-Written later, on their own days:
+Running it:
+- AWS and Terraform: docs/infra.md. When it breaks: docs/runbook.md. Is it ready: docs/readiness.md
+- Load tests: docs/perf.md, capacity: docs/capacity.md, game day: docs/postmortems/
 - Security: docs/security/threat-model.md
-- Helper system and each helper: docs/specs/helpers.md
+- Helper system and each helper: docs/specs/helpers.md. Photo check: docs/evals.md
+- What we found and left out: docs/retro.md
 
 Read only the section you need (stories.md has one heading per area); don't load all of docs/.

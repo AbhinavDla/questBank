@@ -17,7 +17,7 @@ It isn't online yet. [Run it](#run-it) yourself, and log in as `demo@example.com
   [worker](apps/api/questbank/jobs) that retries. The [threat model](docs/security/threat-model.md)
   says which cheats it stops, and which it doesn't.
 - **It was broken on purpose.** The first [load test](docs/perf.md) froze it at 0% CPU. The
-  [game day](docs/postmortems/2027-01-19-game-day.md) killed a copy and the cache while people used it.
+  [game day](docs/postmortems/day-28-game-day.md) killed a copy and the cache while people used it.
 - **Every task type has a helper:** [gym, internships, cooking, and AI for the rest](docs/specs/helpers.md).
 
 ## Run it

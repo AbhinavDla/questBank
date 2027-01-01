@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     db_pool_size: int = Field(default=10, ge=3)
     # Left out: no cache and no rate limits, and everything else still works
     redis_url: str | None = None
+    # Photos go to this S3 bucket, or to the folder when there is none
+    photo_bucket: str | None = None
+    photo_folder: str = ".photos"
     session_cookie_secure: bool = True
     web_origins: list[str] = ["http://localhost:5173"]
 

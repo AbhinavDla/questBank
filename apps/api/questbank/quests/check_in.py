@@ -37,6 +37,11 @@ class WrongMethod(Conflict):
     message = "This quest is proven in another way"
 
 
+class AlreadyCompleted(Conflict):
+    code = "already_completed"
+    message = "Already checked in"
+
+
 class CheckRejected(AppError):
     status_code = 422
     code = "verification_rejected"
@@ -95,6 +100,24 @@ class CheckInService:
             self._db.delete(run)  # the same minutes never count twice
             self._db.commit()
         return done
+
+    def ensure_open(
+        self, user: User, occurrence_id: UUID, method: VerificationMethod
+    ) -> OccurrenceRow:
+        """Stop early when a proof couldn't count anyway."""
+        occurrence = self._mine(user, occurrence_id)
+        if not self._open_steps(user, occurrence, method):
+            raise AlreadyCompleted()
+        return occurrence
+
+    def complete(
+        self, user: User, occurrence_id: UUID, method: VerificationMethod
+    ) -> None:
+        """For a proof that was judged elsewhere. The caller commits."""
+        lock_user(self._db, user.id)
+        occurrence = self._mine(user, occurrence_id)
+        steps = self._open_steps(user, occurrence, method)
+        self._complete(user.id, steps, method, None)
 
     def _check_in(
         self,

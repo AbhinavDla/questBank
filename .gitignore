@@ -22,3 +22,6 @@ Thumbs.db
 # Playwright
 test-results/
 playwright-report/
+
+# Photos, when there is no S3 bucket
+.photos/

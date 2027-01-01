@@ -11,6 +11,7 @@ you do it, and write down the name you used. On Day 41 the AWS part becomes Terr
 | Images, tagged with the commit | ECR | `questbank-api` (shared) | `questbank-api` (shared) |
 | Database | Neon Postgres | branch `staging` | branch `main` |
 | Cache and limits | ElastiCache Serverless for Valkey, or none: the app works without | | |
+| Photos | S3, private, deleted after 30 days | `questbank-photos-staging` | `questbank-photos-production` |
 | Settings and secrets | SSM Parameter Store | `/questbank/staging/*` | `/questbank/production/*` |
 | Logs | CloudWatch | | |
 
@@ -26,6 +27,8 @@ you do it, and write down the name you used. On Day 41 the AWS part becomes Terr
       authorized", add the action it names, not `*`.
 - [ ] Execution role: `AmazonECSTaskExecutionRolePolicy`, plus `ssm:GetParameters` on
       `/questbank/*`.
+- [ ] Task role, for our own code: `s3:GetObject`, `s3:PutObject` and `s3:DeleteObject` on the photo
+      bucket of its environment, and nothing else.
 - [ ] Infrastructure role: `AmazonECSInfrastructureRoleforExpressGatewayServices`.
 
 ## Once per environment
@@ -38,7 +41,7 @@ you do it, and write down the name you used. On Day 41 the AWS part becomes Terr
       plus `DIRECT_DATABASE_URL`, one container named `worker`, and the command
       `python -m questbank.worker`.
 - [ ] GitHub, Settings, Environments: variables `AWS_DEPLOY_ROLE`, `ECR_REPOSITORY_URL`,
-      `ECS_EXECUTION_ROLE`, `ECS_INFRASTRUCTURE_ROLE` and `WEB_ORIGIN` (the web address, no slash
+      `ECS_EXECUTION_ROLE`, `ECS_INFRASTRUCTURE_ROLE`, `ECS_TASK_ROLE`, `PHOTO_BUCKET` and `WEB_ORIGIN` (the web address, no slash
       at the end). Production also gets you as required reviewer.
 - [ ] Cloudflare Pages: root `apps/web`, build `npm run build`, output `dist`,
       `VITE_API_URL=/api`, and `API_ORIGIN` set to the address of the API.

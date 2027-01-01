@@ -37,4 +37,4 @@ Any copy of the API must be able to answer any request.
 | Settings, verifiers, the dummy password hash | Memory, never changes | Yes |
 | The nightly settlement job | The worker. With two workers, a lock in Postgres picks one scheduler | Yes |
 | Rate limits and cached numbers | Redis. Without it, no limits and no cache, but right answers | Yes |
-| Uploaded photos | Don't exist yet | They go to S3, not to the local disk (Day 29) |
+| Uploaded photos | S3. On a laptop: a folder, which only works with one machine | Yes |

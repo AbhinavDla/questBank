@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Text, func
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Text, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -27,6 +27,7 @@ class VerificationRow(Base):
     status: Mapped[str] = mapped_column(Text)
     reasons: Mapped[list[str]] = mapped_column(JSONB, server_default="[]")
     evidence: Mapped[str | None] = mapped_column(Text)
+    photo_key: Mapped[str | None] = mapped_column(Text)  # empty once it's deleted
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
@@ -41,3 +42,37 @@ class TimerRunRow(Base):
         ForeignKey("quest_occurrences.id", ondelete="CASCADE"), primary_key=True
     )
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class CalibrationRow(Base):
+    """What your place looks like, and where it is. The newest one counts."""
+
+    __tablename__ = "calibrations"
+    __table_args__ = (Index("ix_calibrations_newest", "quest_id", "created_at"),)
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    quest_id: Mapped[UUID] = mapped_column(ForeignKey("quests.id", ondelete="CASCADE"))
+    photo_key: Mapped[str] = mapped_column(Text)
+    latitude: Mapped[float]
+    longitude: Mapped[float]
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.clock_timestamp()
+    )
+
+
+class ChallengeRow(Base):
+    """A code that didn't exist two minutes ago, so an old photo can't show it."""
+
+    __tablename__ = "verification_challenges"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    occurrence_id: Mapped[UUID] = mapped_column(
+        ForeignKey("quest_occurrences.id", ondelete="CASCADE"), index=True
+    )
+    code: Mapped[str] = mapped_column(Text)
+    instruction: Mapped[str] = mapped_column(Text)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

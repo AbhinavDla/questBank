@@ -41,6 +41,7 @@ jobs:
           image: ${{ env.IMAGE }}
           execution-role-arn: ${{ vars.ECS_EXECUTION_ROLE }}
           infrastructure-role-arn: ${{ vars.ECS_INFRASTRUCTURE_ROLE }}
+          task-role-arn: ${{ vars.ECS_TASK_ROLE }}
           container-port: 8000
           health-check-path: /health/ready
           cpu: "256"
@@ -48,7 +49,10 @@ jobs:
           min-task-count: 1
           max-task-count: 2
           environment-variables: |
-            [{"name": "WEB_ORIGINS", "value": "[\"${{ vars.WEB_ORIGIN }}\"]"}]
+            [
+              {"name": "WEB_ORIGINS", "value": "[\"${{ vars.WEB_ORIGIN }}\"]"},
+              {"name": "PHOTO_BUCKET", "value": "${{ vars.PHOTO_BUCKET }}"}
+            ]
           secrets: |
             [
               {"name": "DATABASE_URL", "valueFrom": "${{ env.SETTINGS }}/DATABASE_URL"},

@@ -10,6 +10,7 @@ from questbank.quests.progress_router import router as progress_router
 from questbank.quests.router import router as quests_router
 from questbank.security_headers import security_middleware
 from questbank.settings import get_settings
+from questbank.verification.router import router as verification_router
 
 configure_logging()
 app = FastAPI(title="QuestBank")
@@ -28,4 +29,5 @@ app.include_router(identity_router)
 app.include_router(quests_router)
 app.include_router(ledger_router)
 app.include_router(progress_router)
+app.include_router(verification_router)
 app.include_router(health_router)

@@ -1,0 +1,115 @@
+"""The rules of a photo check-in. No database, no HTTP."""
+
+import io
+import math
+import secrets
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from uuid import UUID, uuid4
+
+from PIL import Image, ImageOps, UnidentifiedImageError
+
+# --- 1. The one-time challenge -------------------------------------------
+
+ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # no 0/O or 1/I/L to misread
+INSTRUCTIONS = (
+    "Hold up 3 fingers next to the code",
+    "Make a thumbs up next to the code",
+    "Hold the code upside down",
+)
+
+
+@dataclass
+class Challenge:
+    user_id: UUID
+    occurrence_id: UUID
+    expires_at: datetime
+    code: str
+    instruction: str
+    used_at: datetime | None = None
+
+    @classmethod
+    def issue(cls, user_id: UUID, occurrence_id: UUID, now: datetime) -> "Challenge":
+        return cls(
+            user_id=user_id,
+            occurrence_id=occurrence_id,
+            expires_at=now + timedelta(minutes=2),
+            code="".join(secrets.choice(ALPHABET) for _ in range(4)),
+            instruction=secrets.choice(INSTRUCTIONS),
+        )
+
+    def problem(
+        self, user_id: UUID, occurrence_id: UUID, code: str, now: datetime
+    ) -> str | None:
+        """The first reason to refuse, or None when the code is good."""
+        if self.user_id != user_id or self.occurrence_id != occurrence_id:
+            return "not_found"
+        if self.used_at is not None:
+            return "code_used"
+        if now >= self.expires_at:
+            return "code_expired"
+        if not secrets.compare_digest(self.code.encode(), code.upper().encode()):
+            return "code_wrong"
+        return None
+
+
+# --- 2. Location ----------------------------------------------------------
+
+EARTH_RADIUS_M = 6_371_000
+
+
+def distance_m(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
+    """Great-circle distance between two points (the haversine formula)."""
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lng2 - lng1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * EARTH_RADIUS_M * math.asin(math.sqrt(a))
+
+
+@dataclass(frozen=True)
+class Place:
+    latitude: float
+    longitude: float
+
+
+RADIUS_M = 150  # indoors, a phone is easily wrong by 50 m
+
+
+def too_far(spot: Place, here: Place) -> str | None:
+    """Why this place doesn't count, or None when it's close enough."""
+    metres = distance_m(spot.latitude, spot.longitude, here.latitude, here.longitude)
+    if metres <= RADIUS_M:
+        return None
+    return f"You're not at your calibrated spot ({metres / 1000:.1f} km away)"
+
+
+# --- 3. The upload --------------------------------------------------------
+
+MAX_BYTES = 5 * 1024 * 1024
+MAX_SIDE = 1280
+
+
+class BadPhoto(ValueError):
+    pass
+
+
+def clean_photo(raw: bytes) -> bytes:
+    """Prove it's an image, shrink it, and drop every byte of metadata."""
+    if len(raw) > MAX_BYTES:
+        raise BadPhoto("That photo is too large")
+    try:
+        with Image.open(io.BytesIO(raw), formats=("JPEG", "PNG", "WEBP")) as image:
+            upright = ImageOps.exif_transpose(image).convert("RGB")
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
+        raise BadPhoto("That file isn't a photo we can read") from exc
+    upright.thumbnail((MAX_SIDE, MAX_SIDE))
+    clean = Image.new("RGB", upright.size)
+    clean.paste(upright)  # pixels only: EXIF (with the GPS position) stays behind
+    out = io.BytesIO()
+    clean.save(out, "JPEG", quality=85)
+    return out.getvalue()
+
+
+def storage_key(user_id: UUID) -> str:
+    """Random, so nobody can guess another photo's address."""
+    return f"photos/{user_id}/{uuid4()}.jpg"

@@ -66,7 +66,7 @@ AUTH-8 (send me to login and back) is a frontend rule: any `401` sends the app t
 | GET | /today | logged in | none | 200 today's occurrences (with quest, status, share_cents, makeups merged in), progress %, screen-time banner | 401 | QU-3, SCR-2 |
 | GET | /occurrences/{id} | owner | none | 200 occurrence with quest and focus_note | 404 | QU-4 |
 | PATCH | /occurrences/{id} | owner | focus_note | 200 occurrence | 404, 409 `occurrence_settled`, 422 | QU-8 |
-| GET | /occurrences/{id}/helper | owner | none | 200 HelperView: `{"helper": "gym" \| "internships" \| "cooking" \| "general", "data": {...}}` | 404 | HE-1, HE-2 |
+| GET | /occurrences/{id}/helper | owner | none | 200 the helper's view. `kind` says which one: `gym`, `internships`, `cooking` or `general` | 404 | HE-1, HE-2, GYM-1, GYM-4 |
  
 Archiving is a `POST` to a sub-resource, not a `DELETE`, because the quest isn't deleted: its history stays.
  
@@ -123,14 +123,15 @@ Rejections are `202` with `status: "rejected"`, not `4xx`: the request was valid
  
 | Method | Path | Who | Request | Success | Errors | Story |
 | --- | --- | --- | --- | --- | --- | --- |
-| GET | /exercises | logged in | `?muscle_group=&equipment=&q=` | 200 exercises with youtube_id or form cues | 401 | GYM-1, GYM-2, GYM-5 |
-| POST | /exercises | logged in | name, muscle_groups, equipment | 201 custom exercise (owner only) | 409 `exercise_exists`, 422 | GYM-5 |
-| GET | /occurrences/{id}/workout | owner | none | 200 today's workout: suggested or repeated exercises, last numbers and hints | 404 | GYM-1, GYM-4, GYM-9 |
-| PUT | /occurrences/{id}/workout | owner | muscle_groups, exercise_ids (picks and swaps) | 200 workout | 404, 409 `occurrence_settled`, 422 | GYM-1, GYM-5 |
-| POST | /workouts/{id}/sets | owner | exercise_id, set_number, weight_kg, reps, rpe (optional) | 201 set | 404, 409 `occurrence_settled`, 422 | GYM-3 |
-| PATCH | /workouts/{id}/sets/{set_id} | owner | weight_kg, reps, rpe | 200 set | 404, 409 `occurrence_settled`, 422 | GYM-3 |
-| DELETE | /workouts/{id}/sets/{set_id} | owner | none | 204 | 404, 409 `occurrence_settled` | GYM-3 |
-| GET | /exercises/{id}/history | logged in | none | 200 your past sets of this exercise | 404 | GYM-4 |
+| GET | /exercises | logged in | `?muscle=&q=` | 200 the catalogue plus your own, with form cues | 401 | GYM-1, GYM-2, GYM-5 |
+| POST | /exercises | logged in | name, muscle, equipment, youtube_id (optional) | 201 your own exercise | 409 `exercise_exists`, 422 | GYM-5 |
+| PUT | /occurrences/{id}/workout | owner | muscles, exercise_ids (picks and swaps) or `fresh: true` | 200 the gym view | 404, 409 `occurrence_settled`, 422 | GYM-1, GYM-5 |
+| POST | /occurrences/{id}/sets | owner | exercise_id, weight (in your unit), reps | 201 set, with `new_record` | 404, 409 `occurrence_settled`, 422 | GYM-3, GYM-7 |
+| PATCH | /sets/{id} | owner | weight, reps | 200 set | 404, 409 `occurrence_settled`, 422 | GYM-3 |
+| DELETE | /sets/{id} | owner | none | 204 | 404, 409 `occurrence_settled` | GYM-3 |
+| GET | /exercises/{id}/history | logged in | none | 200 each day you did it, with an estimated one-rep max | 404 | GYM-4, GYM-7 |
+| GET | /me/records | logged in | none | 200 your best set of each exercise | 401 | GYM-7 |
+| GET | /me/workouts | logged in | none | 200 your last 100 workouts | 401 | GYM-10 |
 | GET | /job-sources | logged in | `?role_type=` | 200 sources | 401 | JOB-1 |
 | POST | /occurrences/{id}/applications | owner | company, role, url | 201 application, count and target (completes the occurrence at the target) | 404, 409 `duplicate_application`, 422 `url_invalid` | JOB-2, JOB-3 |
 | DELETE | /applications/{id} | owner | none | 204 (no clawback after completion) | 404 | JOB-2 |

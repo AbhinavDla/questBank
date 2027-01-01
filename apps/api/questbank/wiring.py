@@ -8,14 +8,20 @@ from sqlalchemy.orm import Session, sessionmaker
 from questbank.ai import Claude, get_client
 from questbank.cache import get_cache
 from questbank.events import EventBus
+from questbank.helpers.gym.service import GymHelper
+from questbank.identity.repository import UserRepository
 from questbank.identity.service import utc_now
 from questbank.jobs.queue import Handler, enqueue
 from questbank.jobs.tidy import tidy
 from questbank.ledger.closing import close_finished
 from questbank.ledger.payouts import MOVES, move_share
-from questbank.quests.events import TaskEvent
+from questbank.quests.events import MakeupCompleted, QuestMissed, TaskEvent
+from questbank.quests.makeups import MakeupStatus
+from questbank.quests.models import OccurrenceRow
+from questbank.quests.repository import QuestRepository
 from questbank.quests.settlement import settle_days
 from questbank.quests.stats import forget_stats
+from questbank.quests.task_types import TaskType
 from questbank.settings import get_settings
 from questbank.verification.leetcode import get_leetcode
 from questbank.verification.leetcode_check import check_open_tasks
@@ -30,7 +36,23 @@ def build_bus(db: Session) -> EventBus:
     for event_type in MOVES:
         bus.subscribe(event_type, lambda event: move_share(db, event))
         bus.subscribe(event_type, lambda event: _forget_stats_soon(db, event))
+    # After the ledger has put the share on hold, so there's something to give back
+    bus.subscribe(QuestMissed, lambda event: forgive_tired_muscles(db, bus, event))
     return bus
+
+
+def forgive_tired_muscles(db: Session, bus: EventBus, event: QuestMissed) -> None:
+    """A makeup for what was trained in the last 48 hours would only do harm."""
+    missed = db.get_one(OccurrenceRow, event.occurrence_id)
+    user = UserRepository(db).get(event.user_id)
+    makeup = QuestRepository(db).makeup_of(missed.id)
+    if missed.quest.task_type != TaskType.GYM or user is None or makeup is None:
+        return
+    if GymHelper(db, utc_now).is_rested(user, missed):
+        return
+    makeup.status, makeup.resolved_at = MakeupStatus.FORGIVEN, utc_now()
+    db.flush()
+    bus.publish(MakeupCompleted(event.user_id, missed.id))
 
 
 def _forget_stats_soon(db: Session, event: TaskEvent) -> None:

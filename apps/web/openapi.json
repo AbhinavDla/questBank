@@ -2746,6 +2746,651 @@
         }
       }
     },
+    "/occurrences/{occurrence_id}/helper": {
+      "get": {
+        "tags": [
+          "helpers"
+        ],
+        "summary": "Helper",
+        "operationId": "helper_occurrences__occurrence_id__helper_get",
+        "parameters": [
+          {
+            "name": "occurrence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Occurrence Id"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/GymView"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GeneralView"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "kind",
+                    "mapping": {
+                      "gym": "#/components/schemas/GymView",
+                      "general": "#/components/schemas/GeneralView"
+                    }
+                  },
+                  "title": "Response Helper Occurrences  Occurrence Id  Helper Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/occurrences/{occurrence_id}/workout": {
+      "put": {
+        "tags": [
+          "gym"
+        ],
+        "summary": "Choose Workout",
+        "operationId": "choose_workout_occurrences__occurrence_id__workout_put",
+        "parameters": [
+          {
+            "name": "occurrence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Occurrence Id"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkoutIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GymView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/occurrences/{occurrence_id}/sets": {
+      "post": {
+        "tags": [
+          "gym"
+        ],
+        "summary": "Add Set",
+        "operationId": "add_set_occurrences__occurrence_id__sets_post",
+        "parameters": [
+          {
+            "name": "occurrence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Occurrence Id"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedSetOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sets/{set_id}": {
+      "patch": {
+        "tags": [
+          "gym"
+        ],
+        "summary": "Change Set",
+        "operationId": "change_set_sets__set_id__patch",
+        "parameters": [
+          {
+            "name": "set_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Set Id"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "gym"
+        ],
+        "summary": "Delete Set",
+        "operationId": "delete_set_sets__set_id__delete",
+        "parameters": [
+          {
+            "name": "set_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Set Id"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/exercises": {
+      "get": {
+        "tags": [
+          "gym"
+        ],
+        "summary": "Exercises",
+        "operationId": "exercises_exercises_get",
+        "parameters": [
+          {
+            "name": "muscle",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "chest",
+                    "back",
+                    "shoulders",
+                    "arms",
+                    "legs",
+                    "core"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Muscle"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 60,
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExerciseOut"
+                  },
+                  "title": "Response Exercises Exercises Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "gym"
+        ],
+        "summary": "Create Exercise",
+        "operationId": "create_exercise_exercises_post",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExerciseIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/exercises/{exercise_id}/history": {
+      "get": {
+        "tags": [
+          "gym"
+        ],
+        "summary": "Exercise History",
+        "operationId": "exercise_history_exercises__exercise_id__history_get",
+        "parameters": [
+          {
+            "name": "exercise_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Exercise Id"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProgressPoint"
+                  },
+                  "title": "Response Exercise History Exercises  Exercise Id  History Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/records": {
+      "get": {
+        "tags": [
+          "gym"
+        ],
+        "summary": "Records",
+        "operationId": "records_me_records_get",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecordOut"
+                  },
+                  "title": "Response Records Me Records Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/workouts": {
+      "get": {
+        "tags": [
+          "gym"
+        ],
+        "summary": "Workouts",
+        "operationId": "workouts_me_workouts_get",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkoutOut"
+                  },
+                  "title": "Response Workouts Me Workouts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health/live": {
       "get": {
         "tags": [
@@ -3069,6 +3714,107 @@
         ],
         "title": "EntryOut"
       },
+      "ExerciseIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "muscle": {
+            "type": "string",
+            "enum": [
+              "chest",
+              "back",
+              "shoulders",
+              "arms",
+              "legs",
+              "core"
+            ],
+            "title": "Muscle"
+          },
+          "equipment": {
+            "type": "string",
+            "enum": [
+              "barbell",
+              "dumbbells",
+              "machines",
+              "cables",
+              "bodyweight"
+            ],
+            "title": "Equipment"
+          },
+          "youtube_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[\\w-]{11}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Youtube Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "muscle",
+          "equipment"
+        ],
+        "title": "ExerciseIn"
+      },
+      "ExerciseOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "muscle": {
+            "type": "string",
+            "title": "Muscle"
+          },
+          "equipment": {
+            "type": "string",
+            "title": "Equipment"
+          },
+          "cues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cues"
+          },
+          "youtube_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Youtube Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "muscle",
+          "equipment",
+          "cues",
+          "youtube_id"
+        ],
+        "title": "ExerciseOut"
+      },
       "FreezeIn": {
         "properties": {
           "day": {
@@ -3105,6 +3851,28 @@
         ],
         "title": "FreezesOut"
       },
+      "GeneralView": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "general",
+            "title": "Kind",
+            "default": "general"
+          },
+          "tips": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tips"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tips"
+        ],
+        "title": "GeneralView"
+      },
       "GuessOut": {
         "properties": {
           "task_type": {
@@ -3132,6 +3900,73 @@
           "target_count"
         ],
         "title": "GuessOut"
+      },
+      "GymView": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "gym",
+            "title": "Kind",
+            "default": "gym"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "muscles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Muscles"
+          },
+          "forgiven": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Forgiven"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ask",
+              "saved",
+              "repeat",
+              "fresh"
+            ],
+            "title": "Source"
+          },
+          "repeats": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repeats"
+          },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/PlannedExercise"
+            },
+            "type": "array",
+            "title": "Exercises"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unit",
+          "muscles",
+          "forgiven",
+          "source",
+          "repeats",
+          "exercises"
+        ],
+        "title": "GymView"
       },
       "HTTPValidationError": {
         "properties": {
@@ -3457,6 +4292,95 @@
           "next_cursor"
         ],
         "title": "Page[TransactionOut]"
+      },
+      "PlannedExercise": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "muscle": {
+            "type": "string",
+            "title": "Muscle"
+          },
+          "equipment": {
+            "type": "string",
+            "title": "Equipment"
+          },
+          "cues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cues"
+          },
+          "youtube_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Youtube Id"
+          },
+          "last_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last On"
+          },
+          "last": {
+            "items": {
+              "$ref": "#/components/schemas/TargetOut"
+            },
+            "type": "array",
+            "title": "Last"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TargetOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/SetOut"
+            },
+            "type": "array",
+            "title": "Sets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "muscle",
+          "equipment",
+          "cues",
+          "youtube_id",
+          "last_on",
+          "last",
+          "target",
+          "sets"
+        ],
+        "title": "PlannedExercise"
       },
       "PlannedShareOut": {
         "properties": {
@@ -3928,6 +4852,33 @@
         ],
         "title": "ProgressOut"
       },
+      "ProgressPoint": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/TargetOut"
+            },
+            "type": "array",
+            "title": "Sets"
+          },
+          "estimated_max": {
+            "type": "number",
+            "title": "Estimated Max"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "sets",
+          "estimated_max"
+        ],
+        "title": "ProgressPoint"
+      },
       "QuestDetailOut": {
         "properties": {
           "id": {
@@ -4187,6 +5138,41 @@
         "type": "object",
         "title": "QuestPatch"
       },
+      "RecordOut": {
+        "properties": {
+          "exercise_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exercise Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "weight": {
+            "type": "number",
+            "title": "Weight"
+          },
+          "reps": {
+            "type": "integer",
+            "title": "Reps"
+          },
+          "done_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Done On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exercise_id",
+          "name",
+          "weight",
+          "reps",
+          "done_on"
+        ],
+        "title": "RecordOut"
+      },
       "RegisterIn": {
         "properties": {
           "email": {
@@ -4219,6 +5205,109 @@
           "timezone"
         ],
         "title": "RegisterIn"
+      },
+      "SavedSetOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "weight": {
+            "type": "number",
+            "title": "Weight"
+          },
+          "reps": {
+            "type": "integer",
+            "title": "Reps"
+          },
+          "new_record": {
+            "type": "boolean",
+            "title": "New Record"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "weight",
+          "reps",
+          "new_record"
+        ],
+        "title": "SavedSetOut"
+      },
+      "SetIn": {
+        "properties": {
+          "exercise_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exercise Id"
+          },
+          "weight": {
+            "type": "number",
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "Weight"
+          },
+          "reps": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Reps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exercise_id",
+          "weight",
+          "reps"
+        ],
+        "title": "SetIn"
+      },
+      "SetOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "weight": {
+            "type": "number",
+            "title": "Weight"
+          },
+          "reps": {
+            "type": "integer",
+            "title": "Reps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "weight",
+          "reps"
+        ],
+        "title": "SetOut"
+      },
+      "SetPatch": {
+        "properties": {
+          "weight": {
+            "type": "number",
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "Weight"
+          },
+          "reps": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Reps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "weight",
+          "reps"
+        ],
+        "title": "SetPatch"
       },
       "StatsOut": {
         "properties": {
@@ -4323,6 +5412,24 @@
           "rollover_pending"
         ],
         "title": "SummaryOut"
+      },
+      "TargetOut": {
+        "properties": {
+          "weight": {
+            "type": "number",
+            "title": "Weight"
+          },
+          "reps": {
+            "type": "integer",
+            "title": "Reps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "weight",
+          "reps"
+        ],
+        "title": "TargetOut"
       },
       "TaskType": {
         "type": "string",
@@ -4657,6 +5764,95 @@
           "can_appeal"
         ],
         "title": "VerificationOut"
+      },
+      "WorkoutIn": {
+        "properties": {
+          "muscles": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "chest",
+                "back",
+                "shoulders",
+                "arms",
+                "legs",
+                "core"
+              ]
+            },
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Muscles"
+          },
+          "exercise_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "type": "array",
+                "maxItems": 20,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exercise Ids"
+          },
+          "fresh": {
+            "type": "boolean",
+            "title": "Fresh",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "muscles"
+        ],
+        "title": "WorkoutIn"
+      },
+      "WorkoutOut": {
+        "properties": {
+          "occurrence_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Occurrence Id"
+          },
+          "done_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Done On"
+          },
+          "muscles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Muscles"
+          },
+          "exercises": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Exercises"
+          },
+          "total_sets": {
+            "type": "integer",
+            "title": "Total Sets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "occurrence_id",
+          "done_on",
+          "muscles",
+          "exercises",
+          "total_sets"
+        ],
+        "title": "WorkoutOut"
       }
     }
   }

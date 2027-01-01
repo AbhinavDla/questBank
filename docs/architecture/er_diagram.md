@@ -27,7 +27,7 @@ erDiagram
     verifications ||--o| appeals : "can be appealed"
     users ||--o{ workouts : logs
     quest_occurrences ||--o| workouts : "records"
-    workouts ||--|{ workout_sets : contains
+    workouts ||--o{ workout_sets : contains
     exercises ||--o{ workout_sets : "is done in"
     users ||--o{ exercises : "adds custom"
     users ||--o{ applications : logs
@@ -190,30 +190,28 @@ erDiagram
     }
     exercises {
         uuid id PK
-        int wger_id UK "nullable for custom exercises"
-        text name
-        text_array muscle_groups
-        text_array equipment
-        text youtube_id "nullable; about 30 filled by hand"
-        text_array cues "3 to 5 form cues"
-        uuid owner_id FK "nullable; set for custom exercises"
+        text name "UNIQUE with owner_id"
+        text muscle "chest, back, shoulders, arms, legs, core"
+        text equipment
+        smallint rank "1 is a muscle's main lift"
+        text_array cues "3 form cues"
+        text youtube_id "nullable"
+        uuid owner_id FK "nullable; set for your own exercises"
     }
     workouts {
         uuid id PK
         uuid user_id FK
-        uuid occurrence_id FK "nullable, UNIQUE: the gym helper works without a pledge"
-        text_array muscle_groups "the split, like chest and back"
-        timestamptz started_at
-        timestamptz ended_at
+        uuid occurrence_id FK, UK
+        date done_on
+        text_array muscles "the split, like chest and back"
+        uuid_array exercise_ids "the plan, in order"
     }
     workout_sets {
         uuid id PK
         uuid workout_id FK
         uuid exercise_id FK
-        smallint set_number "UNIQUE with workout_id and exercise_id"
         numeric weight_kg "CHECK at least 0; shown in the user's units"
         smallint reps "CHECK 1 to 100"
-        smallint rpe "nullable, CHECK 1 to 10"
         timestamptz created_at
     }
     applications {

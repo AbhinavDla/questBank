@@ -1,16 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { day, signUp } from "./helpers";
+import { createQuest, day, signUp } from "./helpers";
 
 test("a pledged task pays its share back", async ({ page }) => {
   await signUp(page);
-
-  await page.getByRole("link", { name: "Create a quest" }).click();
-  await page.getByLabel("Title", { exact: true }).fill("Meditate");
-  for (const name of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) {
-    await page.getByLabel(name).check();
-  }
-  await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await createQuest(page, "Meditate");
 
   await page.getByRole("link", { name: "Money" }).click();
   await page.getByLabel("Money to set aside").fill("100");

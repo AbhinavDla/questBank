@@ -1,6 +1,7 @@
 import type { Occurrence } from "../api/client";
 import { METHODS } from "../quests/labels";
 import { HonorCheckIn } from "./HonorCheckIn";
+import { PhotoCheckIn } from "./PhotoCheckIn";
 import { TimerCheckIn } from "./TimerCheckIn";
 
 /** The right way to prove this task. */
@@ -17,6 +18,10 @@ export function CheckIn({ occurrence }: { occurrence: Occurrence }) {
       return <HonorCheckIn occurrenceId={occurrence.id} />;
     case "timer":
       return <TimerCheckIn occurrenceId={occurrence.id} />;
+    case "photo":
+      return (
+        <PhotoCheckIn questId={occurrence.quest_id} occurrenceId={occurrence.id} />
+      );
     default:
       return (
         <p className="text-muted">

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 /** Runs a check-in, then refreshes everything that a check-in changes. */
-export function useCheckIn<T>(send: () => Promise<T>) {
+export function useCheckIn<T, Proof = void>(send: (proof: Proof) => Promise<T>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: send,

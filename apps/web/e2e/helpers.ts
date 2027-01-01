@@ -16,3 +16,14 @@ export async function signUp(page: Page) {
   await page.getByRole("button", { name: "Sign up" }).click();
   await page.waitForURL("**/today");
 }
+
+/** Due every day. The type and the proof are guessed from the title. */
+export async function createQuest(page: Page, title: string) {
+  await page.getByRole("link", { name: "Create a quest" }).click();
+  await page.getByLabel("Title", { exact: true }).fill(title);
+  for (const name of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) {
+    await page.getByLabel(name).check();
+  }
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("heading", { name: "Today" }).waitFor();
+}

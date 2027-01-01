@@ -10,7 +10,11 @@ export default defineConfig({
     baseURL: url,
     trace: "on-first-retry", // a full recording, only when something failed
     // Set PW_CHROMIUM to use a browser that is already on the machine.
-    launchOptions: { executablePath: process.env.PW_CHROMIUM },
+    launchOptions: {
+      executablePath: process.env.PW_CHROMIUM,
+      // A moving test picture instead of a real camera, already allowed
+      args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+    },
   },
   webServer: {
     command: "npm run dev",

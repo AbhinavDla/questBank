@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from questbank.calendars.router import router as calendar_router
 from questbank.error_handlers import install as install_error_handlers
 from questbank.health import router as health_router
 from questbank.identity.router import router as identity_router
@@ -8,6 +9,7 @@ from questbank.ledger.router import router as ledger_router
 from questbank.observability import RequestIdMiddleware, configure_logging
 from questbank.quests.progress_router import router as progress_router
 from questbank.quests.router import router as quests_router
+from questbank.screen_time.router import router as screen_time_router
 from questbank.security_headers import security_middleware
 from questbank.settings import get_settings
 from questbank.verification.router import router as verification_router
@@ -30,4 +32,6 @@ app.include_router(quests_router)
 app.include_router(ledger_router)
 app.include_router(progress_router)
 app.include_router(verification_router)
+app.include_router(screen_time_router)
+app.include_router(calendar_router)
 app.include_router(health_router)

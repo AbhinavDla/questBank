@@ -79,7 +79,10 @@ def update_me(
     db: Annotated[Session, Depends(get_session)],
 ) -> UserOut:
     changes = body.model_dump(exclude_none=True)
-    if body.money_stake_enabled is False and has_active_pledge(db, user.id):
+    softer = body.money_stake_enabled is False or (
+        body.hardcore_mode is False and user.hardcore_mode
+    )
+    if softer and has_active_pledge(db, user.id):
         raise ActivePledge()
     return _out(service.update_profile(user, changes))
 

@@ -62,6 +62,7 @@ def _pledge(db: Session, user: User, row: PledgeRow) -> PledgeOut:
         status=row.status,
         money_cents=row.money_cents,
         rollover_cents=row.rollover_cents,
+        screen_time_enabled=row.screen_time_enabled,
         starts_on=row.starts_on,
         ends_on=row.ends_on,
         percent_of_period=period_percent(row, local_day(utc_now(), user.timezone)),

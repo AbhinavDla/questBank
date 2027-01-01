@@ -132,3 +132,9 @@ class Claude:
 def get_client() -> anthropic.Anthropic:
     key = get_settings().anthropic_api_key.get_secret_value()
     return anthropic.Anthropic(api_key=key, timeout=60)  # a job can wait a minute
+
+
+@lru_cache
+def get_quick_client() -> anthropic.Anthropic:
+    """For when a person is waiting. Everything that uses it has a plan B."""
+    return get_client().with_options(timeout=15, max_retries=0)

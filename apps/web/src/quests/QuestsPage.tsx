@@ -16,7 +16,10 @@ export function QuestsPage() {
   return (
     <section>
       <h1>Quests</h1>
-      <Link to="/quests/new">Create a quest</Link>
+      <p className="flex flex-wrap gap-x-6">
+        <Link to="/quests/new">Create a quest</Link>
+        <Link to="/quests/import">Import from my calendar</Link>
+      </p>
       <ul className="mt-4 grid gap-3">
         {quests.data.map((quest) => (
           <li key={quest.id} className="card">

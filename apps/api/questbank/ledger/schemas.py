@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -20,7 +20,10 @@ class DepositIn(BaseModel):
 
 
 class PledgeIn(BaseModel):
-    money_cents: Cents
+    """Money, screen time, or both."""
+
+    money_cents: Cents | Literal[0] = 0
+    screen_time_enabled: bool = False
     starts_on: date
     ends_on: date
     quest_ids: frozenset[UUID] | None = Field(default=None, min_length=1)
@@ -33,6 +36,7 @@ class PledgeIn(BaseModel):
             self.ends_on,
             self.quest_ids,
             self.weights,
+            self.screen_time_enabled,
         )
 
 
@@ -76,6 +80,7 @@ class PledgeOut(BaseModel):
     status: str
     money_cents: int
     rollover_cents: int  # came from the last pledge, on top of money_cents
+    screen_time_enabled: bool
     starts_on: date
     ends_on: date
     percent_of_period: int

@@ -31,10 +31,11 @@ class Pledge:
     start: date
     end: date
     status: PledgeStatus = PledgeStatus.ACTIVE
+    screen_time: bool = False
 
     def __post_init__(self) -> None:
-        if self.amount.cents <= 0:
-            raise ValueError("a pledge needs an amount above $0.00")
+        if self.amount.cents <= 0 and not self.screen_time:
+            raise ValueError("a pledge needs an amount above $0.00, or screen time")
         if self.end <= self.start:
             raise ValueError("a pledge must end after it starts")
         days = (self.end - self.start).days + 1  # both ends count

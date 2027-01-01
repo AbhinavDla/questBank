@@ -6,6 +6,7 @@ import { TASK_TYPES } from "../quests/labels";
 import { MakeupLine } from "./MakeupLine";
 import { PracticeWeek } from "./PracticeWeek";
 import { ProgressRing } from "./ProgressRing";
+import { ScreenTime } from "./ScreenTime";
 import { useToday } from "./useToday";
 
 export function TodayPage() {
@@ -33,6 +34,7 @@ export function TodayPage() {
   return (
     <section>
       <PracticeWeek />
+      <ScreenTime />
       <header className="mb-6 flex items-center justify-between gap-4">
         <div>
           <h1 className="mb-1">Today</h1>

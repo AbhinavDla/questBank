@@ -7,6 +7,7 @@ import { RequireLogin } from "./auth/RequireLogin";
 import { Layout } from "./Layout";
 import { MoneyPage } from "./pledge/MoneyPage";
 import { ProfilePage } from "./profile/ProfilePage";
+import { ImportPage } from "./quests/ImportPage";
 import { EditQuestPage, NewQuestPage, QuestsPage } from "./quests/QuestsPage";
 import { OccurrencePage } from "./today/OccurrencePage";
 import { TodayPage } from "./today/TodayPage";
@@ -33,6 +34,7 @@ export default function App() {
               <Route path="/occurrences/:id" element={<OccurrencePage />} />
               <Route path="/quests" element={<QuestsPage />} />
               <Route path="/quests/new" element={<NewQuestPage />} />
+              <Route path="/quests/import" element={<ImportPage />} />
               <Route path="/quests/:id" element={<EditQuestPage />} />
               <Route path="/money" element={<MoneyPage />} />
               <Route path="/progress" element={<ProgressPage />} />

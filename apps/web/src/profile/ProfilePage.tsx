@@ -43,6 +43,7 @@ function ProfileForm({ user }: { user: User }) {
     diet_prefs: user.diet_prefs,
     leetcode_username: user.leetcode_username,
     money_stake_enabled: user.money_stake_enabled,
+    hardcore_mode: user.hardcore_mode,
   });
   const set = (changes: Partial<typeof form>) => setForm({ ...form, ...changes });
   const queryClient = useQueryClient();
@@ -136,6 +137,14 @@ function ProfileForm({ user }: { user: User }) {
           onChange={(e) => set({ money_stake_enabled: e.target.checked })}
         />
         Use money as a stake
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={form.hardcore_mode}
+          onChange={(e) => set({ hardcore_mode: e.target.checked })}
+        />
+        Hardcore: 15 minutes of screen time, not 30, after a bad day
       </label>
       {save.isError && <p role="alert">{save.error.message}</p>}
       {save.isSuccess && <p role="status">Saved</p>}

@@ -38,6 +38,7 @@ class UserRepository:
         row.week_start = user.week_start
         row.equipment = user.equipment
         row.diet_prefs = user.diet_prefs
+        row.hardcore_mode = user.hardcore_mode
         row.practice_week_ends_on = user.practice_week_ends_on
         row.leetcode_username = user.leetcode_username
         row.money_stake_enabled = user.money_stake_enabled

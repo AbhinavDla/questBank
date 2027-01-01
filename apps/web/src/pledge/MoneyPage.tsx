@@ -20,31 +20,32 @@ export function MoneyPage() {
   const ledger = useLedger();
   const pledges = usePledges();
 
-  if (me.data && !me.data.money_stake_enabled) {
-    return <p>The money stake is off. You can turn it on in your profile.</p>;
-  }
   if (ledger.isError) return <p role="alert">{ledger.error.message}</p>;
-  if (!ledger.data || !pledges.data) return <p role="status">Loading…</p>;
+  if (!ledger.data || !pledges.data || !me.data) return <p role="status">Loading…</p>;
+  const money = me.data.money_stake_enabled;
+  const rollover = ledger.data.rollover_pending;
   const active = pledges.data.find((p) => ["active", "closing"].includes(p.status));
   return (
     <section>
-      <h1>Money</h1>
-      <Balances ledger={ledger.data} />
-      {ledger.data.rollover_pending > 0 && (
-        <p className="mt-4">
-          {formatCents(ledger.data.rollover_pending)} is waiting for your next pledge.
-        </p>
+      <h1>{money ? "Money" : "Your stake"}</h1>
+      {money && <Balances ledger={ledger.data} />}
+      {money && rollover > 0 && (
+        <p className="mt-4">{formatCents(rollover)} is waiting for your next pledge.</p>
       )}
       <h2>{active ? "Your pledge" : "New pledge"}</h2>
       {!active && pledges.data[0]?.status === "completed" && (
         <LastPledge pledge={pledges.data[0]} />
       )}
       <PracticeWeek />
-      {active ? <ActivePledge pledge={active} /> : <PledgeForm />}
-      <h2>Set money aside</h2>
-      <DepositForm />
-      <h2>History</h2>
-      <History />
+      {active ? <ActivePledge pledge={active} /> : <PledgeForm money={money} />}
+      {money && (
+        <>
+          <h2>Set money aside</h2>
+          <DepositForm />
+          <h2>History</h2>
+          <History />
+        </>
+      )}
     </section>
   );
 }
@@ -63,6 +64,7 @@ function Balances({ ledger }: { ledger: Ledger }) {
 }
 
 function LastPledge({ pledge }: { pledge: Pledge }) {
+  if (pledge.money_cents === 0) return <p className="card mb-4">Your last pledge is finished.</p>;
   return (
     <p className="card mb-4">
       Your last pledge is finished. {formatCents(pledge.earned_total)} came back to your
@@ -75,10 +77,14 @@ function LastPledge({ pledge }: { pledge: Pledge }) {
 }
 
 function ActivePledge({ pledge }: { pledge: Pledge }) {
+  const money = pledge.money_cents > 0;
   return (
     <div className="card grid gap-3">
       <p>
-        {formatCents(pledge.money_cents + pledge.rollover_cents)} from {pledge.starts_on} to {pledge.ends_on}
+        {money && `${formatCents(pledge.money_cents + pledge.rollover_cents)} `}
+        {money && pledge.screen_time_enabled && "and "}
+        {pledge.screen_time_enabled && "your screen time "}
+        from {pledge.starts_on} to {pledge.ends_on}
       </p>
       <progress
         max={100}
@@ -86,8 +92,8 @@ function ActivePledge({ pledge }: { pledge: Pledge }) {
         aria-label="How much of the period has passed"
       />
       <p className="text-muted text-sm">
-        {pledge.percent_of_period}% of the period has passed.{" "}
-        {formatCents(pledge.locked)} is still locked.
+        {pledge.percent_of_period}% of the period has passed.
+        {money && ` ${formatCents(pledge.locked)} is still locked.`}
       </p>
       <Unlock pledge={pledge} />
     </div>

@@ -20,7 +20,10 @@ from questbank.db import Base
 class PledgeRow(Base):
     __tablename__ = "pledges"
     __table_args__ = (
-        CheckConstraint("money_cents > 0", name="money_positive"),
+        CheckConstraint(
+            "money_cents > 0 OR (money_cents = 0 AND screen_time_enabled)",
+            name="something_at_stake",
+        ),
         CheckConstraint("ends_on - starts_on BETWEEN 6 AND 59", name="days_7_to_60"),
         CheckConstraint(
             "status IN ('active', 'closing', 'completed', 'unlocked_early')",
@@ -40,6 +43,7 @@ class PledgeRow(Base):
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
     money_cents: Mapped[int]
     rollover_cents: Mapped[int] = mapped_column(server_default="0")
+    screen_time_enabled: Mapped[bool] = mapped_column(server_default="false")
     starts_on: Mapped[date]
     ends_on: Mapped[date]
     status: Mapped[str] = mapped_column(Text, server_default="active")

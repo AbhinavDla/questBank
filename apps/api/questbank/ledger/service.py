@@ -65,6 +65,7 @@ class PledgeTerms:
     last: date
     quest_ids: frozenset[UUID] | None = None  # None means all active quests
     weights: Mapping[UUID, int] = field(default_factory=dict)
+    screen_time: bool = False
 
     def weight(self, quest_id: UUID) -> int:
         return self.weights.get(quest_id, 1)
@@ -83,7 +84,7 @@ class PledgeService:
     def preview(self, user: User, terms: PledgeTerms) -> list[PlannedShare]:
         """What each task would be worth. Saves nothing."""
         self._check_rules(user, terms)
-        total = terms.amount + self.rollover(user)
+        total = terms.amount + self._rollover_for(user, terms)
         days = self._scheduled(user, terms)
         weights = [terms.weight(quest.id) for _, quest in days]
         shares = terms.policy().shares(total, weights)
@@ -96,23 +97,24 @@ class PledgeService:
         self._ledger.lock_user(user.id)  # one money change at a time per user
         if done := self._by_key(user.id, key):
             return done
-        if not user.money_stake_enabled:
+        if terms.amount.cents and not user.money_stake_enabled:
             raise MoneyStakeOff()
         if user.in_practice_week(local_day(self._now(), user.timezone)):
             raise PracticeWeek()
         plan = self.preview(user, terms)
-        rollover = self.rollover(user)
+        rollover = self._rollover_for(user, terms)
         pledge = self._save_pledge(user, terms, key, rollover)
         try:
-            transfer(
-                self._ledger,
-                user.id,
-                f"lock:{pledge.id}",
-                terms.amount,
-                Account.WALLET,
-                Account.LOCKED,
-                Memo("Pledge locked", pledge.id),
-            )
+            if terms.amount.cents:
+                transfer(
+                    self._ledger,
+                    user.id,
+                    f"lock:{pledge.id}",
+                    terms.amount,
+                    Account.WALLET,
+                    Account.LOCKED,
+                    Memo("Pledge locked", pledge.id),
+                )
         except InsufficientFunds as error:
             self._db.rollback()
             wallet = self._ledger.balance(user.id, Account.WALLET)
@@ -137,6 +139,10 @@ class PledgeService:
         """What earlier pledges left behind. The next pledge takes it in."""
         return Money(self._ledger.balance(user.id, Account.ROLLOVER_PENDING))
 
+    def _rollover_for(self, user: User, terms: PledgeTerms) -> Money:
+        """Only a pledge with money takes it in."""
+        return self.rollover(user) if terms.amount.cents else Money(0)
+
     def get(self, user: User, pledge_id: UUID) -> PledgeRow:
         return owned_or_404(self._db.get(PledgeRow, pledge_id), user.id)
 
@@ -148,7 +154,13 @@ class PledgeService:
         if terms.first < local_day(self._now(), user.timezone):
             raise BadPledge("A pledge can't start in the past")
         try:  # the domain's rules: amount above zero, 7 to 60 days
-            Pledge(0, terms.amount, terms.first, terms.last)
+            Pledge(
+                0,
+                terms.amount,
+                terms.first,
+                terms.last,
+                screen_time=terms.screen_time,
+            )
         except ValueError as error:
             raise BadPledge(str(error)) from error
 
@@ -179,6 +191,7 @@ class PledgeService:
             user_id=user.id,
             money_cents=terms.amount.cents,
             rollover_cents=rollover.cents,
+            screen_time_enabled=terms.screen_time,
             starts_on=terms.first,
             ends_on=terms.last,
             status="active",
@@ -210,7 +223,7 @@ class PledgeService:
         by_day = {(row.quest_id, row.local_date): row for row in rows}
         for planned in plan:
             row = by_day[planned.quest.id, planned.day]
-            row.pledge_id, row.share_cents = pledge.id, planned.amount.cents
+            row.pledge_id, row.share_cents = pledge.id, planned.amount.cents or None
 
     def _by_key(self, user_id: UUID, key: str) -> PledgeRow | None:
         return self._db.scalar(

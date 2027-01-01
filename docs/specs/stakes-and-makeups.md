@@ -18,7 +18,7 @@ The business rules behind the [pledges](../stories.md), [screen-time](../stories
 
 ## SCR: Screen-time stake
 
-- A pledge can use the **money stake**, the **screen-time stake**, or **both** (`Stake` interface: `MoneyStake`, `ScreenTimeStake`; settlement calls each stake the same way, so new stakes plug in later).
+- A pledge can use the **money stake**, the **screen-time stake**, or **both** . They work in different ways on purpose. Money must move exactly once, so the ledger listens to events. A screen-time limit is only an answer about yesterday, so it is worked out when somebody asks, and never stored.
 - **Only entertainment apps are limited:** social, video, games. **Never** calls, messages, maps, school, health or banking apps. The user sees this list when turning the stake on.
 - **The limit for tomorrow comes from today's day completion:**
 
@@ -33,7 +33,7 @@ The business rules behind the [pledges](../stories.md), [screen-time](../stories
 - **Getting unlimited back (decided: right away):** the limit lifts the moment the user finishes **all of the limited day's quests plus yesterday's makeups**. If they don't, the next day's limit is computed from that day's completion as usual.
 - **v1 is honor mode.** QuestBank can't block apps from a web app. Each morning it shows the limit and step-by-step instructions to set it in **iOS Screen Time** (App Limits → Entertainment, Social, Games) or **Android Digital Wellbeing**, and the user ticks "I set it." When the limit lifts, it tells them to remove it.
 - **Built for enforcement later.** `GET /me/screen-time-policy` returns `{date, limit_minutes, categories, lifts_when, lifted_at}`. A native companion app (Swift with Family Controls on iOS, Kotlin on Android) can read this and enforce it in v2 without changing the backend.
-- Screen-time days are recorded in a `screen_time_days` table (date, completion %, limit, set_confirmed_at, lifted_at) for stats and streaks.
+- Only "I set it" is stored (`screen_time_confirmations`). The limits of past days are worked out from the tasks.
 
 ---
 

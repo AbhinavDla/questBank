@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     # Off: no calls to Claude, and a photo counts when its code and place are right
     ai_enabled: bool = False
     photo_model: str = "claude-sonnet-5-6"
+    small_model: str = "claude-haiku-5-5"  # for easy questions
     # Without the pooler: for migrations, and for the scheduler's lock
     direct_database_url: str | None = None
     # Connections per process. Processes x this must stay under what Postgres allows

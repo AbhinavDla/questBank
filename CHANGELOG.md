@@ -10,6 +10,8 @@ What changed in each release, newest first. The format follows
 
 - Photo check-in: a code, a live photo at your place, and a check by Claude
 - If the check is down, it keeps trying for an hour. Then the photo counts
+- Screen time as a stake, with money or without
+- Import from a calendar link or file, with suggestions
 - Emergency unlock: a reason, a sentence, a day of waiting, and a 10% fee that goes to your next pledge
 - Forfeited money joins your next pledge
 - Two freeze days a month, a practice week without stakes, and three appeals a month

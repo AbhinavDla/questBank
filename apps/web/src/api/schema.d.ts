@@ -625,6 +625,81 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/screen-time-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Policy */
+        get: operations["policy_me_screen_time_policy_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/screen-time-policy/confirmations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm
+         * @description "I set it on my phone."
+         */
+        post: operations["confirm_me_screen_time_policy_confirmations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/screen-time-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** History */
+        get: operations["history_me_screen_time_days_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/calendar/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suggest
+         * @description Reads the calendar once. The link is as good as a password, so we don't
+         *     keep it, and we don't keep the events either.
+         */
+        post: operations["suggest_calendar_suggestions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health/live": {
         parameters: {
             query?: never;
@@ -730,6 +805,13 @@ export interface components {
             /** Longitude */
             longitude: number;
         };
+        /** Body_suggest_calendar_suggestions_post */
+        Body_suggest_calendar_suggestions_post: {
+            /** Link */
+            link?: string | null;
+            /** File */
+            file?: string | null;
+        };
         /** CalendarOut */
         CalendarOut: {
             /**
@@ -817,6 +899,16 @@ export interface components {
         HonorIn: {
             /** Sentence */
             sentence: string;
+        };
+        /** LimitDayOut */
+        LimitDayOut: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Limit Minutes */
+            limit_minutes: number | null;
         };
         /** LoginIn */
         LoginIn: {
@@ -918,10 +1010,21 @@ export interface components {
             /** Share Cents */
             share_cents: number;
         };
-        /** PledgeIn */
+        /**
+         * PledgeIn
+         * @description Money, screen time, or both.
+         */
         PledgeIn: {
-            /** Money Cents */
-            money_cents: number;
+            /**
+             * Money Cents
+             * @default 0
+             */
+            money_cents: number | 0;
+            /**
+             * Screen Time Enabled
+             * @default false
+             */
+            screen_time_enabled: boolean;
             /**
              * Starts On
              * Format: date
@@ -955,6 +1058,8 @@ export interface components {
             money_cents: number;
             /** Rollover Cents */
             rollover_cents: number;
+            /** Screen Time Enabled */
+            screen_time_enabled: boolean;
             /**
              * Starts On
              * Format: date
@@ -980,6 +1085,53 @@ export interface components {
             /** Forfeited Total */
             forfeited_total: number;
             unlock: components["schemas"]["UnlockOut"] | null;
+        };
+        /**
+         * PolicyOut
+         * @description Made for a phone app that could enforce it one day. For now, you do.
+         */
+        PolicyOut: {
+            /**
+             * Local Date
+             * Format: date
+             */
+            local_date: string;
+            /** Limit Minutes */
+            limit_minutes: number | null;
+            /** Reason */
+            reason: string;
+            /**
+             * Categories
+             * @default [
+             *       "social",
+             *       "video",
+             *       "games"
+             *     ]
+             */
+            categories: string[];
+            /**
+             * Never Limited
+             * @default [
+             *       "calls",
+             *       "messages",
+             *       "maps",
+             *       "school",
+             *       "health",
+             *       "banking"
+             *     ]
+             */
+            never_limited: string[];
+            /**
+             * Lifts When
+             * @default all of today's tasks and yesterday's makeups are done
+             */
+            lifts_when: string;
+            /** Lifted At */
+            lifted_at: string | null;
+            /** Set Confirmed At */
+            set_confirmed_at: string | null;
+            /** Applies */
+            applies: boolean;
         };
         /** PreviewOut */
         PreviewOut: {
@@ -1008,6 +1160,8 @@ export interface components {
             leetcode_username?: string | null;
             /** Money Stake Enabled */
             money_stake_enabled?: boolean | null;
+            /** Hardcore Mode */
+            hardcore_mode?: boolean | null;
         };
         /** ProgressOut */
         ProgressOut: {
@@ -1103,6 +1257,19 @@ export interface components {
             current_streak: number;
             /** Best Streak */
             best_streak: number;
+        };
+        /** SuggestionOut */
+        SuggestionOut: {
+            /** Title */
+            title: string;
+            /** Days Of Week */
+            days_of_week: number[];
+            /** Times */
+            times: number;
+            /** Is Habit */
+            is_habit: boolean;
+            /** Added */
+            added: boolean;
         };
         /** SummaryOut */
         SummaryOut: {
@@ -1210,6 +1377,8 @@ export interface components {
             practice_week_ends_on: string | null;
             /** Money Stake Enabled */
             money_stake_enabled: boolean;
+            /** Hardcore Mode */
+            hardcore_mode: boolean;
             /**
              * Created At
              * Format: date-time
@@ -2693,6 +2862,132 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OccurrenceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    policy_me_screen_time_policy_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyOut"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_me_screen_time_policy_confirmations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    history_me_screen_time_days_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LimitDayOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_calendar_suggestions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_suggest_calendar_suggestions_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionOut"][];
                 };
             };
             /** @description Validation Error */

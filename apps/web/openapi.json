@@ -2530,6 +2530,222 @@
         }
       }
     },
+    "/me/screen-time-policy": {
+      "get": {
+        "tags": [
+          "screen time"
+        ],
+        "summary": "Policy",
+        "operationId": "policy_me_screen_time_policy_get",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PolicyOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Policy Me Screen Time Policy Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/screen-time-policy/confirmations": {
+      "post": {
+        "tags": [
+          "screen time"
+        ],
+        "summary": "Confirm",
+        "description": "\"I set it on my phone.\"",
+        "operationId": "confirm_me_screen_time_policy_confirmations_post",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/screen-time-days": {
+      "get": {
+        "tags": [
+          "screen time"
+        ],
+        "summary": "History",
+        "operationId": "history_me_screen_time_days_get",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LimitDayOut"
+                  },
+                  "title": "Response History Me Screen Time Days Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calendar/suggestions": {
+      "post": {
+        "tags": [
+          "calendar"
+        ],
+        "summary": "Suggest",
+        "description": "Reads the calendar once. The link is as good as a password, so we don't\nkeep it, and we don't keep the events either.",
+        "operationId": "suggest_calendar_suggestions_post",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_suggest_calendar_suggestions_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SuggestionOut"
+                  },
+                  "title": "Response Suggest Calendar Suggestions Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health/live": {
       "get": {
         "tags": [
@@ -2694,6 +2910,37 @@
           "longitude"
         ],
         "title": "Body_send_photo_verifications_post"
+      },
+      "Body_suggest_calendar_suggestions_post": {
+        "properties": {
+          "link": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "binary",
+                "contentMediaType": "application/octet-stream"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "title": "Body_suggest_calendar_suggestions_post"
       },
       "CalendarOut": {
         "properties": {
@@ -2912,6 +3159,32 @@
           "sentence"
         ],
         "title": "HonorIn"
+      },
+      "LimitDayOut": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "limit_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit Minutes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "limit_minutes"
+        ],
+        "title": "LimitDayOut"
       },
       "LoginIn": {
         "properties": {
@@ -3212,10 +3485,24 @@
       "PledgeIn": {
         "properties": {
           "money_cents": {
-            "type": "integer",
-            "maximum": 100000.0,
-            "exclusiveMinimum": 0.0,
-            "title": "Money Cents"
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "integer",
+                "const": 0
+              }
+            ],
+            "title": "Money Cents",
+            "default": 0
+          },
+          "screen_time_enabled": {
+            "type": "boolean",
+            "title": "Screen Time Enabled",
+            "default": false
           },
           "starts_on": {
             "type": "string",
@@ -3260,11 +3547,11 @@
         },
         "type": "object",
         "required": [
-          "money_cents",
           "starts_on",
           "ends_on"
         ],
-        "title": "PledgeIn"
+        "title": "PledgeIn",
+        "description": "Money, screen time, or both."
       },
       "PledgeOut": {
         "properties": {
@@ -3284,6 +3571,10 @@
           "rollover_cents": {
             "type": "integer",
             "title": "Rollover Cents"
+          },
+          "screen_time_enabled": {
+            "type": "boolean",
+            "title": "Screen Time Enabled"
           },
           "starts_on": {
             "type": "string",
@@ -3340,6 +3631,7 @@
           "status",
           "money_cents",
           "rollover_cents",
+          "screen_time_enabled",
           "starts_on",
           "ends_on",
           "percent_of_period",
@@ -3352,6 +3644,101 @@
           "unlock"
         ],
         "title": "PledgeOut"
+      },
+      "PolicyOut": {
+        "properties": {
+          "local_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Local Date"
+          },
+          "limit_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit Minutes"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Categories",
+            "default": [
+              "social",
+              "video",
+              "games"
+            ]
+          },
+          "never_limited": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Never Limited",
+            "default": [
+              "calls",
+              "messages",
+              "maps",
+              "school",
+              "health",
+              "banking"
+            ]
+          },
+          "lifts_when": {
+            "type": "string",
+            "title": "Lifts When",
+            "default": "all of today's tasks and yesterday's makeups are done"
+          },
+          "lifted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lifted At"
+          },
+          "set_confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set Confirmed At"
+          },
+          "applies": {
+            "type": "boolean",
+            "title": "Applies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "local_date",
+          "limit_minutes",
+          "reason",
+          "lifted_at",
+          "set_confirmed_at",
+          "applies"
+        ],
+        "title": "PolicyOut",
+        "description": "Made for a phone app that could enforce it one day. For now, you do."
       },
       "PreviewOut": {
         "properties": {
@@ -3501,6 +3888,17 @@
               }
             ],
             "title": "Money Stake Enabled"
+          },
+          "hardcore_mode": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hardcore Mode"
           }
         },
         "additionalProperties": false,
@@ -3852,6 +4250,42 @@
         ],
         "title": "StatsOut"
       },
+      "SuggestionOut": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "days_of_week": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Days Of Week"
+          },
+          "times": {
+            "type": "integer",
+            "title": "Times"
+          },
+          "is_habit": {
+            "type": "boolean",
+            "title": "Is Habit"
+          },
+          "added": {
+            "type": "boolean",
+            "title": "Added"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "days_of_week",
+          "times",
+          "is_habit",
+          "added"
+        ],
+        "title": "SuggestionOut"
+      },
       "SummaryOut": {
         "properties": {
           "wallet": {
@@ -4095,6 +4529,10 @@
             "type": "boolean",
             "title": "Money Stake Enabled"
           },
+          "hardcore_mode": {
+            "type": "boolean",
+            "title": "Hardcore Mode"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -4115,6 +4553,7 @@
           "leetcode_username",
           "practice_week_ends_on",
           "money_stake_enabled",
+          "hardcore_mode",
           "created_at"
         ],
         "title": "UserOut"

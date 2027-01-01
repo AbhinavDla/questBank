@@ -62,6 +62,7 @@ AUTH-8 (send me to login and back) is a frontend rule: any `401` sends the app t
 | GET | /quests/{id} | owner | none | 200 quest with streak and completion % | 404 | QU-6 |
 | PATCH | /quests/{id} | owner | any of title, days_of_week, task_type, verification_method, target_count | 200 quest | 404, 409 `quest_in_locked_pledge` (schedule change), 422 | QU-2, QU-5 |
 | POST | /quests/{id}/archive | owner | none | 200 quest with archived_at | 404, 409 `quest_in_locked_pledge` | QU-5 |
+| POST | /calendar/suggestions | logged in | multipart: link or file | 200 titles with their days, is_habit, added. Creates nothing | 401, 422 `bad_calendar`, 429 | CAL-2, CAL-3 |
 | GET | /today | logged in | none | 200 today's occurrences (with quest, status, share_cents, makeups merged in), progress %, screen-time banner | 401 | QU-3, SCR-2 |
 | GET | /occurrences/{id} | owner | none | 200 occurrence with quest and focus_note | 404 | QU-4 |
 | PATCH | /occurrences/{id} | owner | focus_note | 200 occurrence | 404, 409 `occurrence_settled`, 422 | QU-8 |
@@ -97,7 +98,8 @@ There is deliberately no `PATCH` or `DELETE` on ledger transactions: the ledger 
 | (job) | nightly settlement | the scheduler, not a route | per user, after local midnight | marks misses, creates makeups, moves money, closes pledges, handles rollover | n/a | ST-1, ST-2, ST-4, ST-5, ST-6 |
 | GET | /makeups | logged in | `?status=pending` | 200 makeups with their merged plan and due_date | 401 | ST-2 |
 | GET | /me/screen-time-policy | logged in | none | 200 local_date, limit_minutes (null = unlimited), reason, categories, lifts_when, lifted_at | 401 | SCR-2, SCR-4, SCR-6 |
-| POST | /me/screen-time-policy/confirmations | logged in | none ("I set it") | 201 with set_confirmed_at | 401 | SCR-3 |
+| POST | /me/screen-time-policy/confirmations | logged in | none ("I set it") | 204 | 401 | SCR-3 |
+| GET | /me/screen-time-days | logged in | none | 200 day and limit_minutes for 30 days | 401 | SCR-7 |
  
 Settlement has no public route: nothing a user sends should be able to trigger it. Completing a makeup happens through the normal check-in routes (ST-3), and the limit lifts as a side effect of completion (SCR-4).
  

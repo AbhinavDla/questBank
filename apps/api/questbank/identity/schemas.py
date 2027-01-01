@@ -46,6 +46,7 @@ class ProfilePatch(BaseModel):
     diet_prefs: list[Diet] | None = Field(default=None, max_length=7)
     leetcode_username: str | None = Field(default=None, pattern=r"^[\w-]{0,40}$")
     money_stake_enabled: bool | None = None
+    hardcore_mode: bool | None = None
 
 
 class UserOut(BaseModel):
@@ -61,4 +62,5 @@ class UserOut(BaseModel):
     leetcode_username: str
     practice_week_ends_on: date | None
     money_stake_enabled: bool
+    hardcore_mode: bool
     created_at: datetime

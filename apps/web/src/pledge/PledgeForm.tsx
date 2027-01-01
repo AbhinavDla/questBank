@@ -9,7 +9,8 @@ const ALL = { params: { query: { limit: 100 } } };
 
 type Terms = components["schemas"]["PledgeIn"];
 
-export function PledgeForm() {
+/** `money` is false for people who turned the money stake off. */
+export function PledgeForm({ money = true }: { money?: boolean }) {
   const queryClient = useQueryClient();
   const [amount, setAmount] = useState("");
   const [startsOn, setStartsOn] = useState("");
@@ -18,17 +19,20 @@ export function PledgeForm() {
   const [weights, setWeights] = useState<Record<string, number>>({});
   // One key per pledge, not per tap. A retry of the same form reuses it.
   const [key, setKey] = useState(() => crypto.randomUUID());
-  const cents = parseDollars(amount);
+  const [screenTime, setScreenTime] = useState(!money);
+  const cents = money && amount !== "" ? parseDollars(amount) : 0;
 
   const quests = useQuery({
     queryKey: ["quests"],
     queryFn: async () => (await api.GET("/quests", ALL)).data!.items,
   });
   const chosen = quests.data?.filter((q) => !left.includes(q.id)) ?? [];
-  const ready = cents !== null && startsOn && endsOn && chosen.length > 0;
+  const ready =
+    cents !== null && (cents > 0 || screenTime) && startsOn && endsOn && chosen.length > 0;
   const terms: Terms | null = ready
     ? {
         money_cents: cents,
+        screen_time_enabled: screenTime,
         starts_on: startsOn,
         ends_on: endsOn,
         quest_ids: chosen.map((q) => q.id),
@@ -57,16 +61,33 @@ export function PledgeForm() {
         if (terms) lock.mutate(terms);
       }}
     >
-      <label>
-        Amount in dollars
-        <input
-          inputMode="decimal"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-        />
-      </label>
+      {money && (
+        <label>
+          Amount in dollars
+          <input
+            inputMode="decimal"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+          />
+        </label>
+      )}
       {amount !== "" && cents === null && (
         <p role="alert">Enter an amount like 60 or 60.50</p>
+      )}
+      <label>
+        <input
+          type="checkbox"
+          checked={screenTime}
+          onChange={(e) => setScreenTime(e.target.checked)}
+        />
+        Put my screen time at stake
+      </label>
+      {screenTime && (
+        <p className="text-muted text-sm">
+          After a day under 100%, you get 30 or 60 minutes of social, video and games. You
+          set the limit on your phone yourself. Calls, messages, maps, school, health and
+          banking are never limited.
+        </p>
       )}
       <div className="grid grid-cols-2 gap-4">
         <label>
@@ -146,7 +167,7 @@ function Preview({ terms }: { terms: Terms }) {
   return (
     <details className="card">
       <summary className="min-h-11 content-center">
-        {shares.length} tasks, {formatCents(total_cents)} in total
+        {shares.length} tasks{total_cents > 0 && `, ${formatCents(total_cents)} in total`}
         {rollover_cents > 0 &&
           `, with ${formatCents(rollover_cents)} rolled over from your last pledge`}
       </summary>
@@ -156,7 +177,7 @@ function Preview({ terms }: { terms: Terms }) {
             <span>
               {share.day}, {share.title}
             </span>
-            <span>{formatCents(share.share_cents)}</span>
+            {share.share_cents > 0 && <span>{formatCents(share.share_cents)}</span>}
           </li>
         ))}
       </ul>

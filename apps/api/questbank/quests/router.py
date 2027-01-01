@@ -24,6 +24,7 @@ from questbank.quests.schemas import (
 from questbank.quests.service import QuestService
 from questbank.quests.task_types import detect_task_type
 from questbank.verification.domain import verifiers
+from questbank.wiring import build_bus
 
 router = APIRouter(tags=["quests"])
 
@@ -36,7 +37,7 @@ Service = Annotated[QuestService, Depends(get_quest_service)]
 
 
 def get_check_in(db: Annotated[Session, Depends(get_session)]) -> CheckInService:
-    return CheckInService(db, verifiers, utc_now)
+    return CheckInService(db, verifiers, build_bus(db), utc_now)
 
 
 CheckIn = Annotated[CheckInService, Depends(get_check_in)]

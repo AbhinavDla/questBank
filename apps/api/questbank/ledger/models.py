@@ -6,6 +6,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    SmallInteger,
     Text,
     UniqueConstraint,
     func,
@@ -51,9 +52,11 @@ class PledgeQuestRow(Base):
     """Which quests a pledge covers."""
 
     __tablename__ = "pledge_quests"
+    __table_args__ = (CheckConstraint("weight BETWEEN 1 AND 5", name="weight_1_to_5"),)
 
     pledge_id: Mapped[UUID] = mapped_column(ForeignKey("pledges.id"), primary_key=True)
     quest_id: Mapped[UUID] = mapped_column(ForeignKey("quests.id"), primary_key=True)
+    weight: Mapped[int] = mapped_column(SmallInteger, server_default="1")
 
 
 class LedgerTransactionRow(Base):

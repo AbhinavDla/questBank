@@ -1729,6 +1729,19 @@
               }
             ],
             "title": "Quest Ids"
+          },
+          "weights": {
+            "additionalProperties": {
+              "type": "integer",
+              "maximum": 5.0,
+              "minimum": 1.0
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "type": "object",
+            "title": "Weights",
+            "default": {}
           }
         },
         "type": "object",

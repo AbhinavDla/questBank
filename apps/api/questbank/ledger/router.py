@@ -12,7 +12,6 @@ from questbank.identity.service import utc_now
 from questbank.ledger.domain import Account
 from questbank.ledger.models import PledgeRow
 from questbank.ledger.money import Money
-from questbank.ledger.policy import EqualSplit
 from questbank.ledger.repository import LedgerRepository, Memo, transfer
 from questbank.ledger.schemas import (
     DepositIn,
@@ -37,7 +36,7 @@ class PledgeLocked(Conflict):
 
 
 def get_pledge_service(db: Db) -> PledgeService:
-    return PledgeService(db, EqualSplit(), utc_now)
+    return PledgeService(db, utc_now)
 
 
 Pledges = Annotated[PledgeService, Depends(get_pledge_service)]

@@ -463,6 +463,13 @@ export interface components {
             ends_on: string;
             /** Quest Ids */
             quest_ids?: string[] | null;
+            /**
+             * Weights
+             * @default {}
+             */
+            weights: {
+                [key: string]: number;
+            };
         };
         /** PledgeOut */
         PledgeOut: {

@@ -1,8 +1,10 @@
+import threading
+from collections.abc import Iterator
 from datetime import date
 from uuid import UUID, uuid4
 
 import pytest
-from sqlalchemy import update
+from sqlalchemy import Engine, delete, select, text, update
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import Session
 
@@ -83,3 +85,54 @@ def _pledge(user_id: UUID, status: str) -> PledgeRow:
         ends_on=date(2027, 1, 17),
         status=status,
     )
+
+
+@pytest.fixture
+def committed_user(engine: Engine) -> Iterator[UUID]:
+    """A race needs two real connections, so this data is really committed."""
+    with Session(engine) as db:
+        user = add_user(db)
+        repo = LedgerRepository(db)
+        transfer(repo, user, "d", Money(5000), Account.EXTERNAL, Account.LOCKED)
+        db.commit()
+    yield user
+    with Session(engine) as db:
+        # TRUNCATE is the one way past the append-only trigger. Tests only.
+        db.execute(text("TRUNCATE ledger_entries, ledger_transactions CASCADE"))
+        db.execute(delete(UserRow).where(UserRow.id == user))
+        db.commit()
+
+
+def test_two_threads_release_one_share_once(
+    engine: Engine, committed_user: UUID
+) -> None:
+    start_together = threading.Barrier(2)
+    moved: list[bool] = []
+
+    def release() -> None:
+        with Session(engine) as db:
+            start_together.wait()
+            moved.append(
+                transfer(
+                    LedgerRepository(db),
+                    committed_user,
+                    "release:occurrence-1",
+                    Money(417),
+                    Account.LOCKED,
+                    Account.EARNED_BACK,
+                )
+            )
+            db.commit()
+
+    threads = [threading.Thread(target=release) for _ in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=10)
+
+    assert sorted(moved) == [False, True]
+    with Session(engine) as db:
+        repo = LedgerRepository(db)
+        assert repo.balance(committed_user, Account.EARNED_BACK) == 417
+        rows = db.scalars(select(LedgerEntryRow)).all()
+        assert sum(r.amount_cents for r in rows) == 0

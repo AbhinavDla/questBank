@@ -13,3 +13,10 @@ class PayoutPolicy(Protocol):
 class EqualSplit:
     def shares(self, amount: Money, weights: Sequence[int]) -> list[Money]:
         return amount.split(len(weights))
+
+
+class WeightedSplit:
+    """PL-6: a task with weight 2 carries twice the money of weight 1."""
+
+    def shares(self, amount: Money, weights: Sequence[int]) -> list[Money]:
+        return amount.split_weighted(list(weights))

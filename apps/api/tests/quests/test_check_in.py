@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from questbank.events import EventBus
 from questbank.identity.repository import UserRepository
 from questbank.quests.check_in import CheckInService, CheckRejected, NotToday
 from questbank.quests.repository import QuestRepository
@@ -71,7 +72,10 @@ def test_the_server_measures_the_timer(alice: TestClient, session: Session) -> N
 
     def at(minutes: int) -> CheckInService:
         return CheckInService(
-            session, verifiers, lambda: started + timedelta(minutes=minutes)
+            session,
+            verifiers,
+            EventBus(),
+            lambda: started + timedelta(minutes=minutes),
         )
 
     quests = QuestService(session, QuestRepository(session), lambda: started)

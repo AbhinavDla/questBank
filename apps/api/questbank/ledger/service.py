@@ -1,5 +1,5 @@
-from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from uuid import UUID, uuid4
 
@@ -13,7 +13,7 @@ from questbank.ledger.domain import Account, InsufficientFunds
 from questbank.ledger.models import PledgeQuestRow, PledgeRow
 from questbank.ledger.money import Money
 from questbank.ledger.pledge import Pledge
-from questbank.ledger.policy import PayoutPolicy
+from questbank.ledger.policy import EqualSplit, PayoutPolicy, WeightedSplit
 from questbank.ledger.repository import LedgerRepository, Memo, transfer
 from questbank.ownership import owned_or_404
 from questbank.quests.domain import Quest, local_day
@@ -59,23 +59,28 @@ class PledgeTerms:
     first: date
     last: date
     quest_ids: frozenset[UUID] | None = None  # None means all active quests
+    weights: Mapping[UUID, int] = field(default_factory=dict)
+
+    def weight(self, quest_id: UUID) -> int:
+        return self.weights.get(quest_id, 1)
+
+    def policy(self) -> PayoutPolicy:
+        return WeightedSplit() if self.weights else EqualSplit()
 
 
 class PledgeService:
-    def __init__(
-        self, db: Session, policy: PayoutPolicy, now: Callable[[], datetime]
-    ) -> None:
+    def __init__(self, db: Session, now: Callable[[], datetime]) -> None:
         self._db = db
         self._ledger = LedgerRepository(db)
         self._quests = QuestRepository(db)
-        self._policy = policy
         self._now = now
 
     def preview(self, user: User, terms: PledgeTerms) -> list[PlannedShare]:
         """What each task would be worth. Saves nothing."""
         self._check_rules(user, terms)
         days = self._scheduled(user, terms)
-        shares = self._policy.shares(terms.amount, [1] * len(days))
+        weights = [terms.weight(quest.id) for _, quest in days]
+        shares = terms.policy().shares(terms.amount, weights)
         return [
             PlannedShare(day, quest, share)
             for (day, quest), share in zip(days, shares, strict=True)
@@ -105,7 +110,7 @@ class PledgeService:
             raise InsufficientWallet(
                 f"You only have {Money(wallet)} available"
             ) from error
-        self._put_shares_on_days(pledge, plan)
+        self._put_shares_on_days(pledge, plan, terms)
         self._db.commit()
         return pledge
 
@@ -160,10 +165,13 @@ class PledgeService:
             raise ActivePledgeExists() from error
         return pledge
 
-    def _put_shares_on_days(self, pledge: PledgeRow, plan: list[PlannedShare]) -> None:
+    def _put_shares_on_days(
+        self, pledge: PledgeRow, plan: list[PlannedShare], terms: PledgeTerms
+    ) -> None:
         quest_ids = {p.quest.id for p in plan}
         self._db.add_all(
-            PledgeQuestRow(pledge_id=pledge.id, quest_id=q) for q in quest_ids
+            PledgeQuestRow(pledge_id=pledge.id, quest_id=q, weight=terms.weight(q))
+            for q in quest_ids
         )
         self._quests.add_occurrences((p.quest.id, p.day) for p in plan)
         rows = self._db.scalars(

@@ -1,6 +1,7 @@
 """One way to complete a task, whatever the proof is."""
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
 
@@ -8,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from questbank.errors import AppError, Conflict
+from questbank.events import EventBus
 from questbank.identity.domain import User
 from questbank.identity.models import UserRow
 from questbank.ownership import owned_or_404
@@ -23,6 +25,12 @@ from questbank.verification.domain import (
 from questbank.verification.models import TimerRunRow, VerificationRow
 
 DEFAULT_MINUTES = 25
+
+
+@dataclass(frozen=True)
+class QuestCompleted:
+    user_id: UUID
+    occurrence_id: UUID
 
 
 class NotToday(Conflict):
@@ -42,10 +50,15 @@ class CheckRejected(AppError):
 
 class CheckInService:
     def __init__(
-        self, db: Session, verifiers: VerifierFactory, now: Callable[[], datetime]
+        self,
+        db: Session,
+        verifiers: VerifierFactory,
+        bus: EventBus,
+        now: Callable[[], datetime],
     ) -> None:
         self._db = db
         self._verifiers = verifiers
+        self._bus = bus
         self._now = now
 
     def honor(self, user: User, occurrence_id: UUID, sentence: str) -> OccurrenceRow:
@@ -95,6 +108,9 @@ class CheckInService:
         occurrence.status = OccurrenceStatus.COMPLETED
         occurrence.completed_at = self._now()
         occurrence.completed_via = method
+        self._db.flush()
+        # The ledger pays inside this same transaction: done and paid, or neither.
+        self._bus.publish(QuestCompleted(user.id, occurrence.id))
         self._db.commit()
         return occurrence
 

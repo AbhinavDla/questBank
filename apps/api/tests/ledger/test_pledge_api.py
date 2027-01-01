@@ -166,3 +166,31 @@ def test_bad_amounts_are_422(alice: TestClient, cents: object) -> None:
 )
 def test_logged_out_is_a_401(client: TestClient, method: str, path: str) -> None:
     assert client.request(method, path).status_code == 401
+
+
+def test_checking_in_pays_that_days_share(alice: TestClient) -> None:
+    ready(alice)
+    pledge_id = pledge(alice).json()["id"]
+    [occurrence] = alice.get("/today").json()["occurrences"]
+    for _ in range(2):
+        alice.post(
+            f"/occurrences/{occurrence['id']}/honor",
+            json={"sentence": "Ten quiet minutes"},
+        )
+    summary = alice.get("/ledger/summary").json()
+    assert (summary["earned_back"], summary["locked"]) == (857, 5143)
+    progress = alice.get(f"/pledges/{pledge_id}").json()
+    assert (progress["earned_back"], progress["locked"]) == (857, 5143)
+    newest = alice.get("/ledger/transactions").json()[0]["description"]
+    assert newest.startswith("Meditate, ") and newest.endswith(": earned back")
+
+
+def test_a_heavier_quest_carries_more(alice: TestClient) -> None:
+    ids = [
+        alice.post("/quests", json={"title": t, "days_of_week": EVERY_DAY}).json()["id"]
+        for t in ("Study", "Read")
+    ]
+    body = {**terms(4200), "weights": {ids[0]: 2}}
+    shares = alice.post("/pledges/preview", json=body).json()["shares"]
+    worth = {share["title"]: share["share_cents"] for share in shares}
+    assert worth == {"Study": 400, "Read": 200}

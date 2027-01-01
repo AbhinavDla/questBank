@@ -12,6 +12,9 @@ from questbank.ledger.service import PledgeTerms
 Cents = Annotated[int, Field(strict=True, gt=0, le=100_000)]  # at most $1,000
 
 
+Weight = Annotated[int, Field(ge=1, le=5)]
+
+
 class DepositIn(BaseModel):
     amount_cents: Cents
 
@@ -21,10 +24,15 @@ class PledgeIn(BaseModel):
     starts_on: date
     ends_on: date
     quest_ids: frozenset[UUID] | None = Field(default=None, min_length=1)
+    weights: dict[UUID, Weight] = {}  # quests not named here weigh 1
 
     def terms(self) -> PledgeTerms:
         return PledgeTerms(
-            Money(self.money_cents), self.starts_on, self.ends_on, self.quest_ids
+            Money(self.money_cents),
+            self.starts_on,
+            self.ends_on,
+            self.quest_ids,
+            self.weights,
         )
 
 

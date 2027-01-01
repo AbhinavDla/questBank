@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from questbank.db import get_session
 from questbank.error_handlers import install as install_error_handlers
 from questbank.identity.router import router as identity_router
+from questbank.ledger.router import router as ledger_router
 from questbank.observability import RequestIdMiddleware, configure_logging
 from questbank.quests.router import router as quests_router
 from questbank.settings import get_settings
@@ -28,6 +29,7 @@ app.add_middleware(
 app.add_middleware(RequestIdMiddleware)  # added last, so it is outermost
 app.include_router(identity_router)
 app.include_router(quests_router)
+app.include_router(ledger_router)
 
 
 @app.get("/health", response_model=None)

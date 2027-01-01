@@ -78,6 +78,7 @@ class OccurrenceOut(BaseModel):
     target_count: int | None
     status: str
     completed_via: str | None
+    share_cents: int | None
     focus_note: str | None
 
     @classmethod
@@ -92,6 +93,7 @@ class OccurrenceOut(BaseModel):
             target_count=row.quest.target_count,
             status=row.status,
             completed_via=row.completed_via,
+            share_cents=row.share_cents,
             focus_note=row.focus_note,
         )
 

@@ -962,6 +962,473 @@
         }
       }
     },
+    "/wallet/deposits": {
+      "post": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Deposit",
+        "operationId": "deposit_wallet_deposits_post",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 64,
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepositIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pledges/preview": {
+      "post": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Preview Pledge",
+        "operationId": "preview_pledge_pledges_preview_post",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PledgeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pledges": {
+      "post": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Lock Pledge",
+        "operationId": "lock_pledge_pledges_post",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 64,
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PledgeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PledgeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "List Pledges",
+        "operationId": "list_pledges_pledges_get",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PledgeOut"
+                  },
+                  "title": "Response List Pledges Pledges Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pledges/{pledge_id}": {
+      "get": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Get Pledge",
+        "operationId": "get_pledge_pledges__pledge_id__get",
+        "parameters": [
+          {
+            "name": "pledge_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Pledge Id"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PledgeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Change Pledge",
+        "description": "Here to say no, and why. A 405 would leave people guessing.",
+        "operationId": "change_pledge_pledges__pledge_id__patch",
+        "parameters": [
+          {
+            "name": "pledge_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Pledge Id"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "409": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ledger/summary": {
+      "get": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Summary",
+        "operationId": "summary_ledger_summary_get",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ledger/transactions": {
+      "get": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Transactions",
+        "operationId": "transactions_ledger_transactions_get",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TransactionOut"
+                  },
+                  "title": "Response Transactions Ledger Transactions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -981,6 +1448,39 @@
   },
   "components": {
     "schemas": {
+      "DepositIn": {
+        "properties": {
+          "amount_cents": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Amount Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount_cents"
+        ],
+        "title": "DepositIn"
+      },
+      "EntryOut": {
+        "properties": {
+          "account": {
+            "type": "string",
+            "title": "Account"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "title": "Amount Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "account",
+          "amount_cents"
+        ],
+        "title": "EntryOut"
+      },
       "GuessOut": {
         "properties": {
           "task_type": {
@@ -1132,6 +1632,17 @@
             ],
             "title": "Completed Via"
           },
+          "share_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Cents"
+          },
           "focus_note": {
             "anyOf": [
               {
@@ -1155,9 +1666,160 @@
           "target_count",
           "status",
           "completed_via",
+          "share_cents",
           "focus_note"
         ],
         "title": "OccurrenceOut"
+      },
+      "PlannedShareOut": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "share_cents": {
+            "type": "integer",
+            "title": "Share Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "title",
+          "share_cents"
+        ],
+        "title": "PlannedShareOut"
+      },
+      "PledgeIn": {
+        "properties": {
+          "money_cents": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Money Cents"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "quest_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quest Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "money_cents",
+          "starts_on",
+          "ends_on"
+        ],
+        "title": "PledgeIn"
+      },
+      "PledgeOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "money_cents": {
+            "type": "integer",
+            "title": "Money Cents"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "percent_of_period": {
+            "type": "integer",
+            "title": "Percent Of Period"
+          },
+          "locked": {
+            "type": "integer",
+            "title": "Locked"
+          },
+          "at_risk": {
+            "type": "integer",
+            "title": "At Risk"
+          },
+          "earned_back": {
+            "type": "integer",
+            "title": "Earned Back"
+          },
+          "forfeited": {
+            "type": "integer",
+            "title": "Forfeited"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "money_cents",
+          "starts_on",
+          "ends_on",
+          "percent_of_period",
+          "locked",
+          "at_risk",
+          "earned_back",
+          "forfeited"
+        ],
+        "title": "PledgeOut"
+      },
+      "PreviewOut": {
+        "properties": {
+          "total_cents": {
+            "type": "integer",
+            "title": "Total Cents"
+          },
+          "shares": {
+            "items": {
+              "$ref": "#/components/schemas/PlannedShareOut"
+            },
+            "type": "array",
+            "title": "Shares"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_cents",
+          "shares"
+        ],
+        "title": "PreviewOut"
       },
       "ProfilePatch": {
         "properties": {
@@ -1524,6 +2186,44 @@
         ],
         "title": "RegisterIn"
       },
+      "SummaryOut": {
+        "properties": {
+          "wallet": {
+            "type": "integer",
+            "title": "Wallet"
+          },
+          "locked": {
+            "type": "integer",
+            "title": "Locked"
+          },
+          "at_risk": {
+            "type": "integer",
+            "title": "At Risk"
+          },
+          "earned_back": {
+            "type": "integer",
+            "title": "Earned Back"
+          },
+          "forfeited": {
+            "type": "integer",
+            "title": "Forfeited"
+          },
+          "rollover_pending": {
+            "type": "integer",
+            "title": "Rollover Pending"
+          }
+        },
+        "type": "object",
+        "required": [
+          "wallet",
+          "locked",
+          "at_risk",
+          "earned_back",
+          "forfeited",
+          "rollover_pending"
+        ],
+        "title": "SummaryOut"
+      },
       "TaskType": {
         "type": "string",
         "enum": [
@@ -1578,6 +2278,39 @@
           "occurrences"
         ],
         "title": "TodayOut"
+      },
+      "TransactionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/EntryOut"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "description",
+          "entries"
+        ],
+        "title": "TransactionOut"
       },
       "UserOut": {
         "properties": {

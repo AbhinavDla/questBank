@@ -1,16 +1,19 @@
 import os
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.orm import Session
 
-import questbank.models  # noqa: F401  (registers the tables on Base)
-from questbank.db import Base, get_session
+from questbank.db import get_session
 from questbank.main import app
 from tests.helpers import register
 
+API_ROOT = Path(__file__).parents[1]
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL",
     "postgresql+psycopg://questbank:questbank@localhost:5432/questbank_test",
@@ -19,11 +22,15 @@ TEST_DATABASE_URL = os.environ.get(
 
 @pytest.fixture(scope="session")
 def engine() -> Iterator[Engine]:
+    """An empty database, built by the real migrations: triggers and all."""
     engine = create_engine(TEST_DATABASE_URL)
-    Base.metadata.drop_all(engine)  # clean up after a crashed earlier run
-    Base.metadata.create_all(engine)
+    with engine.begin() as connection:
+        connection.execute(text("DROP SCHEMA public CASCADE"))
+        connection.execute(text("CREATE SCHEMA public"))
+    config = Config(API_ROOT / "alembic.ini")
+    config.attributes["database_url"] = TEST_DATABASE_URL
+    command.upgrade(config, "head")
     yield engine
-    Base.metadata.drop_all(engine)
     engine.dispose()
 
 

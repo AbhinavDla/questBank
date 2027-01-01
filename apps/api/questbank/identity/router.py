@@ -1,8 +1,11 @@
 # questbank/identity/router.py
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Response, status
+from fastapi import APIRouter, Cookie, Depends, Response, status
+from sqlalchemy.orm import Session
 
+from questbank.db import get_session
+from questbank.errors import Conflict
 from questbank.identity.dependencies import (
     SESSION_COOKIE,
     CurrentUser,
@@ -10,9 +13,15 @@ from questbank.identity.dependencies import (
 )
 from questbank.identity.domain import SESSION_LIFETIME, User
 from questbank.identity.schemas import LoginIn, ProfilePatch, RegisterIn, UserOut
+from questbank.ledger.service import has_active_pledge
 from questbank.settings import get_settings
 
 router = APIRouter(tags=["auth"])
+
+
+class ActivePledge(Conflict):
+    code = "active_pledge"
+    message = "Finish or unlock your active pledge first"
 
 
 def _set_session_cookie(response: Response, token: str) -> None:
@@ -63,6 +72,13 @@ def me(user: CurrentUser) -> UserOut:
 
 
 @router.patch("/me")
-def update_me(body: ProfilePatch, user: CurrentUser, service: Service) -> UserOut:
+def update_me(
+    body: ProfilePatch,
+    user: CurrentUser,
+    service: Service,
+    db: Annotated[Session, Depends(get_session)],
+) -> UserOut:
     changes = body.model_dump(exclude_none=True)
+    if body.money_stake_enabled is False and has_active_pledge(db, user.id):
+        raise ActivePledge()
     return _out(service.update_profile(user, changes))

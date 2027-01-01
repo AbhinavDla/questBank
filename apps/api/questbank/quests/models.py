@@ -45,7 +45,10 @@ class QuestRow(Base):
 
 class OccurrenceRow(Base):
     __tablename__ = "quest_occurrences"
-    __table_args__ = (UniqueConstraint("quest_id", "local_date"),)
+    __table_args__ = (
+        UniqueConstraint("quest_id", "local_date"),
+        CheckConstraint("share_cents >= 0", name="share_not_negative"),
+    )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     quest_id: Mapped[UUID] = mapped_column(ForeignKey("quests.id", ondelete="CASCADE"))
@@ -54,4 +57,7 @@ class OccurrenceRow(Base):
     focus_note: Mapped[str | None] = mapped_column(String(120))
     completed_via: Mapped[str | None] = mapped_column(Text)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Empty when there is no money on this day
+    pledge_id: Mapped[UUID | None] = mapped_column(ForeignKey("pledges.id"), index=True)
+    share_cents: Mapped[int | None]
     quest: Mapped[QuestRow] = relationship()

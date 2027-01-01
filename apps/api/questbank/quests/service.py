@@ -22,6 +22,11 @@ class OccurrenceSettled(Conflict):
     message = "That day is over, so it can't be changed"
 
 
+class QuestInLockedPledge(Conflict):
+    code = "quest_in_locked_pledge"
+    message = "This quest is in an active pledge. Change it after the pledge ends"
+
+
 class QuestService:
     def __init__(
         self, db: Session, quests: QuestRepository, now: Callable[[], datetime]
@@ -69,6 +74,8 @@ class QuestService:
 
     def edit(self, user: User, quest_id: UUID, changes: dict[str, object]) -> QuestRow:
         row = self.get(user, quest_id)
+        if _weakens(row, changes) and self._quests.has_money_on_it(row.id):
+            raise QuestInLockedPledge()
         for name, value in changes.items():
             setattr(row, name, sorted(value) if isinstance(value, frozenset) else value)
         if "days_of_week" in changes:
@@ -80,6 +87,8 @@ class QuestService:
 
     def archive(self, user: User, quest_id: UUID) -> QuestRow:
         row = self.get(user, quest_id)
+        if self._quests.has_money_on_it(row.id):
+            raise QuestInLockedPledge()
         row.archived_at = row.archived_at or self._now()  # twice changes nothing
         self._quests.remove_pending_from(row.id, self._today(user))
         self._db.commit()
@@ -106,3 +115,11 @@ class QuestService:
 
     def _plan(self, quest: Quest, first: date) -> None:
         self._quests.add_occurrences((quest.id, day) for day in quest.due_days(first))
+
+
+def _weakens(row: QuestRow, changes: dict[str, object]) -> bool:
+    """Would this make a pledged task easier, or easier to fake?"""
+    if {"days_of_week", "task_type", "verification_method"} & changes.keys():
+        return True
+    target = changes.get("target_count")  # raising it is fine
+    return isinstance(target, int) and target < (row.target_count or 0)

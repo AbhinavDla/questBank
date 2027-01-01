@@ -13,6 +13,8 @@ RUN uv sync --locked --no-dev --no-install-project
 FROM python:3.13-slim
 ENV PATH=/opt/venv/bin:$PATH PYTHONUNBUFFERED=1
 RUN useradd --create-home --uid 10001 appuser
+# Local photos only. Here so that the Compose volume belongs to appuser
+RUN install -d -o appuser /home/appuser/photos
 WORKDIR /app
 COPY --from=build /opt/venv /opt/venv
 # Named folders, never "COPY . .", so a forgotten .env can't get in

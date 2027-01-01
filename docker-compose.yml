@@ -27,6 +27,8 @@ services:
       # Inside Compose the database's host name is the service name, "db"
       DATABASE_URL: postgresql+psycopg://questbank:questbank@db:5432/questbank
       REDIS_URL: redis://redis:6379/0
+      # Outside the source folder, which on Linux belongs to you and not to appuser
+      PHOTO_FOLDER: /home/appuser/photos
       # Windows and macOS bind mounts don't always send file-change events
       WATCHFILES_FORCE_POLLING: "true"
     depends_on:
@@ -34,6 +36,7 @@ services:
         condition: service_healthy
     volumes: &source
       - ./apps/api:/app
+      - photos:/home/appuser/photos # shared by the API and the worker
     command: /opt/venv/bin/alembic upgrade head
 
   api:
@@ -62,3 +65,4 @@ services:
 
 volumes:
   pgdata:
+  photos:

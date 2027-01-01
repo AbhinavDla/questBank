@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     database_url: str
     jwt_secret: SecretStr
     anthropic_api_key: SecretStr
+    # Connections per process. Processes x this must stay under what Postgres allows
+    db_pool_size: int = Field(default=10, ge=3)
     session_cookie_secure: bool = True
     web_origins: list[str] = ["http://localhost:5173"]
 

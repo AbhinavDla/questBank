@@ -9,6 +9,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.orm import Session
 
+# Test what production does, whatever a developer's own .env says.
+os.environ["SESSION_COOKIE_SECURE"] = "true"
+
 from questbank.db import get_session
 from questbank.main import app
 from tests.helpers import register

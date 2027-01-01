@@ -1,6 +1,7 @@
 # questbank/identity/security.py
 import hashlib
 import secrets
+from threading import BoundedSemaphore
 
 from pwdlib import PasswordHash
 
@@ -10,16 +11,20 @@ _hasher = PasswordHash.recommended()  # Argon2id with a random salt per hash
 # takes as long as one with a wrong password and timing can't reveal accounts.
 _DUMMY_HASH = _hasher.hash("not-a-real-password-just-for-timing")
 
+# One hash takes 64 MB and every core, on purpose. Two at a time is as fast as
+# forty, and forty would need more memory than our container has.
+_turns = BoundedSemaphore(2)
+
 
 def hash_password(password: str) -> str:
-    return _hasher.hash(password)
+    with _turns:
+        return _hasher.hash(password)
 
 
 def verify_password(password: str, password_hash: str | None) -> bool:
-    if password_hash is None:
-        _hasher.verify(password, _DUMMY_HASH)
-        return False
-    return _hasher.verify(password, password_hash)
+    with _turns:
+        matches = _hasher.verify(password, password_hash or _DUMMY_HASH)
+    return matches and password_hash is not None
 
 
 def new_session_token() -> str:

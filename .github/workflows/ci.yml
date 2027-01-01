@@ -71,4 +71,37 @@ jobs:
           uv run alembic check
 
       - name: Tests
-        run: uv run pytest
+        run: uv run pytest --cov=questbank --cov-branch --cov-report=term-missing:skip-covered
+
+  web:
+    name: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install packages from package-lock.json
+        run: npm ci
+
+      - name: Types match the API contract
+        run: |
+          npm run gen:api
+          git diff --exit-code src/api/schema.d.ts
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Types and build
+        run: npm run build
+
+      - name: Tests
+        run: npm test

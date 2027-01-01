@@ -14,7 +14,7 @@ from questbank.main import app
 from questbank.observability import JsonFormatter
 
 
-@app.get("/boom")  # a route that only tests use
+@app.get("/boom", include_in_schema=False)  # a route that only tests use
 def boom() -> None:
     raise RuntimeError("secret detail")
 

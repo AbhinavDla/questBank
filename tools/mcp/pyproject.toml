@@ -1,0 +1,9 @@
+[project]
+name = "questbank-mcp"
+version = "0.1.0"
+description = "Lets Claude Code ask QuestBank what is due today"
+requires-python = ">=3.13"
+dependencies = [
+    "httpx2>=2.18.4",
+    "mcp[cli]>=2.4.1",
+]

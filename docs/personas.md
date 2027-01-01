@@ -1,6 +1,6 @@
 # Personas
  
-Who QuestBank is for. Each persona's scenarios are end-to-end checks across several features; the per-feature criteria live in [stories.md](stories.md). Jan 19's Playwright tests use one scenario each.
+Who QuestBank is for. Each persona's scenarios are end-to-end checks across several features; the per-feature criteria live in [stories.md](stories.md). David, Sam, Alex and Priya each have one as a browser test in `apps/web/e2e`.
  
 ## 1. David, the committed builder (primary)
 CS student juggling LeetCode, internship applications, lifting and cooking. **Money stake**, $70 over 2 weeks.

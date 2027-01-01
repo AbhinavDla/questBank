@@ -22,6 +22,13 @@ SELECT id, kind, payload, last_error FROM jobs WHERE status = 'dead';
 UPDATE jobs SET status = 'ready', attempts = 0, run_at = now() WHERE id = '...';
 ```
 
+## After every release
+
+Run the smoke test against the real address. It logs in with a test account and only reads:
+`WEB_URL=https://<web> SMOKE_EMAIL=... SMOKE_PASSWORD=... npx playwright test smoke` in `apps/web`.
+(In PowerShell, set the three with `$env:NAME = "..."` first.) Then watch the alarms for 15 minutes.
+Roll back at once if login fails or more than 1% of requests do.
+
 ## Roll back production
 
 1. Find the last good commit: GitHub, Actions, Deploy, the last green production run.

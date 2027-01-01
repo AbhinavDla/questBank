@@ -27,8 +27,10 @@ const throwOnError: Middleware = {
   },
 };
 
+export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+
 export const api = createClient<paths>({
-  baseUrl: import.meta.env.VITE_API_URL ?? "http://localhost:8000",
+  baseUrl: API_URL,
   credentials: "include", // send the login cookie
   fetch: (request) => fetch(request), // look it up per call, so MSW can step in
 });

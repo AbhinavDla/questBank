@@ -277,7 +277,9 @@ def test_a_finished_task_reaches_the_group(squad: Squad, session: Session) -> No
     squad.bob.put(f"{squad.url}/me", json=COMPLETION)
     first = task(squad.bob, "Therapy homework")
     task(squad.bob, "Read")
-    squad.bob.post(f"/occurrences/{first}/honor", json={"sentence": "All of it, at home"})
+    squad.bob.post(
+        f"/occurrences/{first}/honor", json={"sentence": "All of it, at home"}
+    )
     payload = session.scalars(select(JobRow.payload).where(JobRow.kind == "feed")).one()
     for _ in range(2):  # a job can run twice
         update_feed(

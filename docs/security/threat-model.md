@@ -40,6 +40,8 @@ user's own.
 | I | Reading someone else's data by ID | The owner is checked in one place, and a stranger gets a 404. Every route has a test |
 | I | Finding a photo | A private bucket, random names, links that live 5 minutes |
 | I | The position hidden inside a photo | Only the pixels are kept. Tested with a real GPS tag |
+| I | What is left after somebody deletes their account | Every table has a rule in `privacy/rules.py`. A test plants a word everywhere and searches for it afterwards |
+| E | An unlocked phone in the wrong hands | Deleting the account needs the password again, and guesses are limited |
 | I | Learning who has an account | Login doesn't say. Signing up does: **accepted** until we can send emails |
 | D | Huge uploads, or thousands of requests | 5 MB per photo, 5 photos an hour, 240 requests a minute |
 | D | A "picture bomb": a small file that unpacks to gigabytes | Pillow refuses it, and we answer 422 |
@@ -51,4 +53,6 @@ user's own.
 
 - [ ] Sign-up says that an email is taken. Fix it with a confirmation email.
 - [ ] No second factor for login.
+- [ ] `JWT_SECRET` is still in the settings, and nothing uses it ([ADR 0005](../adr/0005-server-sessions-in-httponly-cookie.md)
+      chose sessions). Remove it from the settings, `.env.example`, CI and the deploy job.
 - [ ] Photos are deleted after 30 days by a job (Day 31). S3 should have the same rule as a backup.

@@ -100,12 +100,24 @@ class GroupService:
         member = self._db.get(MembershipRow, (group_id, member_id))
         if member is None:
             raise NotFound()
+        self._take_out(group, member)
+        self._db.commit()
+        self._forget_board(user, group_id)
+
+    def leave_all(self, user: User) -> None:
+        """For somebody who deletes their account. No commit: it's one step of many."""
+        mine = select(MembershipRow).where(MembershipRow.user_id == user.id)
+        for member in self._db.scalars(mine).all():
+            self._take_out(self._db.get_one(GroupRow, member.group_id), member)
+            self._forget_board(user, member.group_id)
+
+    def _take_out(self, group: GroupRow, member: MembershipRow) -> None:
         self._db.delete(member)
         self._db.flush()
-        if member_id == group.owner_id:
+        if member.user_id == group.owner_id:
             oldest = self._db.scalar(
                 select(MembershipRow.user_id)
-                .where(MembershipRow.group_id == group_id)
+                .where(MembershipRow.group_id == group.id)
                 .order_by(MembershipRow.joined_at)
                 .limit(1)
             )
@@ -113,8 +125,6 @@ class GroupService:
                 group.owner_id = oldest
             else:
                 self._db.delete(group)  # the last one turns off the light
-        self._db.commit()
-        self._forget_board(user, group_id)
 
     def delete(self, user: User, group_id: UUID) -> None:
         group = self._group(user, group_id)

@@ -14,7 +14,7 @@ from questbank.quests.events import (
 )
 from questbank.quests.models import OccurrenceRow
 
-# event: (word in the key, from, to, words in the history)
+# event: (word in the key, from, to, words in the history, never the task's title)
 MOVES: dict[type[TaskEvent], tuple[str, Account, Account, str]] = {
     QuestCompleted: ("release", Account.LOCKED, Account.EARNED_BACK, "earned back"),
     QuestMissed: ("hold", Account.LOCKED, Account.AT_RISK, "missed, on hold"),
@@ -41,10 +41,5 @@ def move_share(db: Session, event: TaskEvent) -> None:
         Money(occurrence.share_cents),
         source,
         target,
-        Memo(_describe(occurrence, said), occurrence.pledge_id, occurrence.id),
+        Memo(said, occurrence.pledge_id, occurrence.id),
     )
-
-
-def _describe(occurrence: OccurrenceRow, said: str) -> str:
-    day = occurrence.local_date
-    return f"{occurrence.quest.title}, {day:%a %b} {day.day}: {said}"

@@ -20,6 +20,7 @@ What changed in each release, newest first. The format follows
 - A cooking helper: three recipes for your time, your fridge and your diet, and a photo of the meal as proof
 - A plan with real links for any other task, and a coach that answers from your own lifts
 - Ask Claude Code what is due today, through a small MCP server in `tools/mcp`
+- Download everything we know about you, or delete your account
 - Groups with an invite link, a weekly leaderboard, best lifts, and a feed. Everything about you is off until you turn it on
 - LeetCode tasks are proven by what you solved, with or without a tap
 - Every try, with the reason when it didn't count
@@ -27,6 +28,7 @@ What changed in each release, newest first. The format follows
 
 ### Security
 
+- The ledger no longer repeats the titles of your tasks, so deleting them really deletes them
 - Photos lose their metadata, have private links, and are deleted after 30 days
 
 ## [0.3.0] - 2027-01-14

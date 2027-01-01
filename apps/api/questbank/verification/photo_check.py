@@ -39,9 +39,9 @@ def check_photo(
     now: datetime,
 ) -> None:
     with sessions() as db:  # read, and give the connection back: Claude is slow
-        row = db.get_one(VerificationRow, verification_id)
-        if row.status not in OPEN:
-            return  # ran before: nothing to do
+        row = db.get(VerificationRow, verification_id)
+        if row is None or row.status not in OPEN:
+            return  # ran before, or the account is gone: nothing to do
         assert row.photo_key is not None
         challenge = to_challenge(db.get_one(ChallengeRow, row.challenge_id))
         calibration = (
@@ -67,8 +67,8 @@ def check_photo(
 
     with sessions.begin() as db:
         lock_user(db, challenge.user_id)
-        row = db.get_one(VerificationRow, verification_id, with_for_update=True)
-        if row.status not in OPEN:
+        row = db.get(VerificationRow, verification_id, with_for_update=True)
+        if row is None or row.status not in OPEN:
             return  # a second worker was faster
         row.status, row.reasons = result.status, list(result.reasons)
         row.can_appeal = result.status is Status.REJECTED
@@ -85,11 +85,19 @@ def _wait(
     sessions: sessionmaker[Session], verification_id: UUID, now: datetime
 ) -> None:
     with sessions.begin() as db:
-        row = db.get_one(VerificationRow, verification_id)
+        row = db.get(VerificationRow, verification_id)
+        if row is None:
+            return
         row.status = Status.PENDING_REVIEW
         row.reasons = ["The photo check isn't answering. We'll keep trying"]
         payload = {"verification_id": str(verification_id)}
         enqueue(db, "check_photo", payload, run_at=now + TRY_AGAIN)
+
+
+def delete_photos(storage: FileStorage, keys: list[str]) -> None:
+    """Of an account that is gone. Twice is fine: a missing file is no error."""
+    for key in keys:
+        storage.delete(key)
 
 
 def tidy_photos(

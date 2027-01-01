@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from questbank.identity.repository import lock_user
 from questbank.ledger.domain import (
@@ -17,6 +17,7 @@ from questbank.ledger.domain import (
 from questbank.ledger.models import LedgerEntryRow, LedgerTransactionRow
 from questbank.ledger.money import Money
 from questbank.pagination import PageQuery
+from questbank.quests.models import OccurrenceRow
 
 
 @dataclass(frozen=True)
@@ -130,7 +131,12 @@ class LedgerRepository:
         stmt = (
             select(LedgerTransactionRow)
             .where(LedgerTransactionRow.user_id == user_id)
-            .options(selectinload(LedgerTransactionRow.entries))
+            .options(
+                selectinload(LedgerTransactionRow.entries),
+                joinedload(LedgerTransactionRow.occurrence).joinedload(
+                    OccurrenceRow.quest
+                ),
+            )
         )
         stmt = query.apply(
             stmt, LedgerTransactionRow.created_at, LedgerTransactionRow.id

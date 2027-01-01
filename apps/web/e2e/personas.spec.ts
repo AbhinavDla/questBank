@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test as base, type APIRequestContext } from "@playwright/test";
 import { day } from "./helpers";
 
@@ -25,7 +26,7 @@ class Given {
 
 /** A fresh, logged-in person for each test. The page shares the request's cookies. */
 const test = base.extend<{ given: Given }>({
-  given: async ({ page }, use) => {
+  given: async ({ page }, run) => {
     const given = new Given(page.request);
     await given.post("/auth/signup", {
       email: `e2e-${crypto.randomUUID()}@example.com`,
@@ -33,7 +34,7 @@ const test = base.extend<{ given: Given }>({
       display_name: "E2E",
       timezone: "UTC",
     });
-    await use(given);
+    await run(given);
   },
 });
 test.use({ timezoneId: "UTC" });
@@ -92,4 +93,23 @@ test("Alex starts with a practice week, and can't lock a pledge yet", async ({
     headers: { "Idempotency-Key": crypto.randomUUID() },
   });
   expect(refused.status()).toBe(409);
+});
+
+test("Omar exports his data, deletes his account, and is logged out", async ({
+  page,
+  given,
+}) => {
+  await given.quest("Physiotherapy", { verification_method: "honor" });
+  await page.goto("/profile");
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download everything" }).click();
+  const file = await (await download).path();
+  expect(await readFile(file, "utf8")).toContain("Physiotherapy");
+
+  await page.getByText("Delete my account").click();
+  await page.getByLabel("Your password").fill("correct horse battery");
+  await page.getByRole("button", { name: "Delete it for good" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.goto("/today");
+  await expect(page).toHaveURL(/\/login/); // the session is gone as well
 });

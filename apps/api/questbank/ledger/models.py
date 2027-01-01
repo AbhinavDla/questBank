@@ -15,6 +15,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from questbank.db import Base
+from questbank.quests.models import OccurrenceRow
 
 
 class PledgeRow(Base):
@@ -83,6 +84,7 @@ class LedgerTransactionRow(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.clock_timestamp()
     )
+    occurrence: Mapped["OccurrenceRow | None"] = relationship()
     entries: Mapped[list["LedgerEntryRow"]] = relationship(
         order_by="LedgerEntryRow.amount_cents"
     )

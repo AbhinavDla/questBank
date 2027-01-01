@@ -143,6 +143,13 @@ Rejections are `202` with `status: "rejected"`, not `4xx`: the request was valid
 | POST | /occurrences/{id}/plan | owner | none | 200 the general view with a new plan | 404, 409 `no_more_ideas`, 422 `no_plan`, 429 `ai_limit`, 503 `ai_unavailable` | AI-1, AI-3, HE-3 |
 | PATCH | /occurrences/{id}/plan/steps/{number} | owner | done | 200 the general view | 404 | AI-2 |
  
+### Your data
+
+| Method | Path | Who | Request | Success | Errors | Story |
+| --- | --- | --- | --- | --- | --- | --- |
+| GET | /me/export | logged in | none | 200 a JSON file: every row about you, by table | 401 | PRO-5 |
+| POST | /me/delete | logged in | password | 204, and logged out | 401, 403 `wrong_password`, 409 `active_pledge`, 429 | PRO-5 |
+
 ### Groups
 
 Strangers always get `404`. A member gets `403` for what only the owner may do. No answer contains money.

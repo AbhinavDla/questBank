@@ -32,7 +32,7 @@ from questbank.social.feed import tell_groups, update_feed
 from questbank.verification.leetcode import get_leetcode
 from questbank.verification.leetcode_check import check_open_tasks
 from questbank.verification.photo import ClaudePhotoJudge, PhotoVerifier
-from questbank.verification.photo_check import check_photo, tidy_photos
+from questbank.verification.photo_check import check_photo, delete_photos, tidy_photos
 from questbank.verification.storage import get_storage
 
 
@@ -102,6 +102,9 @@ def job_handlers(sessions: sessionmaker[Session]) -> dict[str, Handler]:
             build_bus,
             UUID(payload["verification_id"]),
             utc_now(),
+        ),
+        "delete_photos": lambda db, payload: delete_photos(
+            get_storage(), payload["keys"]
         ),
         "tidy": lambda db, payload: _tidy_all(sessions),
     }

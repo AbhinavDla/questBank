@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session as DbSession
 
 from questbank.errors import NotAuthenticated
 from questbank.identity.domain import PRACTICE_DAYS, Session, User
-from questbank.identity.errors import BadCredentials, EmailTaken
+from questbank.identity.errors import BadCredentials, EmailTaken, WrongPassword
 from questbank.identity.login_limiter import LoginLimiter
 from questbank.identity.repository import SessionRepository, UserRepository
 from questbank.identity.security import (
@@ -72,6 +72,13 @@ class IdentityService:
         token = self._start_session(user)
         self._db.commit()
         return user, token
+
+    def confirm_password(self, user: User, password: str) -> None:
+        """Once more, before something that can't be undone. Guesses count."""
+        self._limiter.check(user.email)
+        if not verify_password(password, user.password_hash):
+            self._limiter.record_failure(user.email)
+            raise WrongPassword()
 
     def authenticate(self, token: str | None) -> User:
         """The user behind a session cookie, or NotAuthenticated (401)."""

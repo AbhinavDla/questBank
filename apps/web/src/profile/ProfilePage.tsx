@@ -5,6 +5,7 @@ import { api } from "../api/client";
 import type { components } from "../api/schema";
 import { useMe } from "../auth/useMe";
 import { FreezeDays } from "./FreezeDays";
+import { YourData } from "./YourData";
 
 type User = components["schemas"]["UserOut"];
 type Changes = components["schemas"]["ProfilePatch"];
@@ -38,6 +39,7 @@ export function ProfilePage() {
           <Link to="/applications">Applications</Link>
         </li>
       </ul>
+      <YourData />
     </>
   );
 }

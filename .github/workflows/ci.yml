@@ -57,7 +57,10 @@ jobs:
       - name: Check dependencies for known vulnerabilities
         run: |
           uv export --quiet --locked --no-emit-project > /tmp/requirements.txt
-          uvx pip-audit --strict --disable-pip -r /tmp/requirements.txt
+          # CVE-2026-137940: a crash in Pillow's ImageMath, with no fixed version yet. We
+          # never call ImageMath, and we refuse TIFF. Look again by 2027-03-01.
+          uvx pip-audit --strict --disable-pip -r /tmp/requirements.txt \
+            --ignore-vuln CVE-2026-137940
 
       - name: Lint
         run: uv run ruff check .

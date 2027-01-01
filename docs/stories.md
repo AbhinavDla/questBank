@@ -640,7 +640,7 @@ Priority key: **Must**, **Should**, **Could**, **Stretch**, **Won't**.
  
 **PRO-5 Export and delete (Should)**
 - **Given** I tap Export, **then** I download a JSON file with my quests, occurrences, ledger, workouts and applications.
-- **Given** I tap Delete account and type my email to confirm, **then** my account, photos and data are deleted within 24 hours and I'm logged out. If I have an active pledge, I'm warned first.
+- **Given** I tap Delete account and type my password to confirm, **then** my account, photos and data are deleted within 24 hours and I'm logged out. My password is asked for again. An active pledge has to end first, by itself or by an emergency unlock, or deleting would be a free way out.
  
 **PRO-6 Dietary needs**
 - **Given** I set "vegetarian, no peanuts", **then** the cooking quiz pre-fills it and recipes respect it.

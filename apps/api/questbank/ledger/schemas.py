@@ -112,6 +112,14 @@ class EntryOut(BaseModel):
     amount_cents: int
 
 
+def _describe(row: LedgerTransactionRow) -> str:
+    """The title comes from the quest, so a deleted one can't live on in the ledger."""
+    if row.occurrence is None:
+        return row.description
+    day = row.occurrence.local_date
+    return f"{row.occurrence.quest.title}, {day:%a %b} {day.day}: {row.description}"
+
+
 class TransactionOut(BaseModel):
     id: UUID
     created_at: datetime
@@ -123,7 +131,7 @@ class TransactionOut(BaseModel):
         return cls(
             id=row.id,
             created_at=row.created_at,
-            description=row.description,
+            description=_describe(row),
             entries=[
                 EntryOut(account=e.account, amount_cents=e.amount_cents)
                 for e in row.entries

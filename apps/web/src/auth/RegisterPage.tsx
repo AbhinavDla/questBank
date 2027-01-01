@@ -1,9 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { z } from "zod";
 import { api, ApiError } from "../api/client";
+import { safeNext } from "./RequireLogin";
 
 const schema = z.object({
   display_name: z.string().trim().min(1, "Tell us your name").max(40),
@@ -14,6 +15,7 @@ type RegisterForm = z.infer<typeof schema>;
 
 export function RegisterPage() {
   const navigate = useNavigate();
+  const [params] = useSearchParams(); // an invite link survives signing up
   const queryClient = useQueryClient();
   const { register, handleSubmit, formState, setError } = useForm<RegisterForm>({
     resolver: zodResolver(schema),
@@ -27,7 +29,7 @@ export function RegisterPage() {
     },
     onSuccess: (user) => {
       queryClient.setQueryData(["me"], user);
-      navigate("/today", { replace: true });
+      navigate(safeNext(params.get("next")), { replace: true });
     },
     onError: (error) => {
       // Put "already taken" beside the field it is about.
@@ -63,7 +65,7 @@ export function RegisterPage() {
       <button disabled={signUp.isPending}>Sign up</button>
       </form>
       <p className="mt-6 text-sm">
-        Already have an account? <Link to="/login">Log in</Link>
+        Already have an account? <Link to={`/login?${params}`}>Log in</Link>
       </p>
     </main>
   );

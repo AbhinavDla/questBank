@@ -16,6 +16,7 @@ from questbank.quests.router import router as quests_router
 from questbank.screen_time.router import router as screen_time_router
 from questbank.security_headers import security_middleware
 from questbank.settings import get_settings
+from questbank.social.router import router as social_router
 from questbank.verification.router import router as verification_router
 
 configure_logging()
@@ -42,4 +43,5 @@ app.include_router(helpers_router)
 app.include_router(gym_router)
 app.include_router(internships_router)
 app.include_router(cooking_router)
+app.include_router(social_router)
 app.include_router(health_router)

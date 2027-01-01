@@ -8,13 +8,13 @@ export function day(offset: number): string {
 }
 
 /** A new account each time, so no test depends on an earlier one. */
-export async function signUp(page: Page) {
-  await page.goto("/register");
+export async function signUp(page: Page, { stay = false } = {}) {
+  if (!stay) await page.goto("/register");
   await page.getByLabel("Name").fill("Demo");
   await page.getByLabel("Email").fill(`demo-${crypto.randomUUID()}@example.com`);
   await page.getByLabel("Password").fill("correct horse battery");
   await page.getByRole("button", { name: "Sign up" }).click();
-  await page.waitForURL("**/today");
+  await page.waitForURL(stay ? "**/join/*" : "**/today");
 }
 
 /** Due every day. The type and the proof are guessed from the title. */

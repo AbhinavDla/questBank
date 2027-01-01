@@ -11,6 +11,7 @@ from questbank.helpers.gym.models import ExerciseRow, SetRow, WorkoutRow
 from questbank.identity.service import utc_now
 from questbank.ledger.domain import Account
 from questbank.quests.models import OccurrenceRow
+from questbank.quests.stats import history
 from tests.world import World
 
 
@@ -221,3 +222,5 @@ def test_a_tired_muscle_is_forgiven_and_paid_back(session: Session) -> None:
         world.settle()
     assert world.money(Account.EARNED_BACK)[0] == 100  # chest came back, reading didn't
     assert world.money(Account.AT_RISK)[0] == 100
+    day = history(session, world.user.id, chest.local_date, chest.local_date)
+    assert [d.status for d in day] == ["excused", "pending"]

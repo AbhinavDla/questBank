@@ -55,7 +55,7 @@ export function LoginPage() {
       </button>
       </form>
       <p className="mt-6 text-sm">
-        No account yet? <Link to="/register">Create one</Link>
+        No account yet? <Link to={`/register?${params}`}>Create one</Link>
       </p>
     </main>
   );

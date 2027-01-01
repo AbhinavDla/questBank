@@ -4,6 +4,8 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { LoginPage } from "./auth/LoginPage";
 import { RegisterPage } from "./auth/RegisterPage";
 import { RequireLogin } from "./auth/RequireLogin";
+import { GroupsPage } from "./groups/GroupsPage";
+import { JoinPage } from "./groups/JoinPage";
 import { Layout } from "./Layout";
 import { MoneyPage } from "./pledge/MoneyPage";
 import { ProfilePage } from "./profile/ProfilePage";
@@ -24,6 +26,10 @@ const WorkoutsPage = lazy(() =>
 
 const ApplicationsPage = lazy(() =>
   import("./internships/ApplicationsPage").then((m) => ({ default: m.ApplicationsPage })),
+);
+
+const GroupPage = lazy(() =>
+  import("./groups/GroupPage").then((m) => ({ default: m.GroupPage })),
 );
 
 const queryClient = new QueryClient();
@@ -47,6 +53,9 @@ export default function App() {
               <Route path="/money" element={<MoneyPage />} />
               <Route path="/progress" element={<ProgressPage />} />
               <Route path="/applications" element={<ApplicationsPage />} />
+              <Route path="/groups" element={<GroupsPage />} />
+              <Route path="/groups/:id" element={<GroupPage />} />
+              <Route path="/join/:code" element={<JoinPage />} />
               <Route path="/workouts" element={<WorkoutsPage />} />
               <Route path="/profile" element={<ProfilePage />} />
             </Route>

@@ -19,6 +19,7 @@ What changed in each release, newest first. The format follows
 - An internships helper: where to look, and a log that completes the task at your target
 - A cooking helper: three recipes for your time, your fridge and your diet, and a photo of the meal as proof
 - A plan with real links for any other task, and a coach that answers from your own lifts
+- Groups with an invite link, a weekly leaderboard, best lifts, and a feed. Everything about you is off until you turn it on
 - LeetCode tasks are proven by what you solved, with or without a tap
 - Every try, with the reason when it didn't count
 - A worker for slow work, a cache, rate limits, and health checks

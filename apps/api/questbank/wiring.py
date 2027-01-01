@@ -1,6 +1,6 @@
 """Who reacts to what: events inside a transaction, and jobs in the worker."""
 
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID
 
 from sqlalchemy.orm import Session, sessionmaker
@@ -15,7 +15,12 @@ from questbank.jobs.queue import Handler, enqueue
 from questbank.jobs.tidy import tidy
 from questbank.ledger.closing import close_finished
 from questbank.ledger.payouts import MOVES, move_share
-from questbank.quests.events import MakeupCompleted, QuestMissed, TaskEvent
+from questbank.quests.events import (
+    MakeupCompleted,
+    QuestCompleted,
+    QuestMissed,
+    TaskEvent,
+)
 from questbank.quests.makeups import MakeupStatus
 from questbank.quests.models import OccurrenceRow
 from questbank.quests.repository import QuestRepository
@@ -23,6 +28,7 @@ from questbank.quests.settlement import settle_days
 from questbank.quests.stats import forget_stats
 from questbank.quests.task_types import TaskType
 from questbank.settings import get_settings
+from questbank.social.feed import tell_groups, update_feed
 from questbank.verification.leetcode import get_leetcode
 from questbank.verification.leetcode_check import check_open_tasks
 from questbank.verification.photo import ClaudePhotoJudge, PhotoVerifier
@@ -36,6 +42,7 @@ def build_bus(db: Session) -> EventBus:
     for event_type in MOVES:
         bus.subscribe(event_type, lambda event: move_share(db, event))
         bus.subscribe(event_type, lambda event: _forget_stats_soon(db, event))
+    bus.subscribe(QuestCompleted, lambda event: tell_groups(db, event))
     # After the ledger has put the share on hold, so there's something to give back
     bus.subscribe(QuestMissed, lambda event: forgive_tired_muscles(db, bus, event))
     return bus
@@ -80,6 +87,9 @@ def job_handlers(sessions: sessionmaker[Session]) -> dict[str, Handler]:
     return {
         "forget_stats": lambda db, payload: forget_stats(
             db, get_cache(), UUID(payload["user_id"]), utc_now()
+        ),
+        "feed": lambda db, payload: update_feed(
+            db, UUID(payload["user_id"]), date.fromisoformat(payload["day"])
         ),
         "check_leetcode": lambda db, payload: check_open_tasks(
             sessions, get_leetcode(), build_bus, utc_now()

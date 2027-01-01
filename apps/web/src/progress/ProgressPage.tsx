@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router";
 import { api } from "../api/client";
 import { useMe } from "../auth/useMe";
 import { formatCents } from "../pledge/money";
@@ -48,6 +49,10 @@ export function ProgressPage() {
       )}
       <h2>This week</h2>
       {week.data && <WeekGrid tasks={week.data} />}
+      <h2>With friends</h2>
+      <p>
+        <Link to="/groups">Groups and leaderboards</Link>
+      </p>
     </section>
   );
 }

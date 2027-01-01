@@ -37,6 +37,7 @@ erDiagram
     users ||--o{ groups : owns
     groups ||--|{ memberships : has
     users ||--o{ memberships : joins
+    memberships ||--o{ feed_entries : "shows up in"
  
     users {
         uuid id PK
@@ -248,11 +249,18 @@ erDiagram
     memberships {
         uuid group_id PK, FK
         uuid user_id PK, FK
-        text role "owner or member"
-        bool share_titles
-        bool share_lifts
+        bool share_completion "default false"
+        bool share_titles "default false"
+        bool share_lifts "default false"
         timestamptz joined_at
+    }
+    feed_entries {
+        uuid group_id PK, FK
+        uuid user_id PK, FK
+        date local_date PK
+        int done
+        int due
     }
 ```
  
-Groups and memberships are stretch tables, designed now so the leaderboard trace below works; they're built on Jan 24. The job queue tables (`jobs`) come on Jan 12. Job sources are a short list in the code, and calendar links are never stored, so neither has a table.
+The owner of a group is a column on `groups`, so there is exactly one. The job queue tables (`jobs`) come on Jan 12. Job sources are a short list in the code, and calendar links are never stored, so neither has a table.

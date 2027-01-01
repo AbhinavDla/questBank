@@ -143,7 +143,24 @@ Rejections are `202` with `status: "rejected"`, not `4xx`: the request was valid
 | POST | /occurrences/{id}/plan | owner | none | 200 the general view with a new plan | 404, 409 `no_more_ideas`, 422 `no_plan`, 429 `ai_limit`, 503 `ai_unavailable` | AI-1, AI-3, HE-3 |
 | PATCH | /occurrences/{id}/plan/steps/{number} | owner | done | 200 the general view | 404 | AI-2 |
  
-Should and Stretch stories (calendar import, groups, leaderboards, freeze days, appeals, LeetCode, focus timer) get their rows on the days they're built.
+### Groups
+
+Strangers always get `404`. A member gets `403` for what only the owner may do. No answer contains money.
+
+| Method | Path | Who | Request | Success | Errors | Story |
+| --- | --- | --- | --- | --- | --- | --- |
+| GET | /groups | logged in | none | 200 your groups | 401 | GRP-1 |
+| POST | /groups | logged in | name | 201 group with its invite code | 401, 422 | GRP-1 |
+| POST | /groups/join | logged in | code | 200 group. Twice changes nothing | 404 `invite_expired`, 409 `group_full`, 429 | GRP-2 |
+| GET | /groups/{id} | member | none | 200 members, and what you share | 404 | GRP-1 |
+| DELETE | /groups/{id} | owner | none | 204 | 403 `not_the_owner`, 404 | GRP-6 |
+| PUT | /groups/{id}/me | member | share_completion, share_titles, share_lifts | 200 group | 404, 422 | GRP-5 |
+| DELETE | /groups/{id}/members/{user_id} | yourself, or the owner | none | 204 | 403 `not_the_owner`, 404 | GRP-6 |
+| POST | /groups/{id}/invite | owner | none | 200 group with a new code | 403 `not_the_owner`, 404 | GRP-1 |
+| GET | /groups/{id}/leaderboard | member | none | 200 this week's places, at most a minute old | 404 | GRP-3 |
+| GET | /groups/{id}/lifts | member | none | 200 best lifts of those who share them | 404 | GRP-4 |
+| GET | /groups/{id}/feed | member | none | 200 the last 30 lines | 404 | GRP-3 |
+
  
 ## Full examples
  

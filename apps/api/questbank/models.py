@@ -12,5 +12,6 @@ import questbank.ledger.models
 import questbank.ledger.unlock
 import questbank.quests.models
 import questbank.screen_time.service
+import questbank.social.models
 import questbank.verification.appeals
 import questbank.verification.models  # noqa: F401

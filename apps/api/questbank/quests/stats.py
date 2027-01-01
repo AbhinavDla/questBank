@@ -95,6 +95,7 @@ def history(
     "recovered", and one that can still be made up is "pending"."""
     status = case(
         (MakeupRow.status == "done", "recovered"),
+        (MakeupRow.status == "forgiven", "excused"),
         (MakeupRow.status == "pending", "pending"),
         else_=OccurrenceRow.status,
     )

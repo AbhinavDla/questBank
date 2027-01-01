@@ -45,7 +45,7 @@ def test_two_schedulers_enqueue_once(engine: Engine) -> None:
     for c in copies:
         c.join(timeout=5)
     with Session(engine) as db:
-        assert Counter(db.scalars(select(JobRow.kind))) == {"settle": 1, "tidy": 1}
+        assert Counter(db.scalars(select(JobRow.kind))) == dict.fromkeys(PERIODIC, 1)
 
 
 def test_tidy_deletes_only_what_is_over(session: Session) -> None:

@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 
 from questbank.quests.task_types import TaskType, VerificationMethod
 
-HORIZON_DAYS = 7
+HORIZON_DAYS = 14
 
 
 class OccurrenceStatus(StrEnum):

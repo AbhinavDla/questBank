@@ -1,0 +1,76 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate, useParams } from "react-router";
+import { api } from "../api/client";
+import { DAYS, METHODS, TASK_TYPES } from "./labels";
+import { QuestForm } from "./QuestForm";
+
+export function QuestsPage() {
+  const quests = useQuery({
+    queryKey: ["quests"],
+    queryFn: async () => (await api.GET("/quests")).data!,
+  });
+  if (quests.isPending) return <p role="status">Loading…</p>;
+  if (quests.isError) return <p role="alert">{quests.error.message}</p>;
+  return (
+    <section>
+      <h1>Quests</h1>
+      <Link to="/quests/new">Create a quest</Link>
+      <ul className="mt-4 grid gap-3">
+        {quests.data.map((quest) => (
+          <li key={quest.id} className="card">
+            <Link to={`/quests/${quest.id}`} className="font-medium">
+              {quest.title}
+            </Link>
+            <p className="text-muted text-sm">
+              {TASK_TYPES[quest.task_type]}, {METHODS[quest.verification_method]},{" "}
+              {quest.days_of_week.map((n) => DAYS[n - 1]).join(" ")}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function NewQuestPage() {
+  const navigate = useNavigate();
+  return (
+    <section>
+      <h1>New quest</h1>
+      <QuestForm onSaved={() => navigate("/today")} />
+    </section>
+  );
+}
+
+export function EditQuestPage() {
+  const { id = "" } = useParams();
+  const params = { path: { quest_id: id } };
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const quest = useQuery({
+    queryKey: ["quests", id],
+    queryFn: async () => (await api.GET("/quests/{quest_id}", { params })).data!,
+  });
+  const archive = useMutation({
+    mutationFn: () => api.POST("/quests/{quest_id}/archive", { params }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["quests"] }),
+        queryClient.invalidateQueries({ queryKey: ["today"] }),
+      ]);
+      navigate("/quests");
+    },
+  });
+  if (quest.isPending) return <p role="status">Loading…</p>;
+  if (quest.isError) return <p role="alert">{quest.error.message}</p>;
+  return (
+    <section>
+      <h1>{quest.data.title}</h1>
+      <QuestForm quest={quest.data} onSaved={() => navigate("/quests")} />
+      {archive.isError && <p role="alert">{archive.error.message}</p>}
+      <button className="plain mt-4" onClick={() => archive.mutate()}>
+        Archive this quest
+      </button>
+    </section>
+  );
+}

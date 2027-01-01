@@ -55,7 +55,7 @@ class QuestService:
 
     def today(self, user: User) -> tuple[date, Sequence[OccurrenceRow]]:
         day = self._today(user)
-        # Keep seven days planned ahead, however long the user was away.
+        # Keep two weeks planned ahead, however long the user was away.
         self._quests.add_occurrences(
             (quest.id, due)
             for quest in self._quests.active(user.id)

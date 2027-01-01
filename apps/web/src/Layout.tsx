@@ -1,6 +1,8 @@
 import { NavLink, Outlet } from "react-router";
 
 const LINKS = [
+  ["/today", "Today"],
+  ["/quests", "Quests"],
   ["/profile", "Profile"],
 ];
 

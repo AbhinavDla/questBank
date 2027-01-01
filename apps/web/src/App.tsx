@@ -5,22 +5,32 @@ import { RegisterPage } from "./auth/RegisterPage";
 import { RequireLogin } from "./auth/RequireLogin";
 import { Layout } from "./Layout";
 import { ProfilePage } from "./profile/ProfilePage";
+import { EditQuestPage, NewQuestPage, QuestsPage } from "./quests/QuestsPage";
+import { OccurrencePage } from "./today/OccurrencePage";
+import { TodayPage } from "./today/TodayPage";
+import { UpdateBar } from "./UpdateBar";
 
 const queryClient = new QueryClient();
 
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <UpdateBar />
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route element={<RequireLogin />}>
             <Route element={<Layout />}>
+              <Route path="/today" element={<TodayPage />} />
+              <Route path="/occurrences/:id" element={<OccurrencePage />} />
+              <Route path="/quests" element={<QuestsPage />} />
+              <Route path="/quests/new" element={<NewQuestPage />} />
+              <Route path="/quests/:id" element={<EditQuestPage />} />
               <Route path="/profile" element={<ProfilePage />} />
             </Route>
           </Route>
-          <Route path="*" element={<Navigate to="/profile" replace />} />
+          <Route path="*" element={<Navigate to="/today" replace />} />
         </Routes>
       </BrowserRouter>
     </QueryClientProvider>

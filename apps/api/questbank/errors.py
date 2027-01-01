@@ -5,10 +5,13 @@ class AppError(Exception):
     code = "bad_request"
     message = "Something went wrong"
 
-    def __init__(self, message: str | None = None) -> None:
+    def __init__(
+        self, message: str | None = None, headers: dict[str, str] | None = None
+    ) -> None:
         super().__init__(message or self.message)
         if message is not None:
             self.message = message
+        self.headers = headers
 
 
 class NotAuthenticated(AppError):

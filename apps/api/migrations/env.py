@@ -3,7 +3,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-import questbank.identity.models  # noqa: F401
+import questbank.models  # noqa: F401
 from questbank.db import Base
 from questbank.settings import get_settings
 

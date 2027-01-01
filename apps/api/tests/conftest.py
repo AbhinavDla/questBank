@@ -6,8 +6,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session
 
+import questbank.models  # noqa: F401  (registers the tables on Base)
 from questbank.db import Base, get_session
-from questbank.identity import models  # noqa: F401  (registers the tables on Base)
 from questbank.main import app
 from tests.helpers import register
 

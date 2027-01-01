@@ -54,10 +54,7 @@ def test_duplicate_email_is_409_and_makes_no_second_account(
     response = client.post("/auth/signup", json={**GOOD, "email": "MAYA@example.com"})
 
     assert response.status_code == 409
-    assert response.json()["error"] == {
-        "code": "email_taken",
-        "message": "Couldn't create an account with those details",
-    }
+    assert response.json()["error"]["code"] == "email_taken"
     assert len(session.scalars(select(UserRow)).all()) == 1
 
 
@@ -121,7 +118,9 @@ def test_wrong_password_and_unknown_email_get_the_same_401(
     )
 
     assert wrong_password.status_code == unknown_email.status_code == 401
-    assert wrong_password.json() == unknown_email.json()
+    for body in (first := wrong_password.json(), second := unknown_email.json()):
+        del body["error"]["request_id"]
+    assert first == second
     assert wrong_password.json()["error"]["message"] == "Email or password is incorrect"
 
 

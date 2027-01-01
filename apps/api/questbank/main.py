@@ -1,25 +1,21 @@
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from questbank.db import get_session
-from questbank.errors import AppError
+from questbank.error_handlers import install as install_error_handlers
 from questbank.identity.router import router as identity_router
+from questbank.observability import RequestIdMiddleware, configure_logging
 
+configure_logging()
 app = FastAPI(title="QuestBank")
+install_error_handlers(app)
+app.add_middleware(RequestIdMiddleware)
 app.include_router(identity_router)
-
-
-@app.exception_handler(AppError)
-def handle_app_error(request: Request, exc: AppError) -> JSONResponse:
-    return JSONResponse(
-        status_code=exc.status_code,
-        content={"error": {"code": exc.code, "message": exc.message}},
-    )
 
 
 @app.get("/health", response_model=None)

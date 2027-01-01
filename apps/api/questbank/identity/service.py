@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session as DbSession
 from questbank.errors import NotAuthenticated
 from questbank.identity.domain import Session, User
 from questbank.identity.errors import BadCredentials, EmailTaken
+from questbank.identity.login_limiter import LoginLimiter
 from questbank.identity.repository import SessionRepository, UserRepository
 from questbank.identity.security import (
     hash_password,
@@ -32,6 +33,7 @@ class IdentityService:
         self._users = users
         self._sessions = sessions
         self._now = now
+        self._limiter = LoginLimiter(db, now)
 
     def register(
         self, email: str, password: str, display_name: str, timezone: str
@@ -54,11 +56,14 @@ class IdentityService:
         return user, token
 
     def login(self, email: str, password: str) -> tuple[User, str]:
+        self._limiter.check(email)
         user = self._users.get_by_email(email)
         # Always run the slow hash check, even for an unknown email (timing).
         if not verify_password(password, user.password_hash if user else None):
+            self._limiter.record_failure(email)
             raise BadCredentials()
         assert user is not None
+        self._limiter.clear(email)
         token = self._start_session(user)
         self._db.commit()
         return user, token

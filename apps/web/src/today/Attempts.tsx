@@ -1,7 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
-import { api } from "../api/client";
+import { useAttempts } from "../checkin/useAttempts";
 
 const WORDS: Record<string, string> = {
+  checking: "Checking",
   accepted: "Accepted",
   rejected: "Not accepted",
   pending_review: "Waiting",
@@ -9,13 +9,7 @@ const WORDS: Record<string, string> = {
 
 /** Every try and its reason, so nobody has to guess why it didn't count. */
 export function Attempts({ occurrenceId }: { occurrenceId: string }) {
-  const attempts = useQuery({
-    queryKey: ["occurrence", occurrenceId, "attempts"],
-    queryFn: async () =>
-      (await api.GET("/occurrences/{occurrence_id}/verifications", {
-        params: { path: { occurrence_id: occurrenceId } },
-      })).data!,
-  });
+  const attempts = useAttempts(occurrenceId);
   if (!attempts.data?.length) return null;
   return (
     <>

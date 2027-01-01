@@ -4,7 +4,18 @@ import logging
 from datetime import date, datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, Date, Interval, cast, func, literal, select
+from sqlalchemy import (
+    ColumnElement,
+    Date,
+    Exists,
+    Interval,
+    SQLColumnExpression,
+    cast,
+    exists,
+    func,
+    literal,
+    select,
+)
 from sqlalchemy.orm import Session, sessionmaker
 
 from questbank.events import BusFactory
@@ -15,10 +26,12 @@ from questbank.quests.events import MakeupFailed, QuestMissed
 from questbank.quests.makeups import MakeupStatus
 from questbank.quests.models import MakeupRow, OccurrenceRow, QuestRow
 from questbank.quests.repository import QuestRepository, to_domain
+from questbank.verification.models import VerificationRow
 
 log = logging.getLogger("questbank.settlement")
 SETTLE_AFTER = timedelta(hours=3)  # 03:00 local, clear of midnight and clock changes
 FURTHEST_AHEAD = timedelta(hours=14)  # no time zone is further ahead of UTC
+WAIT_FOR_CHECK = timedelta(hours=2)
 ONE_DAY = timedelta(days=1)
 
 
@@ -42,6 +55,7 @@ def settle_days(
                 OccurrenceRow.local_date < open_day(now),
                 # The same for everyone, so the index can skip the future days
                 OccurrenceRow.local_date <= (now + FURTHEST_AHEAD).date(),
+                ~_being_checked(OccurrenceRow.id, now),
             )
             .order_by(OccurrenceRow.local_date)
         ).all()
@@ -55,7 +69,13 @@ def settle_days(
             .join(MakeupRow.missed)
             .join(QuestRow, OccurrenceRow.quest_id == QuestRow.id)
             .join(UserRow, QuestRow.user_id == UserRow.id)
-            .where(MakeupRow.status == "pending", MakeupRow.due_date < open_day(now))
+            .where(
+                MakeupRow.status == "pending",
+                MakeupRow.due_date < open_day(now),
+                ~_being_checked(
+                    func.coalesce(MakeupRow.merged_into_id, OccurrenceRow.id), now
+                ),
+            )
         ).all()
     for makeup_id, user_id in expired:
         with sessions.begin() as db:
@@ -63,6 +83,15 @@ def settle_days(
 
     counts = {"missed": len(missed), "expired": len(expired)}
     log.info("settled days", extra={"fields": counts})
+
+
+def _being_checked(occurrence_id: SQLColumnExpression[UUID], now: datetime) -> Exists:
+    """A photo sent at 23:59 may get its answer after midnight."""
+    return exists().where(
+        VerificationRow.occurrence_id == occurrence_id,
+        VerificationRow.status.in_(("checking", "pending_review")),
+        VerificationRow.created_at > now - WAIT_FOR_CHECK,
+    )
 
 
 def _miss(

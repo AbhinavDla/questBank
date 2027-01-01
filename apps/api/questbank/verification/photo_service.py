@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from questbank.errors import AppError, Conflict, NotFound
 from questbank.identity.domain import User
+from questbank.jobs.queue import enqueue
 from questbank.ownership import owned_or_404
 from questbank.quests.check_in import CheckInService, WrongMethod
 from questbank.quests.models import QuestRow
@@ -67,11 +68,13 @@ class PhotoService:
         storage: FileStorage,
         check_in: CheckInService,
         now: Callable[[], datetime],
+        ask_claude: bool,
     ) -> None:
         self._db = db
         self._storage = storage
         self._check_in = check_in
         self._now = now
+        self._ask_claude = ask_claude
 
     def calibrate(
         self, user: User, quest_id: UUID, raw: bytes, place: Place
@@ -121,7 +124,7 @@ class PhotoService:
     def submit(
         self, user: User, challenge_id: UUID, code: str, raw: bytes, place: Place
     ) -> VerificationRow:
-        """Cheap checks first. Until Day 31, nobody looks at the picture."""
+        """Cheap checks first. Claude looks at the picture later, in the worker."""
         challenge = self._use_code(user, challenge_id, code)
         occurrence = self._check_in.ensure_open(
             user, challenge.occurrence_id, VerificationMethod.PHOTO
@@ -135,30 +138,27 @@ class PhotoService:
             id=uuid4(),
             occurrence_id=occurrence.id,
             method=VerificationMethod.PHOTO,
-            status=Status.REJECTED if far else Status.ACCEPTED,
+            status=Status.REJECTED if far else Status.CHECKING,
             reasons=[far] if far else [],
             photo_key=photo_key,
+            challenge_id=challenge.id,
+            calibration_id=calibration.id,
         )
         self._db.add(row)
-        if not far:
+        if not far and self._ask_claude:
+            enqueue(self._db, "check_photo", {"verification_id": str(row.id)})
+        elif not far:
+            row.status = Status.ACCEPTED
             self._check_in.complete(user, occurrence.id, VerificationMethod.PHOTO)
-        self._db.commit()
+        self._db.commit()  # the photo's row and its job: both, or neither
         return row
 
     def _use_code(self, user: User, challenge_id: UUID, code: str) -> ChallengeRow:
         row = self._db.get(ChallengeRow, challenge_id)
         if row is None:
             raise NotFound()
-        issued = Challenge(
-            user_id=row.user_id,
-            occurrence_id=row.occurrence_id,
-            expires_at=row.expires_at,
-            code=row.code,
-            instruction=row.instruction,
-            used_at=row.used_at,
-        )
         now = self._now()
-        if problem := issued.problem(user.id, row.occurrence_id, code, now):
+        if problem := to_challenge(row).problem(user.id, row.occurrence_id, code, now):
             raise PROBLEMS[problem]()
         # Two requests with one code: the database lets only one of them through.
         used = self._db.execute(
@@ -179,3 +179,14 @@ class PhotoService:
         key = storage_key(user.id)
         self._storage.save(key, photo)
         return key
+
+
+def to_challenge(row: ChallengeRow) -> Challenge:
+    return Challenge(
+        user_id=row.user_id,
+        occurrence_id=row.occurrence_id,
+        expires_at=row.expires_at,
+        code=row.code,
+        instruction=row.instruction,
+        used_at=row.used_at,
+    )

@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     database_url: str
     jwt_secret: SecretStr
     anthropic_api_key: SecretStr
+    # Off: no calls to Claude, and a photo counts when its code and place are right
+    ai_enabled: bool = False
+    photo_model: str = "claude-sonnet-5-6"
     # Without the pooler: for migrations, and for the scheduler's lock
     direct_database_url: str | None = None
     # Connections per process. Processes x this must stay under what Postgres allows

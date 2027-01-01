@@ -437,7 +437,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Send Photo */
+        /**
+         * Send Photo
+         * @description 202: the answer may come later. Ask GET /verifications/{id} for it.
+         */
         post: operations["send_photo_verifications_post"];
         delete?: never;
         options?: never;
@@ -2151,7 +2154,7 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            201: {
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };

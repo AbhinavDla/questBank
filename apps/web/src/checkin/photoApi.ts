@@ -42,3 +42,8 @@ export async function sendPhoto(challenge: Challenge, photo: Blob, place: Place)
   const body = asForm(photo, place, rest) as FormOf<"/verifications">;
   return (await api.POST("/verifications", { body })).data!;
 }
+
+export async function getAttempts(occurrenceId: string) {
+  const params = { path: { occurrence_id: occurrenceId } };
+  return (await api.GET("/occurrences/{occurrence_id}/verifications", { params })).data!;
+}

@@ -18,7 +18,7 @@ def test_a_photo_at_the_right_place_completes_the_task(gym: Gym) -> None:
     assert 110 <= challenge["expires_in_seconds"] <= 120
 
     sent = gym.send(challenge)
-    assert sent.status_code == 201
+    assert sent.status_code == 202
     assert gym.status == "completed"
     assert gym.ask().json()["error"]["code"] == "already_completed"
 

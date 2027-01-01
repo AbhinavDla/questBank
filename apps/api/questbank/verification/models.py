@@ -14,7 +14,7 @@ class VerificationRow(Base):
     __tablename__ = "verifications"
     __table_args__ = (
         CheckConstraint(
-            "status IN ('accepted', 'rejected', 'pending_review')",
+            "status IN ('checking', 'accepted', 'rejected', 'pending_review')",
             name="status_allowed",
         ),
     )
@@ -28,6 +28,11 @@ class VerificationRow(Base):
     reasons: Mapped[list[str]] = mapped_column(JSONB, server_default="[]")
     evidence: Mapped[str | None] = mapped_column(Text)
     photo_key: Mapped[str | None] = mapped_column(Text)  # empty once it's deleted
+    # For a photo check: what it is compared with
+    challenge_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("verification_challenges.id")
+    )
+    calibration_id: Mapped[UUID | None] = mapped_column(ForeignKey("calibrations.id"))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

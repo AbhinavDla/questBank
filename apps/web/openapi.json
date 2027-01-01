@@ -1842,6 +1842,7 @@
           "verification"
         ],
         "summary": "Send Photo",
+        "description": "202: the answer may come later. Ask GET /verifications/{id} for it.",
         "operationId": "send_photo_verifications_post",
         "parameters": [
           {
@@ -1872,7 +1873,7 @@
           }
         },
         "responses": {
-          "201": {
+          "202": {
             "description": "Successful Response",
             "content": {
               "application/json": {

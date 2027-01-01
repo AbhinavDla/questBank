@@ -33,9 +33,11 @@ class JobRow(Base):
     last_error: Mapped[str | None] = mapped_column(Text)
 
 
-def enqueue(db: Session, kind: str, payload: dict[str, Any]) -> None:
+def enqueue(
+    db: Session, kind: str, payload: dict[str, Any], run_at: datetime | None = None
+) -> None:
     """No commit here: the job is saved with the change that caused it."""
-    db.add(JobRow(kind=kind, payload=payload))
+    db.add(JobRow(kind=kind, payload=payload, run_at=run_at))
 
 
 def backoff(attempt: int) -> timedelta:

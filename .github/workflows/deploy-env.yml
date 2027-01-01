@@ -51,7 +51,8 @@ jobs:
           environment-variables: |
             [
               {"name": "WEB_ORIGINS", "value": "[\"${{ vars.WEB_ORIGIN }}\"]"},
-              {"name": "PHOTO_BUCKET", "value": "${{ vars.PHOTO_BUCKET }}"}
+              {"name": "PHOTO_BUCKET", "value": "${{ vars.PHOTO_BUCKET }}"},
+              {"name": "AI_ENABLED", "value": "${{ vars.AI_ENABLED || 'false' }}"}
             ]
           secrets: |
             [

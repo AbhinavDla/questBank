@@ -23,8 +23,14 @@ const code = (seconds: number) =>
     ),
   );
 
+const tries = (...attempts: object[]) =>
+  server.use(
+    http.get("*/occurrences/o/verifications", () => HttpResponse.json(attempts)),
+  );
+
 // jsdom has no camera and no GPS. The real thing is tested in e2e/photo.spec.ts.
 beforeEach(() => {
+  tries();
   vi.stubGlobal("navigator", {
     ...navigator,
     userAgent: "test",
@@ -57,4 +63,14 @@ test("an expired code offers a new one", async () => {
   show(screenUnderTest);
   await userEvent.click(await screen.findByRole("button", { name: "Get my code" }));
   expect(await screen.findByRole("button", { name: "Get a new code" })).toBeVisible();
+});
+
+test("a photo that's still being checked survives a reload", async () => {
+  calibrated("2027-01-20T09:00:00Z");
+  tries({ id: "v", status: "checking", reasons: [], created_at: "2027-01-20T09:00:00Z" });
+  show(screenUnderTest);
+  expect(await screen.findByText("Checking your photo…")).toBeVisible();
+  tries(); // answered
+  const again = { timeout: 3000 };
+  expect(await screen.findByRole("button", { name: "Get my code" }, again)).toBeVisible();
 });

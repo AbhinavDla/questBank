@@ -175,7 +175,7 @@ erDiagram
         uuid occurrence_id FK
         uuid challenge_id FK "nullable, UNIQUE"
         text method "same values as quests.verification_method"
-        text status "accepted, rejected, pending_review"
+        text status "checking, accepted, rejected, pending_review"
         jsonb checks "each check with passed and reason"
         text photo_key "nullable; deleted after 30 days"
         numeric lat

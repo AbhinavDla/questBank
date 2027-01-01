@@ -17,6 +17,7 @@ from questbank.ownership import owned_or_404
 from questbank.quests.models import OccurrenceRow
 from questbank.quests.router import CheckIn
 from questbank.rate_limit import RateLimiter
+from questbank.settings import get_settings
 from questbank.verification.models import VerificationRow
 from questbank.verification.photo import MAX_BYTES, Place
 from questbank.verification.photo_service import PhotoService
@@ -32,8 +33,17 @@ router = APIRouter(tags=["verification"])
 Db = Annotated[Session, Depends(get_session)]
 
 
-def get_photo_service(db: Db, storage: Storage, check_in: CheckIn) -> PhotoService:
-    return PhotoService(db, storage, check_in, utc_now)
+def ask_claude() -> bool:
+    return get_settings().ai_enabled
+
+
+def get_photo_service(
+    db: Db,
+    storage: Storage,
+    check_in: CheckIn,
+    ai: Annotated[bool, Depends(ask_claude)],
+) -> PhotoService:
+    return PhotoService(db, storage, check_in, utc_now, ai)
 
 
 Photos = Annotated[PhotoService, Depends(get_photo_service)]
@@ -89,7 +99,7 @@ def photo_limit() -> RateLimiter:
     return RateLimiter(get_redis(), "photos", limit=5, window_seconds=3600)
 
 
-@router.post("/verifications", status_code=status.HTTP_201_CREATED)
+@router.post("/verifications", status_code=status.HTTP_202_ACCEPTED)
 def send_photo(
     user: CurrentUser,
     limit: Annotated[RateLimiter, Depends(photo_limit)],
@@ -99,6 +109,7 @@ def send_photo(
     photo: Photo,
     here: Here,
 ) -> VerificationOut:
+    """202: the answer may come later. Ask GET /verifications/{id} for it."""
     limit.enforce(str(user.id))
     return _out(photos.submit(user, challenge_id, code, photo, here))
 

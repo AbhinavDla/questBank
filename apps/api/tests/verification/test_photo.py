@@ -5,9 +5,12 @@ from uuid import uuid4
 import pytest
 from PIL import Image
 
+from questbank.verification.domain import Status
 from questbank.verification.photo import (
     BadPhoto,
     Challenge,
+    PhotoVerdict,
+    PhotoVerifier,
     Place,
     clean_photo,
     distance_m,
@@ -68,3 +71,40 @@ def test_metadata_is_gone_and_the_photo_is_smaller() -> None:
 def test_only_real_photos_get_in(raw: bytes) -> None:
     with pytest.raises(BadPhoto):
         clean_photo(raw)
+
+
+class FakeJudge:
+    def __init__(self, verdict: PhotoVerdict) -> None:
+        self._verdict = verdict
+
+    def judge(
+        self, reference: bytes, photo: bytes, challenge: Challenge
+    ) -> PhotoVerdict:
+        return self._verdict
+
+
+GOOD = PhotoVerdict(
+    same_place=True,
+    code_visible=True,
+    instruction_followed=True,
+    looks_like_a_screen_or_print=False,
+    confidence=0.95,
+    reason="Same door and sign",
+)
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        ({}, Status.ACCEPTED),
+        ({"same_place": False}, Status.REJECTED),
+        ({"code_visible": False}, Status.REJECTED),
+        ({"instruction_followed": False}, Status.REJECTED),
+        ({"looks_like_a_screen_or_print": True}, Status.REJECTED),
+        ({"confidence": 0.5}, Status.REJECTED),
+    ],
+)
+def test_our_code_makes_the_decision(change: dict[str, bool], expected: Status) -> None:
+    judge = FakeJudge(GOOD.model_copy(update=change))
+    challenge = Challenge.issue(ME, GYM, NOW)
+    assert PhotoVerifier(judge).verify(b"", b"", challenge).status is expected

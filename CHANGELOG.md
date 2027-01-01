@@ -4,6 +4,19 @@ What changed in each release, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com), and the numbers follow
 [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- Photo check-in: a code, a live photo at your place, and a check by Claude
+- If the check is down, it keeps trying for an hour. Then the photo counts
+- Every try, with the reason when it didn't count
+- A worker for slow work, a cache, rate limits, and health checks
+
+### Security
+
+- Photos lose their metadata, have private links, and are deleted after 30 days
+
 ## [0.3.0] - 2027-01-14
 
 The whole promise: what happens when you miss a day, and what your days add up to.

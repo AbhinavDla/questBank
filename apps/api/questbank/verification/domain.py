@@ -11,6 +11,7 @@ from questbank.quests.task_types import VerificationMethod
 
 
 class Status(StrEnum):
+    CHECKING = "checking"  # the worker is on it
     ACCEPTED = "accepted"
     REJECTED = "rejected"
     PENDING_REVIEW = "pending_review"

@@ -104,11 +104,13 @@ Settlement has no public route: nothing a user sends should be able to trigger i
 | --- | --- | --- | --- | --- | --- | --- |
 | POST | /quests/{id}/calibrations | owner | multipart: reference photo, latitude, longitude | 201 calibration | 404, 422 `location_required` | VE-1 |
 | POST | /verifications/challenges | owner of occurrence | occurrence_id | 201 code, instruction, expires_at (2 min) | 404, 409 `already_completed`, 409 `not_calibrated`, 409 `not_today` | VE-2 |
-| POST | /verifications | owner | multipart: challenge code, photo, latitude, longitude + Idempotency-Key | 200 verification: status `accepted` / `rejected` / `pending_review`, checks with reasons | 404, 409 `already_completed`, 410 `code_expired`, 422 | VE-2, VE-6 |
+| POST | /verifications | owner | multipart: challenge code, photo, latitude, longitude + Idempotency-Key | 202 verification: status `checking` / `accepted` / `rejected`, with reasons | 404, 409 `already_completed`, 410 `code_expired`, 422 | VE-2, VE-6 |
 | GET | /verifications/{id} | owner | none | 200 verification with status and reasons | 404 | VE-6 |
 | POST | /occurrences/{id}/honor | owner | sentence (min 10 chars) + Idempotency-Key | 200 occurrence `completed`, badge `honor` | 404, 409 `already_completed`, 409 `not_today`, 422 | VE-5 |
  
-Rejections are `200` with `status: "rejected"`, not `4xx`: the request was valid and the server did its job; the check-in just failed. Each failed check names itself (`code`, `location`, `photo_match`, `time_window`) so the UI can explain it (VE-6). Photos are deleted after 30 days by a scheduled job (NOTIF-3), so `photo_url` can be `null` on older verifications.
+The photo is checked by the worker, so the answer may be `checking`, or `pending_review` while Claude is down. Ask `GET /verifications/{id}` again until it's `accepted` or `rejected`.
+
+Rejections are `202` with `status: "rejected"`, not `4xx`: the request was valid and the server did its job; the check-in just failed. Each failed check names itself (`code`, `location`, `photo_match`, `time_window`) so the UI can explain it (VE-6). Photos are deleted after 30 days by a scheduled job (NOTIF-3), so `photo_url` can be `null` on older verifications.
  
 ### Helpers
  

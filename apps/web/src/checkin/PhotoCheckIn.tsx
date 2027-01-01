@@ -8,7 +8,9 @@ import {
   getCode,
   sendPhoto,
   type Challenge,
+  type Verification,
 } from "./photoApi";
+import { isOpen, useAttempts } from "./useAttempts";
 import { useCheckIn } from "./useCheckIn";
 import { useNow } from "./useNow";
 
@@ -20,15 +22,20 @@ export function PhotoCheckIn({ questId, occurrenceId }: Props) {
     queryFn: () => getCalibration(questId),
   });
   const code = useMutation({ mutationFn: () => getCode(occurrenceId) });
+  const attempts = useAttempts(occurrenceId);
+  const open = attempts.data?.find(isOpen);
 
   if (calibration.isError) return <p role="alert">{calibration.error.message}</p>;
   if (!calibration.data) return <p role="status">Loading…</p>;
   if (!calibration.data.calibrated_at) return <Calibrate questId={questId} />;
+  // Read from the server, so it's still right after a reload
+  if (open) return <Checking attempt={open} />;
   if (code.data) {
     return (
       <WithCode
         key={code.data.id}
         challenge={code.data}
+        attempts={attempts.data ?? []}
         onAgain={() => code.mutate()}
       />
     );
@@ -43,6 +50,21 @@ export function PhotoCheckIn({ questId, occurrenceId }: Props) {
       <button onClick={() => code.mutate()} disabled={code.isPending}>
         Get my code
       </button>
+    </div>
+  );
+}
+
+function Checking({ attempt }: { attempt: Verification }) {
+  return (
+    <div role="status">
+      <p>
+        {attempt.status === "checking"
+          ? "Checking your photo…"
+          : `${attempt.reasons.join(". ")}.`}
+      </p>
+      <p className="text-muted text-sm">
+        You can close the app. It counts for the day you sent it.
+      </p>
     </div>
   );
 }
@@ -74,7 +96,13 @@ function Calibrate({ questId }: { questId: string }) {
   );
 }
 
-function WithCode({ challenge, onAgain }: { challenge: Challenge; onAgain: () => void }) {
+type WithCodeProps = {
+  challenge: Challenge;
+  attempts: Verification[];
+  onAgain: () => void;
+};
+
+function WithCode({ challenge, attempts, onAgain }: WithCodeProps) {
   // Both run once, when the code appears. GPS can take ten seconds, so it starts
   // now. And we count from our own start: a phone's clock may be wrong.
   const [place] = useState(() => {
@@ -92,10 +120,11 @@ function WithCode({ challenge, onAgain }: { challenge: Challenge; onAgain: () =>
     sendPhoto(challenge, photo, await place),
   );
 
-  if (send.data?.status === "rejected" || send.isError) {
+  const answer = attempts.find((attempt) => attempt.id === send.data?.id) ?? send.data;
+  if (answer?.status === "rejected" || send.isError) {
     return (
       <div className="grid gap-3">
-        <p role="alert">{send.error?.message ?? send.data?.reasons.join(". ")}</p>
+        <p role="alert">{send.error?.message ?? answer?.reasons.join(". ")}</p>
         <button onClick={onAgain}>Try again with a new code</button>
       </div>
     );

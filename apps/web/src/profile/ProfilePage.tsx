@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { api } from "../api/client";
 import type { components } from "../api/schema";
 import { useMe } from "../auth/useMe";
@@ -29,6 +29,10 @@ export function ProfilePage() {
     <>
       <ProfileForm user={me.data} />
       <FreezeDays />
+      <h2>Your history</h2>
+      <p>
+        <Link to="/workouts">Workouts and records</Link>
+      </p>
     </>
   );
 }

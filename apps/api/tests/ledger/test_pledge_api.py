@@ -142,7 +142,11 @@ def test_history_explains_every_cent(alice: TestClient) -> None:
 def test_without_the_money_stake_nothing_can_be_locked(alice: TestClient) -> None:
     ready(alice)
     alice.patch("/me", json={"money_stake_enabled": False})
-    assert pledge(alice).json()["error"]["code"] == "money_stake_off"
+    headers = {"Idempotency-Key": "deposit-0002"}
+    deposit = alice.post("/wallet/deposits", json={"amount_cents": 1}, headers=headers)
+    for refused in (pledge(alice), deposit):
+        assert refused.status_code == 403
+        assert refused.json()["error"]["code"] == "money_stake_off"
 
 
 @pytest.mark.parametrize("cents", [0, -5, 12.5, "100", 100_001])

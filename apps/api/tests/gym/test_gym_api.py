@@ -112,6 +112,14 @@ def test_swap_and_add_your_own(lifter: Lifter) -> None:
     assert [e["id"] for e in lifter.helper()["exercises"]] == ids
 
 
+def test_a_new_plan_keeps_what_you_did(lifter: Lifter) -> None:
+    lifter.lift("Barbell curl", 70, 12)
+    view = lifter.client.put(f"{lifter.url}/workout", json={"muscles": ["legs"]})
+    exercises = view.json()["exercises"]
+    assert exercises[0]["muscle"] == "legs"
+    assert (exercises[-1]["name"], len(exercises[-1]["sets"])) == ("Barbell curl", 1)
+
+
 def test_records_and_progress(lifter: Lifter) -> None:
     first = lifter.lift("Dumbbell curl", 50, 10)
     assert first["new_record"] is False  # nothing to compare it with

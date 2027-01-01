@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useParams } from "react-router";
 import { api, type Occurrence } from "../api/client";
 import { CheckIn } from "../checkin/CheckIn";
+import { Helper } from "../helpers/Helper";
 import { METHODS, TASK_TYPES } from "../quests/labels";
 import { Attempts } from "./Attempts";
 import { MakeupLine } from "./MakeupLine";
@@ -27,6 +28,7 @@ export function OccurrencePage() {
         {TASK_TYPES[task_type]}, {local_date}. Proof: {METHODS[verification_method]}
       </p>
       <MakeupLine occurrence={occurrence.data} />
+      <Helper occurrenceId={id} />
       <h2>Check in</h2>
       <CheckIn occurrence={occurrence.data} />
       <Attempts occurrenceId={id} />
@@ -49,6 +51,7 @@ function Note({ occurrence }: { occurrence: Occurrence }) {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ["occurrence", occurrence.id] }),
         queryClient.invalidateQueries({ queryKey: ["today"] }),
+        queryClient.invalidateQueries({ queryKey: ["helper", occurrence.id] }),
       ]),
   });
   return (

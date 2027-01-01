@@ -18,6 +18,10 @@ const ProgressPage = lazy(() =>
   import("./progress/ProgressPage").then((m) => ({ default: m.ProgressPage })),
 );
 
+const WorkoutsPage = lazy(() =>
+  import("./gym/WorkoutsPage").then((m) => ({ default: m.WorkoutsPage })),
+);
+
 const queryClient = new QueryClient();
 
 export default function App() {
@@ -38,6 +42,7 @@ export default function App() {
               <Route path="/quests/:id" element={<EditQuestPage />} />
               <Route path="/money" element={<MoneyPage />} />
               <Route path="/progress" element={<ProgressPage />} />
+              <Route path="/workouts" element={<WorkoutsPage />} />
               <Route path="/profile" element={<ProfilePage />} />
             </Route>
           </Route>

@@ -27,7 +27,7 @@ from questbank.ledger.schemas import (
     UnlockIn,
     UnlockOut,
 )
-from questbank.ledger.service import PledgeService, period_percent
+from questbank.ledger.service import MoneyStakeOff, PledgeService, period_percent
 from questbank.ledger.unlock import UnlockService, open_unlock
 from questbank.pagination import Page, Paging
 from questbank.quests.domain import local_day
@@ -47,6 +47,16 @@ def get_pledge_service(db: Db) -> PledgeService:
 
 
 Pledges = Annotated[PledgeService, Depends(get_pledge_service)]
+
+
+def money_user(user: CurrentUser) -> User:
+    """For routes that only make sense with the money stake on."""
+    if not user.money_stake_enabled:
+        raise MoneyStakeOff()
+    return user
+
+
+MoneyUser = Annotated[User, Depends(money_user)]
 
 
 def _summary(db: Session, user_id: UUID) -> SummaryOut:
@@ -77,7 +87,7 @@ def _pledge(db: Session, user: User, row: PledgeRow) -> PledgeOut:
 
 
 @router.post("/wallet/deposits", status_code=status.HTTP_201_CREATED)
-def deposit(body: DepositIn, user: CurrentUser, db: Db, key: Key) -> SummaryOut:
+def deposit(body: DepositIn, user: MoneyUser, db: Db, key: Key) -> SummaryOut:
     transfer(
         LedgerRepository(db),
         user.id,

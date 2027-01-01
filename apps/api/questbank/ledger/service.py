@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from questbank.errors import AppError, Conflict, NotFound
+from questbank.errors import AppError, Conflict, Forbidden, NotFound
 from questbank.identity.domain import User
 from questbank.ledger.domain import Account, InsufficientFunds
 from questbank.ledger.models import PledgeQuestRow, PledgeRow
@@ -30,7 +30,9 @@ class InsufficientWallet(Conflict):
     code = "insufficient_wallet"
 
 
-class MoneyStakeOff(Conflict):
+class MoneyStakeOff(Forbidden):
+    """403, not 404: you may know that the feature exists."""
+
     code = "money_stake_off"
     message = "Turn the money stake on in your profile first"
 

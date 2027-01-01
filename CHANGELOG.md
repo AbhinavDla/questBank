@@ -15,6 +15,7 @@ What changed in each release, newest first. The format follows
 - Emergency unlock: a reason, a sentence, a day of waiting, and a 10% fee that goes to your next pledge
 - Forfeited money joins your next pledge
 - Two freeze days a month, a practice week without stakes, and three appeals a month
+- A gym helper: exercises for today's muscles, last time's numbers, a target, a rest timer, and records
 - LeetCode tasks are proven by what you solved, with or without a tap
 - Every try, with the reason when it didn't count
 - A worker for slow work, a cache, rate limits, and health checks

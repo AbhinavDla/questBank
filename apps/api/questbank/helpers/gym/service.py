@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Literal
@@ -103,6 +103,7 @@ class GymHelper:
             plan = self._suggest(user, occurrence, muscles, choice.fresh)
         workout = self._save(user, occurrence, plan)
         self._db.commit()
+        plan = replace(plan, exercise_ids=workout.exercise_ids)
         return self._show(user, plan, workout)
 
     def _plan(self, user: User, occurrence: OccurrenceRow) -> Plan:
@@ -377,7 +378,10 @@ class GymHelper:
             occurrence_id=occurrence.id,
             done_on=local_day(self._now(), user.timezone),
         )
-        row.muscles, row.exercise_ids = list(plan.muscles), list(plan.exercise_ids)
+        # A new plan never hides sets that you already did today
+        done = self._sets(row) if row.id else {}
+        ids = dict.fromkeys([*plan.exercise_ids, *done])
+        row.muscles, row.exercise_ids = list(plan.muscles), list(ids)
         self._db.add(row)
         self._db.flush()
         return row

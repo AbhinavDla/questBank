@@ -20,6 +20,12 @@ class NotAuthenticated(AppError):
     message = "Log in to continue"
 
 
+class Forbidden(AppError):
+    status_code = 403
+    code = "forbidden"
+    message = "You can't do that"
+
+
 class NotFound(AppError):
     status_code = 404
     code = "not_found"

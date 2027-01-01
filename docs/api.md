@@ -74,9 +74,9 @@ Archiving is a `POST` to a sub-resource, not a `DELETE`, because the quest isn't
  
 | Method | Path | Who | Request | Success | Errors | Story |
 | --- | --- | --- | --- | --- | --- | --- |
-| POST | /wallet/deposits | logged in | amount_cents + Idempotency-Key | 201 transaction, new wallet balance | 422 `amount_invalid` | PL-1 |
+| POST | /wallet/deposits | logged in | amount_cents + Idempotency-Key | 201 transaction, new wallet balance | 403 `money_stake_off`, 422 `amount_invalid` | PL-1 |
 | POST | /pledges/preview | logged in | money_cents, screen_time_enabled, starts_on, ends_on, quest_ids | 200 list of occurrences with share_cents (sums exactly to money_cents) | 422 `no_occurrences_in_period` | PL-3 |
-| POST | /pledges | logged in | money_cents (nullable), screen_time_enabled, starts_on, ends_on, quest_ids + Idempotency-Key | 201 pledge, status `active` | 409 `active_pledge_exists`, 409 `insufficient_wallet`, 409 `practice_week`, 422 | PL-2, SCR-1 |
+| POST | /pledges | logged in | money_cents (nullable), screen_time_enabled, starts_on, ends_on, quest_ids + Idempotency-Key | 201 pledge, status `active` | 403 `money_stake_off`, 409 `active_pledge_exists`, 409 `insufficient_wallet`, 409 `practice_week`, 422 | PL-2, SCR-1 |
 | GET | /pledges | logged in | none | 200 your pledges, newest first | 401 | PL-4 |
 | GET | /pledges/{id} | owner | none | 200 pledge with progress: locked, at_risk, earned_back, forfeited, remaining, % of period | 404 | PL-4 |
 | PATCH | /pledges/{id} | owner | anything | never succeeds once locked | 409 `pledge_locked` | PL-2 |

@@ -29,3 +29,18 @@ connection. Nobody could move for 30 seconds.
 - **Also:** hashing a password takes 64 MB and all cores. Forty at once would have needed 2.5 GB, so
   now it's two at a time. That gives about 20 logins per second here, and far fewer on a small
   container. People log in once every 30 days, so this is enough.
+
+## Queries on half a million rows
+
+504,000 occurrences: 2,000 users with 3 daily quests, 84 days, the last 14 still to come.
+
+| Query | Before | After | What helped |
+| --- | --- | --- | --- |
+| Settlement: which days are over? | 62 ms, reads all 504,000 rows | 43 ms, then 7.5 ms | See below |
+| Today, for one user | 0.06 ms | | Nothing to do. The index behind `UNIQUE (quest_id, local_date)` already fits |
+
+Settlement took two steps. The partial index on open days alone saved little, because "is this day
+over?" depends on each user's time zone. So Postgres still had to read every open day, and most of
+those are in the future. The second step tells it something that is true for everyone: no place on
+earth is more than 14 hours ahead of UTC. Now the index can skip the future. It's small, too: 0.6 MB,
+next to 28 MB for the full one.

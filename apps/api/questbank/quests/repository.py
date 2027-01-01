@@ -6,6 +6,7 @@ from sqlalchemy import delete, exists, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, selectinload
 
+from questbank.pagination import PageQuery
 from questbank.quests.domain import Quest
 from questbank.quests.models import MakeupRow, OccurrenceRow, QuestRow
 from questbank.quests.task_types import TaskType, VerificationMethod
@@ -81,11 +82,13 @@ class QuestRepository:
     def get_occurrence(self, occurrence_id: UUID) -> OccurrenceRow | None:
         return self._session.get(OccurrenceRow, occurrence_id)
 
-    def list_for(self, user_id: UUID, include_archived: bool) -> Sequence[QuestRow]:
+    def page(
+        self, user_id: UUID, include_archived: bool, query: PageQuery
+    ) -> Sequence[QuestRow]:
         stmt = select(QuestRow).where(QuestRow.user_id == user_id)
         if not include_archived:
             stmt = stmt.where(QuestRow.archived_at.is_(None))
-        stmt = stmt.order_by(QuestRow.created_at.desc(), QuestRow.id.desc())
+        stmt = query.apply(stmt, QuestRow.created_at, QuestRow.id)
         return self._session.scalars(stmt).all()
 
     def has_money_on_it(self, quest_id: UUID) -> bool:

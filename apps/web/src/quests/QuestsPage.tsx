@@ -3,11 +3,13 @@ import { Link, useNavigate, useParams } from "react-router";
 import { api } from "../api/client";
 import { DAYS, METHODS, TASK_TYPES } from "./labels";
 import { QuestForm } from "./QuestForm";
+// The most that one page can hold. Nobody has 100 habits.
+const ALL = { params: { query: { limit: 100 } } };
 
 export function QuestsPage() {
   const quests = useQuery({
     queryKey: ["quests"],
-    queryFn: async () => (await api.GET("/quests")).data!,
+    queryFn: async () => (await api.GET("/quests", ALL)).data!.items,
   });
   if (quests.isPending) return <p role="status">Loading…</p>;
   if (quests.isError) return <p role="alert">{quests.error.message}</p>;

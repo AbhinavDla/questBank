@@ -16,6 +16,7 @@ from questbank.ledger.domain import (
 )
 from questbank.ledger.models import LedgerEntryRow, LedgerTransactionRow
 from questbank.ledger.money import Money
+from questbank.pagination import PageQuery
 
 
 @dataclass(frozen=True)
@@ -122,17 +123,19 @@ class LedgerRepository:
         )
         return self._session.scalar(stmt) is not None
 
-    def history(self, user_id: UUID, limit: int) -> Sequence[LedgerTransactionRow]:
+    def history(
+        self, user_id: UUID, query: PageQuery
+    ) -> Sequence[LedgerTransactionRow]:
         """Newest first, with the entries loaded in one extra query."""
         stmt = (
             select(LedgerTransactionRow)
             .where(LedgerTransactionRow.user_id == user_id)
             .options(selectinload(LedgerTransactionRow.entries))
-            .order_by(
-                LedgerTransactionRow.created_at.desc(), LedgerTransactionRow.id.desc()
-            )
         )
-        return self._session.scalars(stmt.limit(limit)).all()
+        stmt = query.apply(
+            stmt, LedgerTransactionRow.created_at, LedgerTransactionRow.id
+        )
+        return self._session.scalars(stmt).all()
 
 
 SHARED_ACROSS_PLEDGES = {Account.WALLET, Account.ROLLOVER_PENDING}

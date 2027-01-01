@@ -30,6 +30,8 @@ you do it, and write down the name you used. On Day 41 the AWS part becomes Terr
 
 - [ ] Parameters (SecureString): `DATABASE_URL` (Neon's `-pooler` address), `DIRECT_DATABASE_URL`
       (without the pooler, for migrations), `JWT_SECRET`, `ANTHROPIC_API_KEY`.
+- [ ] A time limit for every query of the API, set on its database role, because a pooler drops
+      startup options: `ALTER ROLE questbank_api SET statement_timeout = '5s';`
 - [ ] GitHub, Settings, Environments: variables `AWS_DEPLOY_ROLE`, `ECR_REPOSITORY_URL`,
       `ECS_EXECUTION_ROLE`, `ECS_INFRASTRUCTURE_ROLE` and `WEB_ORIGIN` (the web address, no slash
       at the end). Production also gets you as required reviewer.

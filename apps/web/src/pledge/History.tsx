@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { api } from "../api/client";
 import type { components } from "../api/schema";
 import { formatCents } from "./money";
@@ -16,18 +16,34 @@ export const ACCOUNTS: Record<string, string> = {
 };
 
 export function History() {
-  const history = useQuery({
+  const history = useInfiniteQuery({
     queryKey: ["ledger", "history"],
-    queryFn: async () => (await api.GET("/ledger/transactions")).data!,
+    queryFn: async ({ pageParam: cursor }) =>
+      (await api.GET("/ledger/transactions", { params: { query: { cursor } } })).data!,
+    initialPageParam: null as string | null,
+    getNextPageParam: (page) => page.next_cursor,
   });
   if (history.isPending) return <p role="status">Loading…</p>;
   if (history.isError) return <p role="alert">{history.error.message}</p>;
   return (
-    <ul className="divide-line divide-y">
-      {history.data.map((row) => (
-        <HistoryRow key={row.id} row={row} />
-      ))}
-    </ul>
+    <>
+      <ul className="divide-line divide-y">
+        {history.data.pages
+          .flatMap((page) => page.items)
+          .map((row) => (
+            <HistoryRow key={row.id} row={row} />
+          ))}
+      </ul>
+      {history.hasNextPage && (
+        <button
+          className="quiet w-full"
+          disabled={history.isFetchingNextPage}
+          onClick={() => history.fetchNextPage()}
+        >
+          Show more
+        </button>
+      )}
+    </>
   );
 }
 

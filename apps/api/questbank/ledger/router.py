@@ -23,6 +23,7 @@ from questbank.ledger.schemas import (
     TransactionOut,
 )
 from questbank.ledger.service import PledgeService, period_percent
+from questbank.pagination import Page, Paging
 from questbank.quests.domain import local_day
 
 router = APIRouter(tags=["ledger"])
@@ -124,6 +125,6 @@ def summary(user: CurrentUser, db: Db) -> SummaryOut:
 
 
 @router.get("/ledger/transactions")
-def transactions(user: CurrentUser, db: Db) -> list[TransactionOut]:
-    rows = LedgerRepository(db).history(user.id, limit=50)
-    return [TransactionOut.build(row) for row in rows]
+def transactions(user: CurrentUser, db: Db, query: Paging) -> Page[TransactionOut]:
+    rows = LedgerRepository(db).history(user.id, query)
+    return Page[TransactionOut].build(rows, query, TransactionOut.build)

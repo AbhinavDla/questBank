@@ -18,6 +18,7 @@ from questbank.quests.repository import QuestRepository, to_domain
 
 log = logging.getLogger("questbank.settlement")
 SETTLE_AFTER = timedelta(hours=3)  # 03:00 local, clear of midnight and clock changes
+FURTHEST_AHEAD = timedelta(hours=14)  # no time zone is further ahead of UTC
 ONE_DAY = timedelta(days=1)
 
 
@@ -39,6 +40,8 @@ def settle_days(
             .where(
                 OccurrenceRow.status == "pending",
                 OccurrenceRow.local_date < open_day(now),
+                # The same for everyone, so the index can skip the future days
+                OccurrenceRow.local_date <= (now + FURTHEST_AHEAD).date(),
             )
             .order_by(OccurrenceRow.local_date)
         ).all()

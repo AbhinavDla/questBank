@@ -4,6 +4,8 @@ import { api } from "../api/client";
 import type { components } from "../api/schema";
 import { useDebounced } from "../quests/useDebounced";
 import { formatCents, parseDollars } from "./money";
+// The most that one page can hold. Nobody has 100 habits.
+const ALL = { params: { query: { limit: 100 } } };
 
 type Terms = components["schemas"]["PledgeIn"];
 
@@ -20,7 +22,7 @@ export function PledgeForm() {
 
   const quests = useQuery({
     queryKey: ["quests"],
-    queryFn: async () => (await api.GET("/quests")).data!,
+    queryFn: async () => (await api.GET("/quests", ALL)).data!.items,
   });
   const chosen = quests.data?.filter((q) => !left.includes(q.id)) ?? [];
   const ready = cents !== null && startsOn && endsOn && chosen.length > 0;

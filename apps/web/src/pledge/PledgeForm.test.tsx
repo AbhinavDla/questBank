@@ -10,10 +10,13 @@ import { PledgeForm } from "./PledgeForm";
 beforeEach(() =>
   server.use(
     http.get("*/quests", () =>
-      HttpResponse.json([
-        { id: "a", title: "Study" },
-        { id: "b", title: "Read" },
-      ]),
+      HttpResponse.json({
+        items: [
+          { id: "a", title: "Study" },
+          { id: "b", title: "Read" },
+        ],
+        next_cursor: null,
+      }),
     ),
     http.post("*/pledges/preview", () =>
       HttpResponse.json({ total_cents: 6000, shares: [] }),

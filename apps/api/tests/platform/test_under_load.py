@@ -32,8 +32,8 @@ def test_a_crowd_gets_through_two_connections(engine: Engine) -> None:
     ):
         register(client, "crowd@example.com", "Crowd")
         try:
-            answers = people.map(lambda _: client.get("/quests").status_code, range(300))
-            assert set(answers) == {200}
+            answers = people.map(lambda _: client.get("/quests"), range(300))
+            assert {answer.status_code for answer in answers} == {200}
         finally:  # this test commits for real, so it tidies up
             with engine.begin() as connection:
                 connection.execute(text("DELETE FROM sessions"))

@@ -40,8 +40,8 @@ def test_archiving_clears_the_future_and_can_be_repeated(alice: TestClient) -> N
     second = alice.post(f"/quests/{quest_id}/archive").json()
     assert first["archived_at"] == second["archived_at"] is not None
     assert alice.get("/today").json()["occurrences"] == []
-    assert alice.get("/quests").json() == []
-    assert len(alice.get("/quests?include_archived=true").json()) == 1
+    assert alice.get("/quests").json()["items"] == []
+    assert len(alice.get("/quests?include_archived=true").json()["items"]) == 1
 
 
 def test_a_note_for_today(alice: TestClient) -> None:

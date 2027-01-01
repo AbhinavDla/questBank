@@ -534,6 +534,20 @@ export interface components {
             focus_note: string | null;
             makeup: components["schemas"]["MakeupOut"] | null;
         };
+        /** Page[QuestOut] */
+        Page_QuestOut_: {
+            /** Items */
+            items: components["schemas"]["QuestOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[TransactionOut] */
+        Page_TransactionOut_: {
+            /** Items */
+            items: components["schemas"]["TransactionOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** PlannedShareOut */
         PlannedShareOut: {
             /**
@@ -1008,6 +1022,8 @@ export interface operations {
         parameters: {
             query?: {
                 include_archived?: boolean;
+                limit?: number;
+                cursor?: string | null;
             };
             header?: never;
             path?: never;
@@ -1023,7 +1039,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["QuestOut"][];
+                    "application/json": components["schemas"]["Page_QuestOut_"];
                 };
             };
             /** @description Validation Error */
@@ -1682,7 +1698,10 @@ export interface operations {
     };
     transactions_ledger_transactions_get: {
         parameters: {
-            query?: never;
+            query?: {
+                limit?: number;
+                cursor?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: {
@@ -1697,7 +1716,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TransactionOut"][];
+                    "application/json": components["schemas"]["Page_TransactionOut_"];
                 };
             };
             /** @description Validation Error */

@@ -67,7 +67,7 @@ def test_bob_sees_only_his_own_money(alice: TestClient, bob: TestClient) -> None
     ready(alice)
     pledge_id = pledge(alice).json()["id"]
     assert set(bob.get("/ledger/summary").json().values()) == {0}
-    assert bob.get("/ledger/transactions").json() == []
+    assert bob.get("/ledger/transactions").json()["items"] == []
     assert bob.get("/pledges").json() == []
     assert bob.get(f"/pledges/{pledge_id}").status_code == 404
 
@@ -110,7 +110,7 @@ def test_no_tasks_in_the_period_is_a_422(alice: TestClient) -> None:
 def test_a_locked_pledge_protects_its_rules(alice: TestClient) -> None:
     ready(alice)
     pledge_id = pledge(alice).json()["id"]
-    quest = f"/quests/{alice.get('/quests').json()[0]['id']}"
+    quest = f"/quests/{alice.get('/quests').json()['items'][0]['id']}"
     for response in (
         alice.patch(f"/pledges/{pledge_id}", json={"money_cents": 1}),
         alice.patch(quest, json={"days_of_week": [1]}),
@@ -128,7 +128,7 @@ def test_a_locked_pledge_protects_its_rules(alice: TestClient) -> None:
 def test_history_explains_every_cent(alice: TestClient) -> None:
     ready(alice)
     pledge(alice)
-    lock, deposit = alice.get("/ledger/transactions").json()
+    lock, deposit = alice.get("/ledger/transactions").json()["items"]
     assert (lock["description"], deposit["description"]) == (
         "Pledge locked",
         "Money set aside",
@@ -181,7 +181,7 @@ def test_checking_in_pays_that_days_share(alice: TestClient) -> None:
     assert (summary["earned_back"], summary["locked"]) == (857, 5143)
     progress = alice.get(f"/pledges/{pledge_id}").json()
     assert (progress["earned_back"], progress["locked"]) == (857, 5143)
-    newest = alice.get("/ledger/transactions").json()[0]["description"]
+    newest = alice.get("/ledger/transactions").json()["items"][0]["description"]
     assert newest.startswith("Meditate, ") and newest.endswith(": earned back")
 
 

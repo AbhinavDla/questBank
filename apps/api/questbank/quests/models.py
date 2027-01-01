@@ -6,11 +6,13 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Index,
     SmallInteger,
     String,
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -48,6 +50,12 @@ class OccurrenceRow(Base):
     __table_args__ = (
         UniqueConstraint("quest_id", "local_date"),
         CheckConstraint("share_cents >= 0", name="share_not_negative"),
+        # Settlement looks for open days only, and almost every old day is closed
+        Index(
+            "ix_quest_occurrences_open",
+            "local_date",
+            postgresql_where=text("status = 'pending'"),
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)

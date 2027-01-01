@@ -9,6 +9,7 @@ from questbank.db import get_session
 from questbank.identity.dependencies import CurrentUser
 from questbank.identity.domain import User
 from questbank.identity.service import utc_now
+from questbank.pagination import Page, Paging
 from questbank.quests.check_in import CheckInService
 from questbank.quests.domain import local_day
 from questbank.quests.models import OccurrenceRow
@@ -68,10 +69,11 @@ def create_quest(body: QuestIn, user: CurrentUser, service: Service) -> QuestOut
 def list_quests(
     user: CurrentUser,
     db: Db,
+    query: Paging,
     include_archived: bool = False,
-) -> list[QuestOut]:
-    rows = QuestRepository(db).list_for(user.id, include_archived)
-    return [QuestOut.model_validate(row) for row in rows]
+) -> Page[QuestOut]:
+    rows = QuestRepository(db).page(user.id, include_archived, query)
+    return Page[QuestOut].build(rows, query, QuestOut.model_validate)
 
 
 @router.get("/task-types/detect")

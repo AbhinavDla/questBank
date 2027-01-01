@@ -1,0 +1,28 @@
+import type { Occurrence } from "../api/client";
+import { METHODS } from "../quests/labels";
+import { HonorCheckIn } from "./HonorCheckIn";
+import { TimerCheckIn } from "./TimerCheckIn";
+
+/** The right way to prove this task. */
+export function CheckIn({ occurrence }: { occurrence: Occurrence }) {
+  if (occurrence.status === "completed") {
+    return (
+      <p className="text-brand font-semibold">
+        Done. Proof: {METHODS[occurrence.completed_via ?? "honor"]}
+      </p>
+    );
+  }
+  switch (occurrence.verification_method) {
+    case "honor":
+      return <HonorCheckIn occurrenceId={occurrence.id} />;
+    case "timer":
+      return <TimerCheckIn occurrenceId={occurrence.id} />;
+    default:
+      return (
+        <p className="text-muted">
+          {METHODS[occurrence.verification_method]} isn't ready yet. Until then, you
+          can change this quest's proof to Honor.
+        </p>
+      );
+  }
+}

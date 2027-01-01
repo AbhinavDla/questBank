@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import type { Occurrence } from "../api/client";
+import { HonorCheckIn } from "../checkin/HonorCheckIn";
 import { TASK_TYPES } from "../quests/labels";
 import { ProgressRing } from "./ProgressRing";
 import { useToday } from "./useToday";
@@ -48,17 +49,22 @@ export function TodayPage() {
 function QuestCard({ occurrence }: { occurrence: Occurrence }) {
   const done = occurrence.status === "completed";
   return (
-    <li className="card flex items-center justify-between gap-4">
-      <div>
-        <Link to={`/occurrences/${occurrence.id}`} className="font-medium">
-          {occurrence.title}
-        </Link>
-        <p className="text-muted text-sm">
-          {TASK_TYPES[occurrence.task_type]}
-          {occurrence.focus_note && `: ${occurrence.focus_note}`}
-        </p>
+    <li className="card grid gap-3">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <Link to={`/occurrences/${occurrence.id}`} className="font-medium">
+            {occurrence.title}
+          </Link>
+          <p className="text-muted text-sm">
+            {TASK_TYPES[occurrence.task_type]}
+            {occurrence.focus_note && `: ${occurrence.focus_note}`}
+          </p>
+        </div>
+        {done && <span className="text-brand text-sm font-semibold">Done</span>}
       </div>
-      {done && <span className="text-brand text-sm font-semibold">Done</span>}
+      {!done && occurrence.verification_method === "honor" && (
+        <HonorCheckIn occurrenceId={occurrence.id} />
+      )}
     </li>
   );
 }

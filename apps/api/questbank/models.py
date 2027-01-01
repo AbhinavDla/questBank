@@ -2,4 +2,5 @@
 
 import questbank.identity.login_limiter
 import questbank.identity.models
-import questbank.quests.models  # noqa: F401
+import questbank.quests.models
+import questbank.verification.models  # noqa: F401

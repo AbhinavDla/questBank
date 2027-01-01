@@ -775,6 +775,193 @@
         }
       }
     },
+    "/occurrences/{occurrence_id}/honor": {
+      "post": {
+        "tags": [
+          "quests"
+        ],
+        "summary": "Honor",
+        "operationId": "honor_occurrences__occurrence_id__honor_post",
+        "parameters": [
+          {
+            "name": "occurrence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Occurrence Id"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HonorIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccurrenceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/occurrences/{occurrence_id}/timer": {
+      "post": {
+        "tags": [
+          "quests"
+        ],
+        "summary": "Start Timer",
+        "operationId": "start_timer_occurrences__occurrence_id__timer_post",
+        "parameters": [
+          {
+            "name": "occurrence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Occurrence Id"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimerOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/occurrences/{occurrence_id}/timer/finish": {
+      "post": {
+        "tags": [
+          "quests"
+        ],
+        "summary": "Finish Timer",
+        "operationId": "finish_timer_occurrences__occurrence_id__timer_finish_post",
+        "parameters": [
+          {
+            "name": "occurrence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Occurrence Id"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccurrenceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -834,6 +1021,20 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "HonorIn": {
+        "properties": {
+          "sentence": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Sentence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sentence"
+        ],
+        "title": "HonorIn"
       },
       "LoginIn": {
         "properties": {
@@ -920,6 +1121,17 @@
             "type": "string",
             "title": "Status"
           },
+          "completed_via": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed Via"
+          },
           "focus_note": {
             "anyOf": [
               {
@@ -942,6 +1154,7 @@
           "verification_method",
           "target_count",
           "status",
+          "completed_via",
           "focus_note"
         ],
         "title": "OccurrenceOut"
@@ -1128,7 +1341,7 @@
             "anyOf": [
               {
                 "type": "integer",
-                "maximum": 100.0,
+                "maximum": 240.0,
                 "minimum": 1.0
               },
               {
@@ -1264,7 +1477,7 @@
             "anyOf": [
               {
                 "type": "integer",
-                "maximum": 100.0,
+                "maximum": 240.0,
                 "minimum": 1.0
               },
               {
@@ -1320,6 +1533,25 @@
           "general"
         ],
         "title": "TaskType"
+      },
+      "TimerOut": {
+        "properties": {
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "started_at",
+          "minutes"
+        ],
+        "title": "TimerOut"
       },
       "TodayOut": {
         "properties": {

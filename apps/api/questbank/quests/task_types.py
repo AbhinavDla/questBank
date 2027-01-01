@@ -19,6 +19,9 @@ class VerificationMethod(StrEnum):
     HONOR = "honor"
 
 
+MAX_TARGET = 240  # applications a day, or minutes on a timer
+
+
 @dataclass(frozen=True)
 class TaskTypeGuess:
     task_type: TaskType
@@ -52,7 +55,7 @@ _DEFAULT_METHOD = {
 }
 
 _COUNT = re.compile(r"\b(\d{1,3})\b")
-_MINUTES = re.compile(r"\b\d+\s*(min|mins|minutes|h|hr|hours?)\b")
+_DURATION = re.compile(r"\b(\d{1,3})\s*(min|mins|minutes|h|hr|hours?)\b")
 
 
 def detect_task_type(title: str) -> TaskTypeGuess:
@@ -66,7 +69,8 @@ def detect_task_type(title: str) -> TaskTypeGuess:
             return TaskTypeGuess(task_type, _DEFAULT_METHOD[task_type], target)
 
     # General: suggest a timer when the title names a duration, else honor.
-    method = (
-        VerificationMethod.TIMER if _MINUTES.search(text) else VerificationMethod.HONOR
-    )
-    return TaskTypeGuess(TaskType.GENERAL, method)
+    if match := _DURATION.search(text):
+        minutes = int(match[1]) * (60 if match[2].startswith("h") else 1)
+        if 1 <= minutes <= MAX_TARGET:
+            return TaskTypeGuess(TaskType.GENERAL, VerificationMethod.TIMER, minutes)
+    return TaskTypeGuess(TaskType.GENERAL, VerificationMethod.HONOR)

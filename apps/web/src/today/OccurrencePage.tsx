@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { api, type Occurrence } from "../api/client";
+import { CheckIn } from "../checkin/CheckIn";
 import { METHODS, TASK_TYPES } from "../quests/labels";
 
 export function OccurrencePage() {
@@ -24,6 +25,8 @@ export function OccurrencePage() {
         {TASK_TYPES[task_type]}, {local_date}. Proof: {METHODS[verification_method]}
       </p>
       <Note occurrence={occurrence.data} />
+      <h2>Check in</h2>
+      <CheckIn occurrence={occurrence.data} />
     </section>
   );
 }

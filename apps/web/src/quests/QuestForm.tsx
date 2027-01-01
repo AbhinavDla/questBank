@@ -15,7 +15,7 @@ const schema = z.object({
   days: z.array(z.string()).min(1, "Pick at least one day"),
   task_type: z.string(), // "" means: let the app guess
   verification_method: z.string(),
-  target_count: z.string().regex(/^(|[1-9]\d?|100)$/, "A whole number from 1 to 100"),
+  target_count: z.string().regex(/^(|[1-9]\d?|1\d\d|2[0-3]\d|240)$/, "A whole number from 1 to 240"),
 });
 type QuestFormValues = z.infer<typeof schema>;
 

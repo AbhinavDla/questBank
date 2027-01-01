@@ -6,14 +6,14 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from questbank.quests.domain import percent
 from questbank.quests.models import OccurrenceRow
-from questbank.quests.task_types import TaskType, VerificationMethod
+from questbank.quests.task_types import MAX_TARGET, TaskType, VerificationMethod
 
 Weekday = Annotated[int, Field(ge=1, le=7)]
 Days = Annotated[frozenset[Weekday], Field(min_length=1)]
 Title = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)
 ]
-Target = Annotated[int, Field(ge=1, le=100)]
+Target = Annotated[int, Field(ge=1, le=MAX_TARGET)]
 
 
 class QuestIn(BaseModel):
@@ -59,6 +59,15 @@ class NoteIn(BaseModel):
     focus_note: str | None = Field(max_length=120)
 
 
+class HonorIn(BaseModel):
+    sentence: str = Field(max_length=500)
+
+
+class TimerOut(BaseModel):
+    started_at: datetime
+    minutes: int
+
+
 class OccurrenceOut(BaseModel):
     id: UUID
     quest_id: UUID
@@ -68,6 +77,7 @@ class OccurrenceOut(BaseModel):
     verification_method: str
     target_count: int | None
     status: str
+    completed_via: str | None
     focus_note: str | None
 
     @classmethod
@@ -81,6 +91,7 @@ class OccurrenceOut(BaseModel):
             verification_method=row.quest.verification_method,
             target_count=row.quest.target_count,
             status=row.status,
+            completed_via=row.completed_via,
             focus_note=row.focus_note,
         )
 

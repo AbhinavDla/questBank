@@ -7,19 +7,23 @@ from sqlalchemy.orm import Session
 from questbank.db import get_session
 from questbank.identity.dependencies import CurrentUser
 from questbank.identity.service import utc_now
+from questbank.quests.check_in import CheckInService
 from questbank.quests.repository import QuestRepository
 from questbank.quests.schemas import (
     GuessOut,
+    HonorIn,
     NoteIn,
     OccurrenceOut,
     ProgressOut,
     QuestIn,
     QuestOut,
     QuestPatch,
+    TimerOut,
     TodayOut,
 )
 from questbank.quests.service import QuestService
 from questbank.quests.task_types import detect_task_type
+from questbank.verification.domain import verifiers
 
 router = APIRouter(tags=["quests"])
 
@@ -29,6 +33,13 @@ def get_quest_service(db: Annotated[Session, Depends(get_session)]) -> QuestServ
 
 
 Service = Annotated[QuestService, Depends(get_quest_service)]
+
+
+def get_check_in(db: Annotated[Session, Depends(get_session)]) -> CheckInService:
+    return CheckInService(db, verifiers, utc_now)
+
+
+CheckIn = Annotated[CheckInService, Depends(get_check_in)]
 
 
 @router.post("/quests", status_code=status.HTTP_201_CREATED)
@@ -94,3 +105,23 @@ def set_note(
 ) -> OccurrenceOut:
     row = service.set_note(user, occurrence_id, body.focus_note)
     return OccurrenceOut.build(row)
+
+
+@router.post("/occurrences/{occurrence_id}/honor")
+def honor(
+    occurrence_id: UUID, body: HonorIn, user: CurrentUser, check_in: CheckIn
+) -> OccurrenceOut:
+    return OccurrenceOut.build(check_in.honor(user, occurrence_id, body.sentence))
+
+
+@router.post("/occurrences/{occurrence_id}/timer")
+def start_timer(occurrence_id: UUID, user: CurrentUser, check_in: CheckIn) -> TimerOut:
+    started_at, minutes = check_in.start_timer(user, occurrence_id)
+    return TimerOut(started_at=started_at, minutes=minutes)
+
+
+@router.post("/occurrences/{occurrence_id}/timer/finish")
+def finish_timer(
+    occurrence_id: UUID, user: CurrentUser, check_in: CheckIn
+) -> OccurrenceOut:
+    return OccurrenceOut.build(check_in.finish_timer(user, occurrence_id))

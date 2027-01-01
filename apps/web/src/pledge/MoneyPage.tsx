@@ -1,0 +1,71 @@
+import { useMe } from "../auth/useMe";
+import { DepositForm } from "./DepositForm";
+import { History } from "./History";
+import { formatCents } from "./money";
+import { PledgeForm } from "./PledgeForm";
+import { useLedger, usePledges, type Ledger, type Pledge } from "./useLedger";
+
+const SHOWN = [
+  ["wallet", "Wallet"],
+  ["locked", "Locked"],
+  ["at_risk", "On hold"],
+  ["earned_back", "Earned back"],
+  ["forfeited", "Forfeited"],
+] as const;
+
+export function MoneyPage() {
+  const me = useMe();
+  const ledger = useLedger();
+  const pledges = usePledges();
+
+  if (me.data && !me.data.money_stake_enabled) {
+    return <p>The money stake is off. You can turn it on in your profile.</p>;
+  }
+  if (ledger.isError) return <p role="alert">{ledger.error.message}</p>;
+  if (!ledger.data || !pledges.data) return <p role="status">Loading…</p>;
+  const active = pledges.data.find((pledge) => pledge.status === "active");
+  return (
+    <section>
+      <h1>Money</h1>
+      <Balances ledger={ledger.data} />
+      <h2>{active ? "Your pledge" : "New pledge"}</h2>
+      {active ? <ActivePledge pledge={active} /> : <PledgeForm />}
+      <h2>Set money aside</h2>
+      <DepositForm />
+      <h2>History</h2>
+      <History />
+    </section>
+  );
+}
+
+function Balances({ ledger }: { ledger: Ledger }) {
+  return (
+    <dl className="card grid grid-cols-2 gap-4">
+      {SHOWN.map(([account, label]) => (
+        <div key={account}>
+          <dt id={account}>{label}</dt>
+          <dd aria-labelledby={account}>{formatCents(ledger[account])}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function ActivePledge({ pledge }: { pledge: Pledge }) {
+  return (
+    <div className="card grid gap-3">
+      <p>
+        {formatCents(pledge.money_cents)} from {pledge.starts_on} to {pledge.ends_on}
+      </p>
+      <progress
+        max={100}
+        value={pledge.percent_of_period}
+        aria-label="How much of the period has passed"
+      />
+      <p className="text-muted text-sm">
+        {pledge.percent_of_period}% of the period has passed.{" "}
+        {formatCents(pledge.locked)} is still locked.
+      </p>
+    </div>
+  );
+}

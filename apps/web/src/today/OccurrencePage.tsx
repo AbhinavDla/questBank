@@ -64,7 +64,7 @@ function Note({ occurrence }: { occurrence: Occurrence }) {
       </label>
       {save.isError && <p role="alert">{save.error.message}</p>}
       {save.isSuccess && <p role="status">Saved</p>}
-      <button disabled={save.isPending}>Save note</button>
+      <button className="quiet" disabled={save.isPending}>Save note</button>
     </form>
   );
 }

@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "typecheck": "tsc -b",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "gen:api": "npx --yes --package openapi-typescript@7.13.0 --package typescript@5.9 -- openapi-typescript openapi.json -o src/api/schema.d.ts",
     "preview": "vite preview"
   },

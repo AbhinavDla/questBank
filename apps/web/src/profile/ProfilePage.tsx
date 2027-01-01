@@ -34,6 +34,7 @@ function ProfileForm({ user }: { user: User }) {
     week_start: user.week_start,
     equipment: user.equipment,
     diet_prefs: user.diet_prefs,
+    money_stake_enabled: user.money_stake_enabled,
   });
   const set = (changes: Partial<typeof form>) => setForm({ ...form, ...changes });
   const queryClient = useQueryClient();
@@ -111,6 +112,14 @@ function ProfileForm({ user }: { user: User }) {
         chosen={form.diet_prefs}
         onChange={(diet_prefs) => set({ diet_prefs })}
       />
+      <label>
+        <input
+          type="checkbox"
+          checked={form.money_stake_enabled}
+          onChange={(e) => set({ money_stake_enabled: e.target.checked })}
+        />
+        Use money as a stake
+      </label>
       {save.isError && <p role="alert">{save.error.message}</p>}
       {save.isSuccess && <p role="status">Saved</p>}
       <button disabled={save.isPending}>Save</button>

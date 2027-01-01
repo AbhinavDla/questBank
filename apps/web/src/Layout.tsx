@@ -1,13 +1,17 @@
 import { NavLink, Outlet } from "react-router";
+import { useMe } from "./auth/useMe";
 
 const LINKS = [
   ["/today", "Today"],
   ["/quests", "Quests"],
+  ["/money", "Money"],
   ["/profile", "Profile"],
 ];
 
 /** The frame around every screen: content on top, navigation in thumb reach. */
 export function Layout() {
+  const money = useMe().data?.money_stake_enabled ?? true;
+  const links = LINKS.filter(([to]) => money || to !== "/money");
   return (
     <>
       <main className="mx-auto max-w-xl px-4 pt-6 pb-28">
@@ -15,7 +19,7 @@ export function Layout() {
       </main>
       <nav className="border-line bg-card fixed inset-x-0 bottom-0 border-t pb-[env(safe-area-inset-bottom)]">
         <ul className="mx-auto flex max-w-xl">
-          {LINKS.map(([to, name]) => (
+          {links.map(([to, name]) => (
             <li key={to} className="flex-1">
               <NavLink
                 to={to}

@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import type { Occurrence } from "../api/client";
 import { HonorCheckIn } from "../checkin/HonorCheckIn";
+import { formatCents } from "../pledge/money";
 import { TASK_TYPES } from "../quests/labels";
 import { ProgressRing } from "./ProgressRing";
 import { useToday } from "./useToday";
@@ -58,6 +59,8 @@ function QuestCard({ occurrence }: { occurrence: Occurrence }) {
           <p className="text-muted text-sm">
             {TASK_TYPES[occurrence.task_type]}
             {occurrence.focus_note && `: ${occurrence.focus_note}`}
+            {occurrence.share_cents != null &&
+              `, ${formatCents(occurrence.share_cents)} ${done ? "earned" : "at stake"}`}
           </p>
         </div>
         {done && <span className="text-brand text-sm font-semibold">Done</span>}

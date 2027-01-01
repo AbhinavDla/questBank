@@ -1,0 +1,161 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { api } from "../api/client";
+import type { components } from "../api/schema";
+import { useDebounced } from "../quests/useDebounced";
+import { formatCents, parseDollars } from "./money";
+
+type Terms = components["schemas"]["PledgeIn"];
+
+export function PledgeForm() {
+  const queryClient = useQueryClient();
+  const [amount, setAmount] = useState("");
+  const [startsOn, setStartsOn] = useState("");
+  const [endsOn, setEndsOn] = useState("");
+  const [left, setLeft] = useState<string[]>([]); // quests the user left out
+  const [weights, setWeights] = useState<Record<string, number>>({});
+  // One key per pledge, not per tap. A retry of the same form reuses it.
+  const [key, setKey] = useState(() => crypto.randomUUID());
+  const cents = parseDollars(amount);
+
+  const quests = useQuery({
+    queryKey: ["quests"],
+    queryFn: async () => (await api.GET("/quests")).data!,
+  });
+  const chosen = quests.data?.filter((q) => !left.includes(q.id)) ?? [];
+  const ready = cents !== null && startsOn && endsOn && chosen.length > 0;
+  const terms: Terms | null = ready
+    ? {
+        money_cents: cents,
+        starts_on: startsOn,
+        ends_on: endsOn,
+        quest_ids: chosen.map((q) => q.id),
+        weights: Object.fromEntries(
+          chosen.filter((q) => (weights[q.id] ?? 1) > 1).map((q) => [q.id, weights[q.id]]),
+        ),
+      }
+    : null;
+
+  const lock = useMutation({
+    mutationFn: (body: Terms) =>
+      api.POST("/pledges", { params: { header: { "Idempotency-Key": key } }, body }),
+    onSuccess: async () => {
+      setKey(crypto.randomUUID()); // the next pledge is a new one
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["ledger"] }),
+        queryClient.invalidateQueries({ queryKey: ["today"] }),
+      ]);
+    },
+  });
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (terms) lock.mutate(terms);
+      }}
+    >
+      <label>
+        Amount in dollars
+        <input
+          inputMode="decimal"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+        />
+      </label>
+      {amount !== "" && cents === null && (
+        <p role="alert">Enter an amount like 60 or 60.50</p>
+      )}
+      <div className="grid grid-cols-2 gap-4">
+        <label>
+          First day
+          <input
+            type="date"
+            value={startsOn}
+            onChange={(e) => setStartsOn(e.target.value)}
+          />
+        </label>
+        <label>
+          Last day
+          <input
+            type="date"
+            value={endsOn}
+            onChange={(e) => setEndsOn(e.target.value)}
+          />
+        </label>
+      </div>
+      <fieldset className="grid">
+        <legend>What does it cover?</legend>
+        {quests.data?.map((quest) => (
+          <div key={quest.id} className="flex items-center justify-between gap-3">
+            <label>
+              <input
+                type="checkbox"
+                checked={!left.includes(quest.id)}
+                onChange={(e) =>
+                  setLeft(
+                    e.target.checked
+                      ? left.filter((id) => id !== quest.id)
+                      : [...left, quest.id],
+                  )
+                }
+              />
+              {quest.title}
+            </label>
+            <select
+              aria-label={`Weight of ${quest.title}`}
+              className="w-32"
+              value={weights[quest.id] ?? 1}
+              onChange={(e) =>
+                setWeights({ ...weights, [quest.id]: Number(e.target.value) })
+              }
+            >
+              {[1, 2, 3, 4, 5].map((n) => (
+                <option key={n} value={n}>
+                  {n === 1 ? "Normal" : `${n} times`}
+                </option>
+              ))}
+            </select>
+          </div>
+        ))}
+      </fieldset>
+      {terms && <Preview terms={terms} />}
+      <p className="text-muted text-sm">
+        Once it's locked, the amount, the dates and the days can't change.
+      </p>
+      {lock.isError && <p role="alert">{lock.error.message}</p>}
+      {lock.isSuccess && <p role="status">Locked. Good luck!</p>}
+      <button disabled={!terms || lock.isPending}>Lock it</button>
+    </form>
+  );
+}
+
+function Preview({ terms }: { terms: Terms }) {
+  const asked = useDebounced(JSON.stringify(terms));
+  const preview = useQuery({
+    queryKey: ["preview", asked],
+    queryFn: async () =>
+      (await api.POST("/pledges/preview", { body: JSON.parse(asked) as Terms })).data!,
+    retry: false,
+  });
+  if (preview.isError) return <p role="alert">{preview.error.message}</p>;
+  if (!preview.data) return <p role="status">Working out the shares…</p>;
+  const { shares, total_cents } = preview.data;
+  return (
+    <details className="card">
+      <summary className="min-h-11 content-center">
+        {shares.length} tasks, {formatCents(total_cents)} in total
+      </summary>
+      <ul className="text-sm tabular-nums">
+        {shares.map((share, n) => (
+          <li key={n} className="flex justify-between py-1">
+            <span>
+              {share.day}, {share.title}
+            </span>
+            <span>{formatCents(share.share_cents)}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}

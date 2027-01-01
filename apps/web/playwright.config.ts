@@ -6,6 +6,8 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:5173",
     trace: "on-first-retry", // a full recording, only when something failed
+    // Set PW_CHROMIUM to use a browser that is already on the machine.
+    launchOptions: { executablePath: process.env.PW_CHROMIUM },
   },
   webServer: {
     command: "npm run dev",

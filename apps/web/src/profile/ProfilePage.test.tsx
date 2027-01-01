@@ -14,6 +14,7 @@ const user = {
   week_start: 1,
   equipment: ["barbell"],
   diet_prefs: [],
+  money_stake_enabled: true,
 };
 
 test("saving sends the whole form, with the changed boxes", async () => {

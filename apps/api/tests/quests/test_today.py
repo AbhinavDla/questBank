@@ -49,7 +49,7 @@ def test_today_follows_each_users_clock(session: Session) -> None:
     for user in (la, tokyo):
         service.create(user, "Gym", frozenset({1}))  # Mondays only
 
-    assert [o.quest.title for o in service.today(la)[1]] == ["Gym"]
+    assert [o.quest.title for o, _ in service.today(la)[1]] == ["Gym"]
     assert service.today(tokyo)[1] == []  # already Tuesday there
 
 

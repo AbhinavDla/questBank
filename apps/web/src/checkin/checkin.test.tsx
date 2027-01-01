@@ -26,7 +26,7 @@ test.each([
 ])("with %i minutes to go, Finish is disabled: %s", async (minutes, disabled) => {
   server.use(
     http.post("*/occurrences/1/timer", () =>
-      HttpResponse.json({ started_at: new Date().toISOString(), minutes }),
+      HttpResponse.json({ started_at: new Date().toISOString(), minutes, minutes_with_makeup: minutes }),
     ),
   );
   show(<TimerCheckIn occurrenceId="1" />);

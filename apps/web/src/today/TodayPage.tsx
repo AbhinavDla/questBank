@@ -3,6 +3,7 @@ import type { Occurrence } from "../api/client";
 import { HonorCheckIn } from "../checkin/HonorCheckIn";
 import { formatCents } from "../pledge/money";
 import { TASK_TYPES } from "../quests/labels";
+import { MakeupLine } from "./MakeupLine";
 import { ProgressRing } from "./ProgressRing";
 import { useToday } from "./useToday";
 
@@ -62,6 +63,7 @@ function QuestCard({ occurrence }: { occurrence: Occurrence }) {
             {occurrence.share_cents != null &&
               `, ${formatCents(occurrence.share_cents)} ${done ? "earned" : "at stake"}`}
           </p>
+          <MakeupLine occurrence={occurrence} />
         </div>
         {done && <span className="text-brand text-sm font-semibold">Done</span>}
       </div>

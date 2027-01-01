@@ -775,6 +775,60 @@
         }
       }
     },
+    "/makeups": {
+      "get": {
+        "tags": [
+          "quests"
+        ],
+        "summary": "Makeups",
+        "description": "Everything still to make up today, merged or not.",
+        "operationId": "makeups_makeups_get",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OccurrenceOut"
+                  },
+                  "title": "Response Makeups Makeups Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/occurrences/{occurrence_id}/honor": {
       "post": {
         "tags": [
@@ -1556,6 +1610,30 @@
         ],
         "title": "LoginIn"
       },
+      "MakeupOut": {
+        "properties": {
+          "missed_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Missed On"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "own_card": {
+            "type": "boolean",
+            "title": "Own Card"
+          }
+        },
+        "type": "object",
+        "required": [
+          "missed_on",
+          "status",
+          "own_card"
+        ],
+        "title": "MakeupOut"
+      },
       "NoteIn": {
         "properties": {
           "focus_note": {
@@ -1653,6 +1731,16 @@
               }
             ],
             "title": "Focus Note"
+          },
+          "makeup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MakeupOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1667,7 +1755,8 @@
           "status",
           "completed_via",
           "share_cents",
-          "focus_note"
+          "focus_note",
+          "makeup"
         ],
         "title": "OccurrenceOut"
       },
@@ -2257,12 +2346,17 @@
           "minutes": {
             "type": "integer",
             "title": "Minutes"
+          },
+          "minutes_with_makeup": {
+            "type": "integer",
+            "title": "Minutes With Makeup"
           }
         },
         "type": "object",
         "required": [
           "started_at",
-          "minutes"
+          "minutes",
+          "minutes_with_makeup"
         ],
         "title": "TimerOut"
       },

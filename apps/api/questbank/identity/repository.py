@@ -8,6 +8,11 @@ from questbank.identity.domain import User
 from questbank.identity.models import SessionRow, UserRow
 
 
+def lock_user(session: Session, user_id: UUID) -> None:
+    """Wait for our turn: one change at a time for this user, until we commit."""
+    session.execute(select(UserRow.id).where(UserRow.id == user_id).with_for_update())
+
+
 class UserRepository:
     def __init__(self, session: Session) -> None:
         self._session = session

@@ -24,13 +24,23 @@ export function TimerCheckIn({ occurrenceId }: { occurrenceId: string }) {
       </div>
     );
   }
-  const endsAt = Date.parse(start.data.started_at) + start.data.minutes * 60_000;
-  const left = Math.max(0, Math.ceil((endsAt - now) / 1000));
+  const { started_at, minutes, minutes_with_makeup } = start.data;
+  const passed = Math.floor((now - Date.parse(started_at)) / 1000);
+  const left = Math.max(0, minutes * 60 - passed);
+  const more = Math.max(0, minutes_with_makeup * 60 - passed);
   return (
     <div className="grid gap-3">
       <p role="timer" className="text-center text-5xl font-semibold tabular-nums">
         {clock(left)}
       </p>
+      {minutes_with_makeup > minutes && left === 0 && (
+        <p>
+          Today is covered.{" "}
+          {more > 0
+            ? `Keep going for ${clock(more)} to make up for yesterday too.`
+            : "Yesterday is covered too."}
+        </p>
+      )}
       {finish.isError && <p role="alert">{finish.error.message}</p>}
       <button onClick={() => finish.mutate()} disabled={left > 0 || finish.isPending}>
         Finish

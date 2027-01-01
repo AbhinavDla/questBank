@@ -8,6 +8,7 @@ from questbank.db import get_session
 from questbank.identity.dependencies import CurrentUser
 from questbank.identity.service import utc_now
 from questbank.quests.check_in import CheckInService
+from questbank.quests.models import OccurrenceRow
 from questbank.quests.repository import QuestRepository
 from questbank.quests.schemas import (
     GuessOut,
@@ -41,6 +42,10 @@ def get_check_in(db: Annotated[Session, Depends(get_session)]) -> CheckInService
 
 
 CheckIn = Annotated[CheckInService, Depends(get_check_in)]
+
+
+def _card(service: QuestService, row: OccurrenceRow) -> OccurrenceOut:
+    return OccurrenceOut.build(*service.with_makeup(row))
 
 
 @router.post("/quests", status_code=status.HTTP_201_CREATED)
@@ -86,10 +91,11 @@ def archive_quest(quest_id: UUID, user: CurrentUser, service: Service) -> QuestO
 @router.get("/today")
 def today(user: CurrentUser, service: Service) -> TodayOut:
     day, rows = service.today(user)
+    cards = [OccurrenceOut.build(row, makeup) for row, makeup in rows]
     return TodayOut(
         local_date=day,
-        progress=ProgressOut.build([row.status for row in rows]),
-        occurrences=[OccurrenceOut.build(row) for row in rows],
+        progress=ProgressOut.build([card.status for card in cards]),
+        occurrences=cards,
     )
 
 
@@ -97,32 +103,43 @@ def today(user: CurrentUser, service: Service) -> TodayOut:
 def get_occurrence(
     occurrence_id: UUID, user: CurrentUser, service: Service
 ) -> OccurrenceOut:
-    return OccurrenceOut.build(service.occurrence(user, occurrence_id))
+    return _card(service, service.occurrence(user, occurrence_id))
 
 
 @router.patch("/occurrences/{occurrence_id}")
 def set_note(
     occurrence_id: UUID, body: NoteIn, user: CurrentUser, service: Service
 ) -> OccurrenceOut:
-    row = service.set_note(user, occurrence_id, body.focus_note)
-    return OccurrenceOut.build(row)
+    return _card(service, service.set_note(user, occurrence_id, body.focus_note))
+
+
+@router.get("/makeups")
+def makeups(user: CurrentUser, service: Service) -> list[OccurrenceOut]:
+    """Everything still to make up today, merged or not."""
+    _, rows = service.today(user)
+    cards = [OccurrenceOut.build(row, makeup) for row, makeup in rows]
+    return [c for c in cards if c.makeup and c.makeup.status == "pending"]
 
 
 @router.post("/occurrences/{occurrence_id}/honor")
 def honor(
-    occurrence_id: UUID, body: HonorIn, user: CurrentUser, check_in: CheckIn
+    occurrence_id: UUID,
+    body: HonorIn,
+    user: CurrentUser,
+    service: Service,
+    check_in: CheckIn,
 ) -> OccurrenceOut:
-    return OccurrenceOut.build(check_in.honor(user, occurrence_id, body.sentence))
+    return _card(service, check_in.honor(user, occurrence_id, body.sentence))
 
 
 @router.post("/occurrences/{occurrence_id}/timer")
 def start_timer(occurrence_id: UUID, user: CurrentUser, check_in: CheckIn) -> TimerOut:
-    started_at, minutes = check_in.start_timer(user, occurrence_id)
-    return TimerOut(started_at=started_at, minutes=minutes)
+    started_at, first, total = check_in.start_timer(user, occurrence_id)
+    return TimerOut(started_at=started_at, minutes=first, minutes_with_makeup=total)
 
 
 @router.post("/occurrences/{occurrence_id}/timer/finish")
 def finish_timer(
-    occurrence_id: UUID, user: CurrentUser, check_in: CheckIn
+    occurrence_id: UUID, user: CurrentUser, service: Service, check_in: CheckIn
 ) -> OccurrenceOut:
-    return OccurrenceOut.build(check_in.finish_timer(user, occurrence_id))
+    return _card(service, check_in.finish_timer(user, occurrence_id))

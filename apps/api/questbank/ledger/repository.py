@@ -7,7 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, selectinload
 
-from questbank.identity.models import UserRow
+from questbank.identity.repository import lock_user
 from questbank.ledger.domain import (
     Account,
     InsufficientFunds,
@@ -35,9 +35,7 @@ class LedgerRepository:
 
     def lock_user(self, user_id: UUID) -> None:
         """Queue behind any other money change for this user."""
-        self._session.execute(
-            select(UserRow.id).where(UserRow.id == user_id).with_for_update()
-        )
+        lock_user(self._session, user_id)
 
     def post(self, user_id: UUID, txn: LedgerTransaction, memo: Memo) -> bool:
         """Save once per key. True if this call moved the money."""

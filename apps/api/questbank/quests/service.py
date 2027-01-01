@@ -1,4 +1,4 @@
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from datetime import date, datetime
 from uuid import UUID
 
@@ -8,7 +8,7 @@ from questbank.errors import Conflict
 from questbank.identity.domain import User
 from questbank.ownership import owned_or_404
 from questbank.quests.domain import Quest, local_day
-from questbank.quests.models import OccurrenceRow, QuestRow
+from questbank.quests.models import MakeupRow, OccurrenceRow, QuestRow
 from questbank.quests.repository import QuestRepository, to_domain
 from questbank.quests.task_types import (
     TaskType,
@@ -58,7 +58,10 @@ class QuestService:
         self._db.commit()  # the quest and its days appear together, or not at all
         return row
 
-    def today(self, user: User) -> tuple[date, Sequence[OccurrenceRow]]:
+    def today(
+        self, user: User
+    ) -> tuple[date, list[tuple[OccurrenceRow, MakeupRow | None]]]:
+        """Today's tasks, each with the makeup it carries, then the other makeups."""
         day = self._today(user)
         # Keep two weeks planned ahead, however long the user was away.
         self._quests.add_occurrences(
@@ -67,7 +70,13 @@ class QuestService:
             for due in quest.due_days(day)
         )
         self._db.commit()
-        return day, self._quests.due_on(user.id, day)
+        rows = self._quests.due_on(user.id, day)
+        makeups = self._quests.makeups_due(user.id, day)
+        merged = {m.merged_into_id: m for m in makeups}
+        own = [m for m in makeups if m.merged_into_id is None]
+        return day, [(row, merged.get(row.id)) for row in rows] + [
+            (makeup.missed, makeup) for makeup in own
+        ]
 
     def get(self, user: User, quest_id: UUID) -> QuestRow:
         return owned_or_404(self._quests.get_row(quest_id), user.id)
@@ -99,6 +108,13 @@ class QuestService:
         owned_or_404(row.quest if row else None, user.id)
         assert row is not None
         return row
+
+    def with_makeup(self, row: OccurrenceRow) -> tuple[OccurrenceRow, MakeupRow | None]:
+        """The makeup to show with one task: its own, or the one it carries."""
+        own = self._quests.makeup_of(row.id)
+        if own is not None and own.merged_into_id is None:
+            return row, own
+        return row, self._quests.makeup_merged_into(row.id)
 
     def set_note(
         self, user: User, occurrence_id: UUID, note: str | None

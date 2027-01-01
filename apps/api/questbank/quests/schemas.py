@@ -5,7 +5,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from questbank.quests.domain import percent
-from questbank.quests.models import OccurrenceRow
+from questbank.quests.models import MakeupRow, OccurrenceRow
 from questbank.quests.task_types import MAX_TARGET, TaskType, VerificationMethod
 
 Weekday = Annotated[int, Field(ge=1, le=7)]
@@ -66,6 +66,13 @@ class HonorIn(BaseModel):
 class TimerOut(BaseModel):
     started_at: datetime
     minutes: int
+    minutes_with_makeup: int
+
+
+class MakeupOut(BaseModel):
+    missed_on: date
+    status: str
+    own_card: bool  # False: it's part of today's task
 
 
 class OccurrenceOut(BaseModel):
@@ -80,9 +87,12 @@ class OccurrenceOut(BaseModel):
     completed_via: str | None
     share_cents: int | None
     focus_note: str | None
+    makeup: MakeupOut | None
 
     @classmethod
-    def build(cls, row: OccurrenceRow) -> "OccurrenceOut":
+    def build(
+        cls, row: OccurrenceRow, makeup: MakeupRow | None = None
+    ) -> "OccurrenceOut":
         return cls(
             id=row.id,
             quest_id=row.quest_id,
@@ -91,11 +101,25 @@ class OccurrenceOut(BaseModel):
             task_type=row.quest.task_type,
             verification_method=row.quest.verification_method,
             target_count=row.quest.target_count,
-            status=row.status,
+            status=_status(row, makeup),
             completed_via=row.completed_via,
             share_cents=row.share_cents,
             focus_note=row.focus_note,
+            makeup=MakeupOut(
+                missed_on=makeup.missed.local_date,
+                status=makeup.status,
+                own_card=makeup.missed_occurrence_id == row.id,
+            )
+            if makeup
+            else None,
         )
+
+
+def _status(row: OccurrenceRow, makeup: MakeupRow | None) -> str:
+    """A makeup on its own card is open or done, like any other task."""
+    if makeup is None or makeup.missed_occurrence_id != row.id:
+        return row.status
+    return {"pending": "pending", "done": "completed"}.get(makeup.status, row.status)
 
 
 class ProgressOut(BaseModel):

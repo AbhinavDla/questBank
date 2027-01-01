@@ -2,19 +2,21 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from questbank.errors import AppError, Conflict
 from questbank.events import EventBus
 from questbank.identity.domain import User
-from questbank.identity.models import UserRow
+from questbank.identity.repository import lock_user
 from questbank.ownership import owned_or_404
 from questbank.quests.domain import OccurrenceStatus, local_day
-from questbank.quests.models import OccurrenceRow
+from questbank.quests.events import MakeupCompleted, QuestCompleted, TaskEvent
+from questbank.quests.makeups import MakeupStatus, covered, units_needed
+from questbank.quests.models import MakeupRow, OccurrenceRow
+from questbank.quests.repository import QuestRepository
 from questbank.quests.task_types import VerificationMethod
 from questbank.verification.domain import (
     Evidence,
@@ -23,14 +25,6 @@ from questbank.verification.domain import (
     VerifierFactory,
 )
 from questbank.verification.models import TimerRunRow, VerificationRow
-
-DEFAULT_MINUTES = 25
-
-
-@dataclass(frozen=True)
-class QuestCompleted:
-    user_id: UUID
-    occurrence_id: UUID
 
 
 class NotToday(Conflict):
@@ -48,6 +42,14 @@ class CheckRejected(AppError):
     code = "verification_rejected"
 
 
+@dataclass(frozen=True)
+class Step:
+    """One thing a check-in can complete: today's task, or a makeup."""
+
+    row: OccurrenceRow | MakeupRow
+    needs: int  # minutes or a count, 0 for "just do it"
+
+
 class CheckInService:
     def __init__(
         self,
@@ -57,62 +59,89 @@ class CheckInService:
         now: Callable[[], datetime],
     ) -> None:
         self._db = db
+        self._quests = QuestRepository(db)
         self._verifiers = verifiers
         self._bus = bus
         self._now = now
 
     def honor(self, user: User, occurrence_id: UUID, sentence: str) -> OccurrenceRow:
-        evidence = Evidence(self._now(), sentence=sentence)
-        return self._check_in(user, occurrence_id, VerificationMethod.HONOR, evidence)
+        return self._check_in(
+            user,
+            occurrence_id,
+            VerificationMethod.HONOR,
+            lambda _: Evidence(self._now(), sentence=sentence),
+        )
 
-    def start_timer(self, user: User, occurrence_id: UUID) -> tuple[datetime, int]:
-        occurrence = self._open(user, occurrence_id, VerificationMethod.TIMER)
+    def start_timer(self, user: User, occurrence_id: UUID) -> tuple[datetime, int, int]:
+        """When it began, the minutes for the first task, and for all of them."""
+        occurrence = self._mine(user, occurrence_id)
+        steps = self._open_steps(user, occurrence, VerificationMethod.TIMER)
+        if not steps:
+            raise NotToday()
         run = self._db.merge(
             TimerRunRow(occurrence_id=occurrence.id, started_at=self._now())
         )
         self._db.commit()
-        return run.started_at, minutes_for(occurrence)
+        return run.started_at, steps[0].needs, sum(step.needs for step in steps)
 
     def finish_timer(self, user: User, occurrence_id: UUID) -> OccurrenceRow:
-        occurrence = self._mine(user, occurrence_id)
-        run = self._db.get(TimerRunRow, occurrence.id)
-        evidence = Evidence(
-            self._now(),
-            started_at=run.started_at if run else None,
-            minutes=minutes_for(occurrence),
-        )
-        return self._check_in(user, occurrence_id, VerificationMethod.TIMER, evidence)
+        def evidence(minutes: int) -> Evidence:
+            run = self._db.get(TimerRunRow, occurrence_id)
+            started_at = run.started_at if run else None
+            return Evidence(self._now(), started_at=started_at, minutes=minutes)
+
+        done = self._check_in(user, occurrence_id, VerificationMethod.TIMER, evidence)
+        if run := self._db.get(TimerRunRow, occurrence_id):
+            self._db.delete(run)  # the same minutes never count twice
+            self._db.commit()
+        return done
 
     def _check_in(
         self,
         user: User,
         occurrence_id: UUID,
         method: VerificationMethod,
-        evidence: Evidence,
+        gather: Callable[[int], Evidence],
     ) -> OccurrenceRow:
         # One lock per user, always taken first: two taps queue up, no deadlocks.
-        self._db.execute(
-            select(UserRow.id).where(UserRow.id == user.id).with_for_update()
-        )
+        lock_user(self._db, user.id)
         occurrence = self._mine(user, occurrence_id)
-        if occurrence.status == OccurrenceStatus.COMPLETED:
+        steps = self._open_steps(user, occurrence, method)
+        if not steps:
             return occurrence  # a retry: same answer, nothing happens twice
-        occurrence = self._open(user, occurrence_id, method)
 
+        evidence = gather(steps[0].needs)
         result = self._verifiers.for_method(method).verify(evidence)
         self._record(occurrence, method, result, evidence.sentence)
         if result.status is not Status.ACCEPTED:
             self._db.commit()  # keep the record of the attempt
             raise CheckRejected("; ".join(result.reasons))
-
-        occurrence.status = OccurrenceStatus.COMPLETED
-        occurrence.completed_at = self._now()
-        occurrence.completed_via = method
-        self._db.flush()
-        # The ledger pays inside this same transaction: done and paid, or neither.
-        self._bus.publish(QuestCompleted(user.id, occurrence.id))
+        self._complete(user.id, steps, method, evidence.units)
         self._db.commit()
         return occurrence
+
+    def _complete(
+        self,
+        user_id: UUID,
+        steps: list[Step],
+        method: VerificationMethod,
+        units: int | None,
+    ) -> None:
+        """Mark what the proof covers, and tell the listeners. No commit here."""
+        for step in steps[: covered([step.needs for step in steps], units)]:
+            row = step.row
+            event: TaskEvent
+            if isinstance(row, MakeupRow):
+                row.status, row.resolved_at = MakeupStatus.DONE, self._now()
+                event = MakeupCompleted(user_id, row.missed_occurrence_id)
+            else:
+                row.status = OccurrenceStatus.COMPLETED
+                row.completed_at = self._now()
+                row.completed_via = method
+                event = QuestCompleted(user_id, row.id)
+            self._db.flush()
+            # The ledger pays inside this transaction: done and paid, or neither.
+            self._bus.publish(event)
 
     def _mine(self, user: User, occurrence_id: UUID) -> OccurrenceRow:
         # populate_existing: read the row again now that we hold the lock
@@ -121,19 +150,42 @@ class CheckInService:
         assert row is not None
         return row
 
-    def _open(
-        self, user: User, occurrence_id: UUID, method: VerificationMethod
-    ) -> OccurrenceRow:
-        """This task, if it can be checked in now and in this way."""
-        occurrence = self._mine(user, occurrence_id)
-        if occurrence.quest.verification_method != method:
+    def _open_steps(
+        self, user: User, occurrence: OccurrenceRow, method: VerificationMethod
+    ) -> list[Step]:
+        """What this check-in can complete now. Empty: it's all done already."""
+        quest = occurrence.quest
+        if quest.verification_method != method:
             raise WrongMethod()
-        if (
-            occurrence.status != OccurrenceStatus.PENDING
-            or occurrence.local_date != local_day(self._now(), user.timezone)
-        ):
+        today = local_day(self._now(), user.timezone)
+        needs = units_needed(method, quest.target_count)
+        steps: list[Step] = []
+        if occurrence.status == OccurrenceStatus.PENDING:
+            if occurrence.local_date != today:
+                raise NotToday()
+            steps.append(Step(occurrence, needs))
+        if makeup := self._makeup(occurrence, today):
+            steps.append(Step(makeup, needs))
+        if not steps and not self._finished(occurrence):
             raise NotToday()
-        return occurrence
+        return steps
+
+    def _makeup(self, occurrence: OccurrenceRow, today: date) -> MakeupRow | None:
+        """A makeup that is open today: carried along, or on a card of its own."""
+        makeup = (
+            self._quests.makeup_of(occurrence.id)
+            if occurrence.status == OccurrenceStatus.MISSED
+            else self._quests.makeup_merged_into(occurrence.id)
+        )
+        if makeup is None or makeup.due_date != today:
+            return None
+        return makeup if makeup.status == MakeupStatus.PENDING else None
+
+    def _finished(self, occurrence: OccurrenceRow) -> bool:
+        makeup = self._quests.makeup_of(occurrence.id)
+        return occurrence.status == OccurrenceStatus.COMPLETED or (
+            makeup is not None and makeup.status == MakeupStatus.DONE
+        )
 
     def _record(
         self,
@@ -151,7 +203,3 @@ class CheckInService:
                 evidence=evidence or None,
             )
         )
-
-
-def minutes_for(occurrence: OccurrenceRow) -> int:
-    return occurrence.quest.target_count or DEFAULT_MINUTES

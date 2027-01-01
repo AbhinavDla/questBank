@@ -4,6 +4,7 @@ import { useParams } from "react-router";
 import { api, type Occurrence } from "../api/client";
 import { CheckIn } from "../checkin/CheckIn";
 import { METHODS, TASK_TYPES } from "../quests/labels";
+import { MakeupLine } from "./MakeupLine";
 
 export function OccurrencePage() {
   const { id = "" } = useParams();
@@ -21,9 +22,10 @@ export function OccurrencePage() {
   return (
     <section>
       <h1 className="mb-1">{title}</h1>
-      <p className="text-muted mb-6">
+      <p className="text-muted mb-4">
         {TASK_TYPES[task_type]}, {local_date}. Proof: {METHODS[verification_method]}
       </p>
+      <MakeupLine occurrence={occurrence.data} />
       <Note occurrence={occurrence.data} />
       <h2>Check in</h2>
       <CheckIn occurrence={occurrence.data} />

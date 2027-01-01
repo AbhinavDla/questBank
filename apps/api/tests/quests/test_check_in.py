@@ -79,10 +79,10 @@ def test_the_server_measures_the_timer(alice: TestClient, session: Session) -> N
         )
 
     quests = QuestService(session, QuestRepository(session), lambda: started)
-    [row] = quests.today(user)[1]
+    [(row, _)] = quests.today(user)[1]
     with pytest.raises(CheckRejected, match="Start the timer first"):
         at(0).finish_timer(user, row.id)
-    assert at(0).start_timer(user, row.id) == (started, 30)
+    assert at(0).start_timer(user, row.id) == (started, 30, 30)
     with pytest.raises(CheckRejected, match="18 min to go"):
         at(12).finish_timer(user, row.id)
     with pytest.raises(NotToday):  # finished after midnight

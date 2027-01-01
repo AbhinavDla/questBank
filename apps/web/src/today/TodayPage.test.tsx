@@ -28,6 +28,20 @@ test("the ring and the cards show where the day stands", async () => {
   expect(screen.getByText("Done")).toBeVisible();
 });
 
+test("a makeup says what it takes, and until when", async () => {
+  const makeup = { missed_on: "2027-01-03", status: "pending", own_card: true };
+  const method = { verification_method: "timer", status: "pending" };
+  answer(
+    day(
+      { id: "1", title: "Guitar", ...method, makeup },
+      { id: "2", title: "Read", ...method, target_count: 30, makeup: { ...makeup, own_card: false } },
+    ),
+  );
+  show(<TodayPage />);
+  expect(await screen.findByText(/Makeup from Sunday. Today is the last day/)).toBeVisible();
+  expect(screen.getByText("30 more today makes up for Sunday.")).toBeVisible();
+});
+
 test("an error offers a retry", async () => {
   answer({ error: { code: "internal_error", message: "Something broke" } }, 500);
   show(<TodayPage />);

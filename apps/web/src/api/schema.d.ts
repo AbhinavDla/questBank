@@ -178,6 +178,26 @@ export interface paths {
         patch: operations["set_note_occurrences__occurrence_id__patch"];
         trace?: never;
     };
+    "/makeups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Makeups
+         * @description Everything still to make up today, merged or not.
+         */
+        get: operations["makeups_makeups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/occurrences/{occurrence_id}/honor": {
         parameters: {
             query?: never;
@@ -396,6 +416,18 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** MakeupOut */
+        MakeupOut: {
+            /**
+             * Missed On
+             * Format: date
+             */
+            missed_on: string;
+            /** Status */
+            status: string;
+            /** Own Card */
+            own_card: boolean;
+        };
         /** NoteIn */
         NoteIn: {
             /** Focus Note */
@@ -434,6 +466,7 @@ export interface components {
             share_cents: number | null;
             /** Focus Note */
             focus_note: string | null;
+            makeup: components["schemas"]["MakeupOut"] | null;
         };
         /** PlannedShareOut */
         PlannedShareOut: {
@@ -621,6 +654,8 @@ export interface components {
             started_at: string;
             /** Minutes */
             minutes: number;
+            /** Minutes With Makeup */
+            minutes_with_makeup: number;
         };
         /** TodayOut */
         TodayOut: {
@@ -1161,6 +1196,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OccurrenceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    makeups_makeups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccurrenceOut"][];
                 };
             };
             /** @description Validation Error */

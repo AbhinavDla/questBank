@@ -61,3 +61,28 @@ class OccurrenceRow(Base):
     pledge_id: Mapped[UUID | None] = mapped_column(ForeignKey("pledges.id"), index=True)
     share_cents: Mapped[int | None]
     quest: Mapped[QuestRow] = relationship()
+
+
+class MakeupRow(Base):
+    """A missed task gets one more day. UNIQUE: a miss makes at most one."""
+
+    __tablename__ = "makeups"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('pending', 'done', 'failed', 'forgiven')",
+            name="status_allowed",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    missed_occurrence_id: Mapped[UUID] = mapped_column(
+        ForeignKey("quest_occurrences.id", ondelete="CASCADE"), unique=True
+    )
+    due_date: Mapped[date]
+    # The same quest on the next day, if it has one. Empty: a card of its own.
+    merged_into_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("quest_occurrences.id", ondelete="SET NULL"), index=True
+    )
+    status: Mapped[str] = mapped_column(Text, server_default="pending")
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    missed: Mapped[OccurrenceRow] = relationship(foreign_keys=[missed_occurrence_id])

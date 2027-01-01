@@ -2,6 +2,8 @@ from collections import defaultdict
 from collections.abc import Callable
 from typing import Any
 
+from sqlalchemy.orm import Session
+
 
 class EventBus:
     """Synchronous on purpose: handlers run inside the caller's transaction."""
@@ -15,3 +17,6 @@ class EventBus:
     def publish(self, event: object) -> None:
         for handler in self._handlers[type(event)]:
             handler(event)
+
+
+BusFactory = Callable[[Session], EventBus]

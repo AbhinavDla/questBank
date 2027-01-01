@@ -25,6 +25,13 @@ class Evidence:
     started_at: datetime | None = None
     minutes: int = 0
 
+    @property
+    def units(self) -> int | None:
+        """Whole minutes on the timer. None when the proof isn't a number."""
+        if self.started_at is None:
+            return None
+        return int((self.submitted_at - self.started_at).total_seconds() // 60)
+
 
 @dataclass(frozen=True)
 class VerificationResult:

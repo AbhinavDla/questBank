@@ -2,12 +2,12 @@ from collections.abc import Iterable, Sequence
 from datetime import date
 from uuid import UUID, uuid4
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, exists, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, selectinload
 
 from questbank.quests.domain import Quest
-from questbank.quests.models import OccurrenceRow, QuestRow
+from questbank.quests.models import MakeupRow, OccurrenceRow, QuestRow
 from questbank.quests.task_types import TaskType, VerificationMethod
 
 
@@ -54,6 +54,27 @@ class QuestRepository:
         )
         return self._session.scalars(stmt).all()
 
+    def makeups_due(self, user_id: UUID, day: date) -> Sequence[MakeupRow]:
+        stmt = (
+            select(MakeupRow)
+            .join(MakeupRow.missed)
+            .join(QuestRow)
+            .where(QuestRow.user_id == user_id, MakeupRow.due_date == day)
+            .options(selectinload(MakeupRow.missed).selectinload(OccurrenceRow.quest))
+            .order_by(QuestRow.created_at, QuestRow.id)
+        )
+        return self._session.scalars(stmt).all()
+
+    def makeup_of(self, occurrence_id: UUID) -> MakeupRow | None:
+        """The makeup for this missed day."""
+        stmt = select(MakeupRow).where(MakeupRow.missed_occurrence_id == occurrence_id)
+        return self._session.scalar(stmt)
+
+    def makeup_merged_into(self, occurrence_id: UUID) -> MakeupRow | None:
+        """Yesterday's miss that this day carries along."""
+        stmt = select(MakeupRow).where(MakeupRow.merged_into_id == occurrence_id)
+        return self._session.scalar(stmt)
+
     def get_row(self, quest_id: UUID) -> QuestRow | None:
         return self._session.get(QuestRow, quest_id)
 
@@ -68,10 +89,15 @@ class QuestRepository:
         return self._session.scalars(stmt).all()
 
     def has_money_on_it(self, quest_id: UUID) -> bool:
+        """A share that is still locked, or on hold for a makeup."""
+        makeup_open = exists().where(
+            MakeupRow.missed_occurrence_id == OccurrenceRow.id,
+            MakeupRow.status == "pending",
+        )
         stmt = select(OccurrenceRow.id).where(
             OccurrenceRow.quest_id == quest_id,
             OccurrenceRow.pledge_id.is_not(None),
-            OccurrenceRow.status == "pending",
+            or_(OccurrenceRow.status == "pending", makeup_open),
         )
         return self._session.scalars(stmt.limit(1)).first() is not None
 

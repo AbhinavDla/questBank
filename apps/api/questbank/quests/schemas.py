@@ -1,0 +1,103 @@
+from datetime import date, datetime
+from typing import Annotated
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+from questbank.quests.domain import percent
+from questbank.quests.models import OccurrenceRow
+from questbank.quests.task_types import TaskType, VerificationMethod
+
+Weekday = Annotated[int, Field(ge=1, le=7)]
+Days = Annotated[frozenset[Weekday], Field(min_length=1)]
+Title = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)
+]
+Target = Annotated[int, Field(ge=1, le=100)]
+
+
+class QuestIn(BaseModel):
+    title: Title
+    days_of_week: Days
+    # Left out: guessed from the title
+    task_type: TaskType | None = None
+    verification_method: VerificationMethod | None = None
+    target_count: Target | None = None
+
+
+class QuestPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: Title | None = None
+    days_of_week: Days | None = None
+    task_type: TaskType | None = None
+    verification_method: VerificationMethod | None = None
+    target_count: Target | None = None
+
+
+class QuestOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    title: str
+    task_type: str
+    verification_method: str
+    target_count: int | None
+    days_of_week: list[int]
+    archived_at: datetime | None
+
+
+class GuessOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    task_type: TaskType
+    verification_method: VerificationMethod
+    target_count: int | None
+
+
+class NoteIn(BaseModel):
+    focus_note: str | None = Field(max_length=120)
+
+
+class OccurrenceOut(BaseModel):
+    id: UUID
+    quest_id: UUID
+    local_date: date
+    title: str
+    task_type: str
+    verification_method: str
+    target_count: int | None
+    status: str
+    focus_note: str | None
+
+    @classmethod
+    def build(cls, row: OccurrenceRow) -> "OccurrenceOut":
+        return cls(
+            id=row.id,
+            quest_id=row.quest_id,
+            local_date=row.local_date,
+            title=row.quest.title,
+            task_type=row.quest.task_type,
+            verification_method=row.quest.verification_method,
+            target_count=row.quest.target_count,
+            status=row.status,
+            focus_note=row.focus_note,
+        )
+
+
+class ProgressOut(BaseModel):
+    done: int
+    total: int
+    percent: int
+
+    @classmethod
+    def build(cls, statuses: list[str]) -> "ProgressOut":
+        done = statuses.count("completed")
+        total = done + statuses.count("pending") + statuses.count("missed")
+        return cls(done=done, total=total, percent=percent(done, total))
+
+
+class TodayOut(BaseModel):
+    local_date: date
+    progress: ProgressOut
+    occurrences: list[OccurrenceOut]

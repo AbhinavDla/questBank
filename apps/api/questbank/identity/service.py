@@ -1,5 +1,7 @@
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import UTC, datetime
+from typing import Any
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DbSession
@@ -93,16 +95,12 @@ class IdentityService:
         self._sessions.delete(user_session.id)
         self._db.commit()
 
-    def update_profile(
-        self, user: User, display_name: str | None, timezone: str | None
-    ) -> User:
-        if display_name is not None:
-            user.display_name = display_name
-        if timezone is not None:
-            user.timezone = timezone
-        self._users.update_profile(user)
+    def update_profile(self, user: User, changes: dict[str, Any]) -> User:
+        """`changes` holds only fields that ProfilePatch lists, already checked."""
+        updated = replace(user, **changes)
+        self._users.update_profile(updated)
         self._db.commit()
-        return user
+        return updated
 
     def _start_session(self, user: User) -> str:
         token = new_session_token()

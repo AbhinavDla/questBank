@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 from zoneinfo import available_timezones
 
@@ -16,6 +16,10 @@ def _real_timezone(value: str) -> str:
 
 TimeZone = Annotated[str, AfterValidator(_real_timezone)]
 DisplayName = Annotated[str, Field(min_length=1, max_length=40)]
+Equipment = Literal["barbell", "dumbbells", "machines", "cables", "bodyweight"]
+Diet = Literal[
+    "vegetarian", "vegan", "halal", "kosher", "gluten_free", "dairy_free", "nut_free"
+]
 
 
 class RegisterIn(BaseModel):
@@ -36,6 +40,11 @@ class ProfilePatch(BaseModel):
 
     display_name: DisplayName | None = None
     timezone: TimeZone | None = None
+    units: Literal["kg", "lb"] | None = None
+    week_start: Annotated[int, Field(ge=1, le=7)] | None = None
+    equipment: list[Equipment] | None = Field(default=None, max_length=5)
+    diet_prefs: list[Diet] | None = Field(default=None, max_length=7)
+    money_stake_enabled: bool | None = None
 
 
 class UserOut(BaseModel):
@@ -46,5 +55,7 @@ class UserOut(BaseModel):
     avatar_url: str | None
     units: str
     week_start: int
+    equipment: list[str]
+    diet_prefs: list[str]
     money_stake_enabled: bool
     created_at: datetime

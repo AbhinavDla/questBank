@@ -29,6 +29,11 @@ class UserRepository:
         row = self._session.get_one(UserRow, user.id)
         row.display_name = user.display_name
         row.timezone = user.timezone
+        row.units = user.units
+        row.week_start = user.week_start
+        row.equipment = user.equipment
+        row.diet_prefs = user.diet_prefs
+        row.money_stake_enabled = user.money_stake_enabled
         self._session.flush()
 
 

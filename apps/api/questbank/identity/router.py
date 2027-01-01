@@ -64,5 +64,5 @@ def me(user: CurrentUser) -> UserOut:
 
 @router.patch("/me")
 def update_me(body: ProfilePatch, user: CurrentUser, service: Service) -> UserOut:
-    updated = service.update_profile(user, body.display_name, body.timezone)
-    return _out(updated)
+    changes = body.model_dump(exclude_none=True)
+    return _out(service.update_profile(user, changes))

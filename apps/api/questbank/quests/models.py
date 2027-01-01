@@ -1,0 +1,57 @@
+from datetime import date, datetime
+from uuid import UUID, uuid4
+
+from sqlalchemy import (
+    ARRAY,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    SmallInteger,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from questbank.db import Base
+
+
+class QuestRow(Base):
+    __tablename__ = "quests"
+    __table_args__ = (
+        CheckConstraint("char_length(title) BETWEEN 1 AND 80", name="title_length"),
+        CheckConstraint("cardinality(days_of_week) > 0", name="has_a_day"),
+        CheckConstraint(
+            "days_of_week <@ ARRAY[1,2,3,4,5,6,7]::smallint[]", name="days_1_to_7"
+        ),
+        CheckConstraint("target_count > 0", name="target_positive"),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    title: Mapped[str] = mapped_column(String(80))
+    task_type: Mapped[str] = mapped_column(Text)
+    days_of_week: Mapped[list[int]] = mapped_column(ARRAY(SmallInteger))
+    verification_method: Mapped[str] = mapped_column(Text)
+    target_count: Mapped[int | None] = mapped_column(SmallInteger)
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class OccurrenceRow(Base):
+    __tablename__ = "quest_occurrences"
+    __table_args__ = (UniqueConstraint("quest_id", "local_date"),)
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    quest_id: Mapped[UUID] = mapped_column(ForeignKey("quests.id", ondelete="CASCADE"))
+    local_date: Mapped[date]
+    status: Mapped[str] = mapped_column(Text, server_default="pending")
+    focus_note: Mapped[str | None] = mapped_column(String(120))
+    completed_via: Mapped[str | None] = mapped_column(Text)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    quest: Mapped[QuestRow] = relationship()

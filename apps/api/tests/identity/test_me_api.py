@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 
@@ -41,3 +42,22 @@ def test_empty_display_name_is_422(alice: TestClient) -> None:
 
 def test_patch_me_without_login_is_401(client: TestClient) -> None:
     assert client.patch("/me", json={"display_name": "X"}).status_code == 401
+
+
+def test_preferences_are_saved(alice: TestClient) -> None:
+    wanted = {
+        "units": "lb",
+        "week_start": 7,
+        "equipment": ["barbell", "cables"],
+        "diet_prefs": ["vegetarian"],
+    }
+    assert alice.patch("/me", json=wanted).status_code == 200
+    me = alice.get("/me").json()
+    assert {name: me[name] for name in wanted} == wanted
+
+
+@pytest.mark.parametrize(
+    "bad", [{"units": "stone"}, {"week_start": 8}, {"equipment": ["sword"]}]
+)
+def test_unknown_preferences_are_422(alice: TestClient, bad: dict[str, object]) -> None:
+    assert alice.patch("/me", json=bad).status_code == 422

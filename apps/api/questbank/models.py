@@ -1,4 +1,5 @@
 """Every table in one import, so Alembic and the tests see the same schema."""
 
 import questbank.identity.login_limiter
-import questbank.identity.models  # noqa: F401
+import questbank.identity.models
+import questbank.quests.models  # noqa: F401

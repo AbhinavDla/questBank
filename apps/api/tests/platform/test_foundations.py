@@ -86,3 +86,10 @@ def test_the_sixth_bad_login_is_blocked_until_the_window_passes(
     clock.time += timedelta(minutes=15, seconds=1)
     user, _ = service.login("a@example.com", "correct horse battery")
     assert user.email == "a@example.com"
+
+
+def test_only_our_web_app_may_read_answers(client: TestClient) -> None:
+    ours = client.get("/health", headers={"Origin": "http://localhost:5173"})
+    assert ours.headers["Access-Control-Allow-Origin"] == "http://localhost:5173"
+    other = client.get("/health", headers={"Origin": "https://evil.example"})
+    assert "Access-Control-Allow-Origin" not in other.headers

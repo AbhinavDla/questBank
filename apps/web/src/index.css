@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #17211d;
+  --color-muted: #5a6761;
+  --color-page: #f5f7f6;
+  --color-card: #ffffff;
+  --color-line: #d5dcd8;
+  --color-brand: #0f6b4f;
+  --color-onbrand: #ffffff;
+  --color-risk: #97540a;
+  --color-bad: #b3261e;
+  --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+/* The same names, other values: components never mention dark mode. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-ink: #e9eeeb;
+    --color-muted: #a3b0aa;
+    --color-page: #101613;
+    --color-card: #19211d;
+    --color-line: #33403a;
+    --color-brand: #5cc79f;
+    --color-onbrand: #08130e;
+    --color-risk: #e6a555;
+    --color-bad: #ff9a92;
+  }
+}
+
+/* Plain HTML elements look right on their own, so screens stay readable. */
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+  body {
+    @apply bg-page text-ink antialiased;
+  }
+  h1 {
+    @apply mb-4 text-2xl font-semibold text-balance;
+  }
+  h2 {
+    @apply mt-8 mb-3 text-lg font-semibold;
+  }
+  form {
+    @apply grid gap-4;
+  }
+  label {
+    @apply grid gap-1 text-sm font-medium;
+  }
+  label:has(> [type="checkbox"], > [type="radio"]) {
+    @apply flex min-h-11 items-center gap-2 font-normal;
+  }
+  input:not([type="checkbox"], [type="radio"]),
+  select,
+  textarea {
+    /* 16px text: with less, iPhones zoom in when you tap a field */
+    @apply border-line bg-card min-h-11 w-full rounded-lg border px-3 py-2 text-base;
+  }
+  [type="checkbox"],
+  [type="radio"] {
+    @apply accent-brand size-5;
+  }
+  fieldset {
+    @apply flex flex-wrap gap-x-4;
+  }
+  legend {
+    @apply text-sm font-medium;
+  }
+  button {
+    @apply bg-brand text-onbrand min-h-11 rounded-lg px-4 font-medium;
+  }
+  button:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+  a {
+    @apply text-brand underline underline-offset-2;
+  }
+  :focus-visible {
+    @apply outline-brand outline-2 outline-offset-2;
+  }
+  [role="alert"] {
+    @apply text-bad text-sm;
+  }
+  [role="status"] {
+    @apply text-muted text-sm;
+  }
+  dt {
+    @apply text-muted text-sm;
+  }
+  dd {
+    @apply text-lg font-semibold tabular-nums;
+  }
+}
+
+@utility card {
+  @apply border-line bg-card rounded-xl border p-4;
+}
+@utility plain {
+  @apply text-brand bg-transparent underline underline-offset-2;
+}

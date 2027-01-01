@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     jwt_secret: SecretStr
     anthropic_api_key: SecretStr
     session_cookie_secure: bool = True
+    web_origins: list[str] = ["http://localhost:5173"]
 
 
 @lru_cache

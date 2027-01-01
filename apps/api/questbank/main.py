@@ -1,6 +1,7 @@
 from typing import Annotated
 
 from fastapi import Depends, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -11,11 +12,20 @@ from questbank.error_handlers import install as install_error_handlers
 from questbank.identity.router import router as identity_router
 from questbank.observability import RequestIdMiddleware, configure_logging
 from questbank.quests.router import router as quests_router
+from questbank.settings import get_settings
 
 configure_logging()
 app = FastAPI(title="QuestBank")
 install_error_handlers(app)
-app.add_middleware(RequestIdMiddleware)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=get_settings().web_origins,  # exact origins, never "*"
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
+    allow_headers=["Content-Type", "Idempotency-Key"],
+    expose_headers=["X-Request-ID"],
+)
+app.add_middleware(RequestIdMiddleware)  # added last, so it is outermost
 app.include_router(identity_router)
 app.include_router(quests_router)
 

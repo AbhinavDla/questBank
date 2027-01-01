@@ -1,0 +1,152 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import { api } from "../api/client";
+import type { components } from "../api/schema";
+import { useMe } from "../auth/useMe";
+
+type User = components["schemas"]["UserOut"];
+type Changes = components["schemas"]["ProfilePatch"];
+
+const ZONES = Intl.supportedValuesOf("timeZone");
+const EQUIPMENT = ["barbell", "dumbbells", "machines", "cables", "bodyweight"];
+const DIETS = [
+  "vegetarian",
+  "vegan",
+  "halal",
+  "kosher",
+  "gluten_free",
+  "dairy_free",
+  "nut_free",
+];
+
+export function ProfilePage() {
+  const me = useMe();
+  // The form mounts only once the data is here, so its initial state is right.
+  return me.data ? <ProfileForm user={me.data} /> : <p role="status">Loading…</p>;
+}
+
+function ProfileForm({ user }: { user: User }) {
+  const [form, setForm] = useState({
+    display_name: user.display_name,
+    timezone: user.timezone,
+    units: user.units,
+    week_start: user.week_start,
+    equipment: user.equipment,
+    diet_prefs: user.diet_prefs,
+  });
+  const set = (changes: Partial<typeof form>) => setForm({ ...form, ...changes });
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  const save = useMutation({
+    mutationFn: async () =>
+      (await api.PATCH("/me", { body: form as Changes })).data!,
+    onSuccess: async (updated) => {
+      queryClient.setQueryData(["me"], updated);
+      await queryClient.invalidateQueries({ queryKey: ["today"] }); // new midnight
+    },
+  });
+  const logOut = useMutation({
+    mutationFn: () => api.POST("/auth/logout"),
+    onSuccess: () => {
+      queryClient.clear(); // the next person must not see this user's data
+      navigate("/login", { replace: true });
+    },
+  });
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        save.mutate();
+      }}
+    >
+      <h1>Profile</h1>
+      <label>
+        Name
+        <input
+          value={form.display_name}
+          maxLength={40}
+          onChange={(e) => set({ display_name: e.target.value })}
+        />
+      </label>
+      <label>
+        Time zone
+        <select
+          value={form.timezone}
+          onChange={(e) => set({ timezone: e.target.value })}
+        >
+          {[...new Set([user.timezone, ...ZONES])].map((zone) => (
+            <option key={zone}>{zone}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Weights in
+        <select value={form.units} onChange={(e) => set({ units: e.target.value })}>
+          <option>kg</option>
+          <option>lb</option>
+        </select>
+      </label>
+      <label>
+        Week starts on
+        <select
+          value={form.week_start}
+          onChange={(e) => set({ week_start: Number(e.target.value) })}
+        >
+          <option value={1}>Monday</option>
+          <option value={7}>Sunday</option>
+        </select>
+      </label>
+      <Choices
+        legend="Gym equipment you can use"
+        all={EQUIPMENT}
+        chosen={form.equipment}
+        onChange={(equipment) => set({ equipment })}
+      />
+      <Choices
+        legend="How you eat"
+        all={DIETS}
+        chosen={form.diet_prefs}
+        onChange={(diet_prefs) => set({ diet_prefs })}
+      />
+      {save.isError && <p role="alert">{save.error.message}</p>}
+      {save.isSuccess && <p role="status">Saved</p>}
+      <button disabled={save.isPending}>Save</button>
+      <button type="button" className="plain" onClick={() => logOut.mutate()}>
+        Log out
+      </button>
+    </form>
+  );
+}
+
+function Choices(props: {
+  legend: string;
+  all: string[];
+  chosen: string[];
+  onChange: (chosen: string[]) => void;
+}) {
+  const { all, chosen } = props;
+  return (
+    <fieldset>
+      <legend>{props.legend}</legend>
+      {all.map((name) => (
+        <label key={name}>
+          <input
+            type="checkbox"
+            checked={chosen.includes(name)}
+            onChange={(e) =>
+              props.onChange(
+                e.target.checked
+                  ? [...chosen, name]
+                  : chosen.filter((other) => other !== name),
+              )
+            }
+          />
+          {name.replace("_", "-")}
+        </label>
+      ))}
+    </fieldset>
+  );
+}

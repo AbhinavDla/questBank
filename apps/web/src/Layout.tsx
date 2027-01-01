@@ -1,0 +1,34 @@
+import { NavLink, Outlet } from "react-router";
+
+const LINKS = [
+  ["/profile", "Profile"],
+];
+
+/** The frame around every screen: content on top, navigation in thumb reach. */
+export function Layout() {
+  return (
+    <>
+      <main className="mx-auto max-w-xl px-4 pt-6 pb-28">
+        <Outlet />
+      </main>
+      <nav className="border-line bg-card fixed inset-x-0 bottom-0 border-t pb-[env(safe-area-inset-bottom)]">
+        <ul className="mx-auto flex max-w-xl">
+          {LINKS.map(([to, name]) => (
+            <li key={to} className="flex-1">
+              <NavLink
+                to={to}
+                className={({ isActive }) =>
+                  `grid min-h-14 place-items-center text-sm no-underline ${
+                    isActive ? "font-semibold" : "text-muted"
+                  }`
+                }
+              >
+                {name}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </>
+  );
+}

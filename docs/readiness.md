@@ -17,11 +17,11 @@ Read before each release. Every line needs proof, and "I think so" isn't proof. 
 | Load | partly | [perf.md](perf.md): fine at 100 people on a laptop. Not measured on AWS |
 | Dependencies | partly | One hole in Pillow without a fix, in a part we never call. Four in npm packages that only run during the build. Look again by 2027-03-01 |
 | Photo check | ✗ | The eval exists, and hasn't run with real photos ([evals.md](evals.md)) |
-| Least privilege | ✗ | Written down in [infra.md](infra.md) and in Terraform, never applied |
+| Least privilege | ✗ | One small role per job in `infra/terraform`, tested against a pretend AWS, never applied |
 | Backup | ✗ | Steps in the [runbook](runbook.md), never practised |
-| Alarms | ✗ | Chosen in the runbook, don't exist yet |
+| Alarms | ✗ | Written in Terraform, don't exist yet |
 | Rollback | ✗ | Steps in the runbook, never practised |
-| Cost | ✗ | A budget alarm is the first box in infra.md |
+| Cost | ✗ | A budget alarm is in Terraform, not applied |
 
 **Decision:** good enough to use by yourself and to show to somebody. Not for strangers until every ✗
 has a date and a proof. All five need an AWS account or an API key, and none needs new code.

@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from datetime import datetime
+from typing import Literal
 from uuid import UUID, uuid4
 
 from sqlalchemy import select, update
@@ -93,7 +94,7 @@ class PhotoService:
         row = CalibrationRow(
             id=uuid4(),
             quest_id=quest.id,
-            photo_key=self._save(user, raw),
+            photo_key=self._save("places", user, raw),
             latitude=place.latitude,
             longitude=place.longitude,
         )
@@ -143,7 +144,7 @@ class PhotoService:
             if place is None:
                 raise NoPosition()
             far = too_far(Place(calibration.latitude, calibration.longitude), place)
-        photo_key = self._save(user, raw)
+        photo_key = self._save("checks", user, raw)
         row = VerificationRow(
             id=uuid4(),
             occurrence_id=occurrence.id,
@@ -190,12 +191,12 @@ class PhotoService:
             raise CodeExpired()
         return row
 
-    def _save(self, user: User, raw: bytes) -> str:
+    def _save(self, folder: Literal["checks", "places"], user: User, raw: bytes) -> str:
         try:
             photo = clean_photo(raw)
         except BadPhoto as error:
             raise UnreadablePhoto(str(error)) from error
-        key = storage_key(user.id)
+        key = storage_key(folder, user.id)
         self._storage.save(key, photo)
         return key
 

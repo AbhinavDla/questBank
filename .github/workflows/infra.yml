@@ -1,0 +1,62 @@
+name: Infra
+
+on:
+  pull_request:
+    paths: ["infra/terraform/**", ".github/workflows/infra.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check: # needs no AWS account
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with: { terraform_version: "~1.17.0" }
+      - run: terraform fmt -check -recursive
+      - name: Everything fits together
+        run: |
+          for folder in shared envs/staging envs/production; do
+            terraform -chdir=$folder init -backend=false -input=false
+            terraform -chdir=$folder validate
+          done
+      - name: The rules, against a pretend AWS
+        run: |
+          terraform -chdir=modules/service init -backend=false -input=false
+          terraform -chdir=modules/service test
+          terraform -chdir=shared test
+
+  plan: # what would change for real. Off until docs/infra.md says to turn it on
+    if: vars.TERRAFORM == 'on' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # to become the read-only role
+    strategy:
+      matrix: { env: [staging, production] }
+    defaults:
+      run:
+        working-directory: infra/terraform/envs/${{ matrix.env }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with: { terraform_version: "~1.17.0" }
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE }}
+          aws-region: us-east-1
+      - run: terraform init -input=false -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+      - name: Plan
+        # No lock: this role can't write anything, not even the lock file
+        run: |
+          set -o pipefail
+          terraform plan -input=false -no-color -lock=false \
+            -var image=unchanged -var web_origin="${{ vars.WEB_ORIGIN }}" \
+            -var alarm_email="${{ secrets.ALARM_EMAIL }}" | tee "$GITHUB_STEP_SUMMARY"

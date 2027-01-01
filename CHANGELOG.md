@@ -29,6 +29,7 @@ What changed in each release, newest first. The format follows
 ### Security
 
 - The ledger no longer repeats the titles of your tasks, so deleting them really deletes them
+- Photos of your place are kept while the quest lives. Only photo checks expire after 30 days
 - Photos lose their metadata, have private links, and are deleted after 30 days
 
 ## [0.3.0] - 2027-01-14

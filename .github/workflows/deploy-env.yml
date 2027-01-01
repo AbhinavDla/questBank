@@ -44,6 +44,7 @@ jobs:
           task-role-arn: ${{ vars.ECS_TASK_ROLE }}
           container-port: 8000
           health-check-path: /health/ready
+          log-group: /questbank/${{ inputs.environment }}/api # the alarms read it
           cpu: "256"
           memory: "512"
           min-task-count: 1

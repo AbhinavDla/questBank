@@ -22,6 +22,11 @@ SELECT id, kind, payload, last_error FROM jobs WHERE status = 'dead';
 UPDATE jobs SET status = 'ready', attempts = 0, run_at = now() WHERE id = '...';
 ```
 
+## The first five minutes of an alarm
+
+The mail says which number, and for which environment. Write down the time, decide if users are hurt,
+and if they are, roll back before you understand it.
+
 ## After every release
 
 Run the smoke test against the real address. It logs in with a test account and only reads:

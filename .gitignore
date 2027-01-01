@@ -26,6 +26,12 @@ playwright-report/
 # Photos, when there is no S3 bucket
 .photos/
 
+# Terraform: the state can hold secrets. Do commit .terraform.lock.hcl
+.terraform/
+*.tfstate*
+*.tfplan
+*.tfvars
+
 # Eval pictures show real places
 apps/api/evals/photos/*
 !apps/api/evals/photos/.gitkeep

@@ -5,7 +5,7 @@ import math
 import secrets
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Protocol
+from typing import Literal, Protocol
 from uuid import UUID, uuid4
 
 from anthropic.types import TextBlockParam
@@ -116,9 +116,9 @@ def clean_photo(raw: bytes) -> bytes:
     return out.getvalue()
 
 
-def storage_key(user_id: UUID) -> str:
-    """Random, so nobody can guess another photo's address."""
-    return f"photos/{user_id}/{uuid4()}.jpg"
+def storage_key(folder: Literal["checks", "places"], user_id: UUID) -> str:
+    """A name nobody can guess. The bucket deletes old "checks", but never "places"."""
+    return f"{folder}/{user_id}/{uuid4()}.jpg"
 
 
 # --- 4. The model's opinion ----------------------------------------------

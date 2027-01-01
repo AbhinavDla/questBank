@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from questbank.identity.service import utc_now
 from questbank.verification.models import ChallengeRow
+from questbank.verification.storage import LocalDiskStorage
 from tests.verification.conftest import FAR_AWAY, GYM, Gym, jpeg
 
 
@@ -99,3 +100,12 @@ def test_another_proof_needs_no_calibration(alice: TestClient) -> None:
     url = f"/quests/{quest_id}/calibration"
     refused = alice.post(url, data=GYM, files={"photo": jpeg()})
     assert refused.json()["error"]["code"] == "wrong_method"
+
+
+def test_checks_and_places_are_kept_apart(
+    gym: Gym, storage: LocalDiskStorage, tmp_path: Path
+) -> None:
+    """The bucket deletes old checks. A place is needed as long as the quest lives."""
+    gym.calibrate()
+    gym.send(gym.ask().json())
+    assert sorted(folder.name for folder in tmp_path.iterdir()) == ["checks", "places"]

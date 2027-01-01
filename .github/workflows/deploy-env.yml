@@ -46,7 +46,7 @@ jobs:
           cpu: "256"
           memory: "512"
           min-task-count: 1
-          max-task-count: 1 # the nightly job lives in the API until Day 26
+          max-task-count: 2
           environment-variables: |
             [{"name": "WEB_ORIGINS", "value": "[\"${{ vars.WEB_ORIGIN }}\"]"}]
           secrets: |
@@ -55,3 +55,22 @@ jobs:
               {"name": "JWT_SECRET", "valueFrom": "${{ env.SETTINGS }}/JWT_SECRET"},
               {"name": "ANTHROPIC_API_KEY", "valueFrom": "${{ env.SETTINGS }}/ANTHROPIC_API_KEY"}
             ]
+
+      # The worker has no HTTP address, so it's a plain ECS service. docs/infra.md
+      # says how to create it. Here it only gets the new image.
+      - name: Current settings of the worker
+        run: |
+          aws ecs describe-task-definition --task-definition "questbank-worker-${{ inputs.environment }}" \
+            --query taskDefinition > worker.json
+      - id: worker
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: worker.json
+          container-name: worker
+          image: ${{ env.IMAGE }}
+      - uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.worker.outputs.task-definition }}
+          service: questbank-worker-${{ inputs.environment }}
+          cluster: default
+          wait-for-service-stability: true

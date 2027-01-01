@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     database_url: str
     jwt_secret: SecretStr
     anthropic_api_key: SecretStr
+    # Without the pooler: for migrations, and for the scheduler's lock
+    direct_database_url: str | None = None
     # Connections per process. Processes x this must stay under what Postgres allows
     db_pool_size: int = Field(default=10, ge=3)
     session_cookie_secure: bool = True

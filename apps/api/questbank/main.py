@@ -14,12 +14,11 @@ from questbank.ledger.router import router as ledger_router
 from questbank.observability import RequestIdMiddleware, configure_logging
 from questbank.quests.progress_router import router as progress_router
 from questbank.quests.router import router as quests_router
-from questbank.scheduler import lifespan
 from questbank.security_headers import security_middleware
 from questbank.settings import get_settings
 
 configure_logging()
-app = FastAPI(title="QuestBank", lifespan=lifespan)
+app = FastAPI(title="QuestBank")
 install_error_handlers(app)
 app.middleware("http")(security_middleware(set(get_settings().web_origins)))
 app.add_middleware(

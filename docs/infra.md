@@ -7,6 +7,7 @@ you do it, and write down the name you used. On Day 41 the AWS part becomes Terr
 | --- | --- | --- | --- |
 | Web app and `/api` proxy | Cloudflare Pages | | |
 | API container | ECS Express Mode | `questbank-api-staging` | `questbank-api-production` |
+| Worker container | ECS on Fargate, one task, no address | `questbank-worker-staging` | `questbank-worker-production` |
 | Images, tagged with the commit | ECR | `questbank-api` (shared) | `questbank-api` (shared) |
 | Database | Neon Postgres | branch `staging` | branch `main` |
 | Settings and secrets | SSM Parameter Store | `/questbank/staging/*` | `/questbank/production/*` |
@@ -32,6 +33,9 @@ you do it, and write down the name you used. On Day 41 the AWS part becomes Terr
       (without the pooler, for migrations), `JWT_SECRET`, `ANTHROPIC_API_KEY`.
 - [ ] A time limit for every query of the API, set on its database role, because a pooler drops
       startup options: `ALTER ROLE questbank_api SET statement_timeout = '5s';`
+- [ ] The worker's task definition and service `questbank-worker-<env>`: the same image and secrets,
+      plus `DIRECT_DATABASE_URL`, one container named `worker`, and the command
+      `python -m questbank.worker`.
 - [ ] GitHub, Settings, Environments: variables `AWS_DEPLOY_ROLE`, `ECR_REPOSITORY_URL`,
       `ECS_EXECUTION_ROLE`, `ECS_INFRASTRUCTURE_ROLE` and `WEB_ORIGIN` (the web address, no slash
       at the end). Production also gets you as required reviewer.

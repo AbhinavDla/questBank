@@ -9,16 +9,16 @@ You need Docker, and Node 24 for the web app.
 
 ```bash
 cp .env.example .env          # Windows PowerShell: Copy-Item .env.example .env
-docker compose up --build     # the API, on http://localhost:8000/docs
+docker compose up --build     # database, tables, worker, and http://localhost:8000/docs
 ```
 
 In a second terminal:
 
 ```bash
-docker compose exec api alembic upgrade head    # create the tables
+docker compose exec api python -m questbank.seed    # optional: a demo user with history
 cd apps/web
 npm install
-npm run dev                                     # the app, on http://localhost:5173
+npm run dev                                         # the app, on http://localhost:5173
 ```
 
 ## Changing the API

@@ -15,21 +15,39 @@ services:
       timeout: 3s
       retries: 15
 
-  api:
+  migrate: # creates or updates the tables, then stops
     build: ./apps/api
     env_file: .env
-    environment:
+    environment: &in-compose
       # Inside Compose the database's host name is the service name, "db"
       DATABASE_URL: postgresql+psycopg://questbank:questbank@db:5432/questbank
       # Windows and macOS bind mounts don't always send file-change events
       WATCHFILES_FORCE_POLLING: "true"
-    ports: ["8000:8000"]
     depends_on:
       db:
         condition: service_healthy
-    volumes:
+    volumes: &source
       - ./apps/api:/app
+    command: /opt/venv/bin/alembic upgrade head
+
+  api:
+    build: ./apps/api
+    env_file: .env
+    environment: *in-compose
+    ports: ["8000:8000"]
+    depends_on: &after-migrate
+      migrate:
+        condition: service_completed_successfully
+    volumes: *source
     command: /opt/venv/bin/uvicorn questbank.main:app --host 0.0.0.0 --port 8000 --no-access-log --reload
+
+  worker: # the same image, another command
+    build: ./apps/api
+    env_file: .env
+    environment: *in-compose
+    depends_on: *after-migrate
+    volumes: *source
+    command: /opt/venv/bin/python -m questbank.worker
 
 volumes:
   pgdata:

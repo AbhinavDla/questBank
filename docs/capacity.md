@@ -35,5 +35,5 @@ Any copy of the API must be able to answer any request.
 | --- | --- | --- |
 | Login sessions, failed logins | Postgres | Yes |
 | Settings, verifiers, the dummy password hash | Memory, never changes | Yes |
-| The nightly settlement job | A scheduler inside the API | It runs twice. The results are still right, because every step is idempotent, but it's wasted work. Day 26 moves it to a worker |
+| The nightly settlement job | The worker. With two workers, a lock in Postgres picks one scheduler | Yes |
 | Uploaded photos | Don't exist yet | They go to S3, not to the local disk (Day 29) |

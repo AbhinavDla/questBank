@@ -53,6 +53,19 @@ class WorkoutRow(Base):
     exercise_ids: Mapped[list[UUID]] = mapped_column(ARRAY(Uuid))
 
 
+class TemplateRow(Base):
+    """A workout with a name, like "Push A", to start from another day."""
+
+    __tablename__ = "workout_templates"
+    __table_args__ = (UniqueConstraint("user_id", "name"),)
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    name: Mapped[str] = mapped_column(Text)
+    muscles: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    exercise_ids: Mapped[list[UUID]] = mapped_column(ARRAY(Uuid))
+
+
 class SetRow(Base):
     __tablename__ = "workout_sets"
     __table_args__ = (

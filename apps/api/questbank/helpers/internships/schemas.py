@@ -25,17 +25,25 @@ def _link(value: str) -> str:
         raise ValueError("Paste the job posting link") from None
 
 
-class ApplicationIn(BaseModel):
+class Checklist(BaseModel):
+    resume_tailored: bool = False
+    referral_asked: bool = False
+    follow_up_on: date | None = None
+
+
+class ApplicationIn(Checklist):
     company: Short
     role: Short
     url: Annotated[str, Field(max_length=2000), AfterValidator(_link)]
 
 
-class ApplicationPatch(BaseModel):
-    status: ApplicationStatus
+class ApplicationPatch(Checklist):
+    """Only what is sent changes. So a date can also be taken away, with null."""
+
+    status: ApplicationStatus = "applied"
 
 
-class ApplicationOut(BaseModel):
+class ApplicationOut(Checklist):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID

@@ -1106,6 +1106,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/workout-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save Template */
+        post: operations["save_template_me_workout_templates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/workout-templates/{template_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Template */
+        delete: operations["delete_template_me_workout_templates__template_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/records": {
         parameters: {
             query?: never;
@@ -1233,7 +1267,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Recipes */
+        get: operations["recipes_me_recipes_get"];
         put?: never;
         /** Save Recipe */
         post: operations["save_recipe_me_recipes_post"];
@@ -1255,6 +1290,58 @@ export interface paths {
         post?: never;
         /** Forget Recipe */
         delete: operations["forget_recipe_me_recipes__recipe_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/shopping-list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shopping List */
+        get: operations["shopping_list_me_shopping_list_get"];
+        put?: never;
+        /** Add Items */
+        post: operations["add_items_me_shopping_list_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/shopping-list/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Tick Item */
+        patch: operations["tick_item_me_shopping_list__item_id__patch"];
+        trace?: never;
+    };
+    "/me/shopping-list/bought": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Clear Bought */
+        delete: operations["clear_bought_me_shopping_list_bought_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1610,6 +1697,18 @@ export interface components {
         };
         /** ApplicationIn */
         ApplicationIn: {
+            /**
+             * Resume Tailored
+             * @default false
+             */
+            resume_tailored: boolean;
+            /**
+             * Referral Asked
+             * @default false
+             */
+            referral_asked: boolean;
+            /** Follow Up On */
+            follow_up_on?: string | null;
             /** Company */
             company: string;
             /** Role */
@@ -1619,6 +1718,18 @@ export interface components {
         };
         /** ApplicationOut */
         ApplicationOut: {
+            /**
+             * Resume Tailored
+             * @default false
+             */
+            resume_tailored: boolean;
+            /**
+             * Referral Asked
+             * @default false
+             */
+            referral_asked: boolean;
+            /** Follow Up On */
+            follow_up_on?: string | null;
             /**
              * Id
              * Format: uuid
@@ -1641,10 +1752,26 @@ export interface components {
              */
             status: "applied" | "interview" | "offer" | "rejected";
         };
-        /** ApplicationPatch */
+        /**
+         * ApplicationPatch
+         * @description Only what is sent changes. So a date can also be taken away, with null.
+         */
         ApplicationPatch: {
             /**
+             * Resume Tailored
+             * @default false
+             */
+            resume_tailored: boolean;
+            /**
+             * Referral Asked
+             * @default false
+             */
+            referral_asked: boolean;
+            /** Follow Up On */
+            follow_up_on?: string | null;
+            /**
              * Status
+             * @default applied
              * @enum {string}
              */
             status: "applied" | "interview" | "offer" | "rejected";
@@ -1709,6 +1836,11 @@ export interface components {
             link?: string | null;
             /** File */
             file?: string | null;
+        };
+        /** BoughtIn */
+        BoughtIn: {
+            /** Bought */
+            bought: boolean;
         };
         /** CalendarOut */
         CalendarOut: {
@@ -1966,6 +2098,8 @@ export interface components {
             repeats: string | null;
             /** Exercises */
             exercises: components["schemas"]["PlannedExercise"][];
+            /** Templates */
+            templates: components["schemas"]["TemplateOut"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1994,6 +2128,23 @@ export interface components {
             applications: components["schemas"]["ApplicationOut"][];
             /** Sources */
             sources: components["schemas"]["SourceOut"][];
+        };
+        /** ItemOut */
+        ItemOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Item */
+            item: string;
+            /** Bought */
+            bought: boolean;
+        };
+        /** ItemsIn */
+        ItemsIn: {
+            /** Items */
+            items: string[];
         };
         /** JoinIn */
         JoinIn: {
@@ -2632,6 +2783,8 @@ export interface components {
         };
         /** SetIn */
         SetIn: {
+            /** Id */
+            id?: string | null;
             /**
              * Exercise Id
              * Format: uuid
@@ -2743,6 +2896,32 @@ export interface components {
          * @enum {string}
          */
         TaskType: "gym" | "internships" | "cooking" | "general";
+        /**
+         * TemplateIn
+         * @description Saved under a name that exists, it replaces the old one.
+         */
+        TemplateIn: {
+            /** Name */
+            name: string;
+            /** Muscles */
+            muscles: ("chest" | "back" | "shoulders" | "arms" | "legs" | "core")[];
+            /** Exercise Ids */
+            exercise_ids: string[];
+        };
+        /** TemplateOut */
+        TemplateOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Muscles */
+            muscles: string[];
+            /** Exercise Ids */
+            exercise_ids: string[];
+        };
         /** TickIn */
         TickIn: {
             /** Done */
@@ -5295,6 +5474,72 @@ export interface operations {
             };
         };
     };
+    save_template_me_workout_templates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_template_me_workout_templates__template_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     records_me_records_get: {
         parameters: {
             query?: never;
@@ -5565,6 +5810,37 @@ export interface operations {
             };
         };
     };
+    recipes_me_recipes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedRecipe"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     save_recipe_me_recipes_post: {
         parameters: {
             query?: never;
@@ -5607,6 +5883,138 @@ export interface operations {
             path: {
                 recipe_id: string;
             };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    shopping_list_me_shopping_list_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_items_me_shopping_list_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tick_item_me_shopping_list__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BoughtIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    clear_bought_me_shopping_list_bought_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
             cookie?: {
                 session?: string | null;
             };

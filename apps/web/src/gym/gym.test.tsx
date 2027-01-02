@@ -9,8 +9,9 @@ import { show } from "../test/render";
 import { server } from "../test/server";
 import { gymKey, type GymView, type NewSet } from "./api";
 import { FormVideo } from "./FormVideo";
-import type { Occurrence } from "../api/client";
+import { ApiError, type Occurrence } from "../api/client";
 import { useAddSet } from "./useAddSet";
+import { sendWaitingSets, waitingSets } from "./waitingSets";
 import { describeSets, parseWeight } from "./weights";
 
 const curl = {
@@ -33,7 +34,9 @@ const view: GymView = {
   source: "repeat",
   repeats: "2027-01-05",
   exercises: [curl],
+  templates: [],
 };
+const SET = { exercise_id: "curl", weight: 75, reps: 8 };
 
 test("last time's numbers, and the set for today is one tap", async () => {
   let sent: unknown;
@@ -52,7 +55,7 @@ test("last time's numbers, and the set for today is one tap", async () => {
   expect(screen.getByText(/Try 75 lb today/)).toBeVisible();
   await userEvent.click(screen.getByRole("button", { name: "Add set" }));
   expect(await screen.findByText("New record!")).toBeVisible();
-  expect(sent).toEqual({ exercise_id: "curl", weight: 75, reps: 8 });
+  expect(sent).toMatchObject({ exercise_id: "curl", weight: 75, reps: 8 });
   expect(screen.getByRole("timer")).toHaveTextContent(/Rest 1:/);
 });
 
@@ -66,23 +69,67 @@ test("nonsense in the weight field stays on the phone", async () => {
   expect(screen.getByRole("alert")).toHaveTextContent("1 to 100 reps");
 });
 
-test("a failed save takes the set back out", async () => {
+test("a refused set is taken back out", async () => {
   const client = new QueryClient();
   client.setQueryData(gymKey("o"), view);
   const count = () =>
     client.getQueryData<GymView>(gymKey("o"))!.exercises[0].sets.length;
   let fail = () => {};
   const save = (_set: NewSet) =>
-    new Promise<void>((_, reject) => (fail = () => reject(new Error("offline"))));
+    new Promise<void>((_, reject) => (fail = () => reject(new ApiError(409, "settled", "That day is over"))));
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
   const { result } = renderHook(() => useAddSet("o", save), { wrapper });
 
-  act(() => result.current.mutate({ exercise_id: "curl", weight: 75, reps: 8 }));
+  act(() => result.current.mutate({ id: "1", ...SET }));
   await waitFor(() => expect(count()).toBe(1)); // there before any answer
   act(() => fail());
   await waitFor(() => expect(count()).toBe(0));
+});
+
+test("without a connection a set waits on the phone, and goes out later", async () => {
+  const sent: unknown[] = [];
+  let online = false;
+  server.use(
+    http.get("*/occurrences/o/helper", () => HttpResponse.json(view)),
+    http.post("*/occurrences/o/sets", async ({ request }) => {
+      if (!online) return HttpResponse.error();
+      sent.push(await request.json());
+      return HttpResponse.json({ id: "s", ...SET, new_record: false }, { status: 201 });
+    }),
+  );
+  show(<Helper occurrence={{ id: "o" } as Occurrence} />);
+  await userEvent.click(await screen.findByRole("button", { name: "Add set" }));
+  expect(await screen.findByText("Waiting for a connection")).toBeVisible();
+  const [{ id }] = waitingSets();
+  expect(await sendWaitingSets()).toBe(0);
+  expect(waitingSets()).toHaveLength(1); // still there
+
+  online = true;
+  expect(await sendWaitingSets()).toBe(1);
+  expect(sent).toEqual([{ id, ...SET }]);
+  expect(waitingSets()).toEqual([]);
+});
+
+test("a saved workout is one tap", async () => {
+  let chosen: unknown;
+  const push = { id: "t", name: "Push A", muscles: ["chest"], exercise_ids: ["press"] };
+  server.use(
+    http.get("*/occurrences/o/helper", () =>
+      HttpResponse.json({ ...view, templates: [push] }),
+    ),
+    http.put("*/occurrences/o/workout", async ({ request }) => {
+      chosen = await request.json();
+      return HttpResponse.json(view);
+    }),
+  );
+  show(<Helper occurrence={{ id: "o" } as Occurrence} />);
+  await userEvent.click(await screen.findByText("Saved workouts"));
+  await userEvent.click(screen.getByRole("button", { name: /^Push A/ }));
+  await waitFor(() =>
+    expect(chosen).toEqual({ muscles: ["chest"], exercise_ids: ["press"] }),
+  );
 });
 
 test("YouTube loads only after a tap", async () => {

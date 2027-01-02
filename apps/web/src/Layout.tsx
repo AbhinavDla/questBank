@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { NavLink, Outlet } from "react-router";
 import { useMe } from "./auth/useMe";
+import { useSendWaitingSets } from "./gym/useSendWaitingSets";
 import { useAccountLook } from "./theme/useTheme";
 
 const LINKS = [
@@ -14,6 +15,7 @@ const LINKS = [
 /** The frame around every screen: content on top, navigation in thumb reach. */
 export function Layout() {
   useAccountLook();
+  useSendWaitingSets();
   const money = useMe().data?.money_stake_enabled ?? true;
   const links = LINKS.filter(([to]) => money || to !== "/money");
   return (

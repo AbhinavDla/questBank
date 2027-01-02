@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { Link } from "react-router";
 import { api } from "../api/client";
 import type { components } from "../api/schema";
 import { useMe } from "../auth/useMe";
@@ -33,7 +34,11 @@ export function CookingHelper({ occurrenceId, view }: { occurrenceId: string; vi
       const params = { path: { recipe_id: saved.id } };
       return api.DELETE("/me/recipes/{recipe_id}", { params });
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: key }),
+        queryClient.invalidateQueries({ queryKey: ["recipes"] }),
+      ]),
   });
   const isSaved = (recipe: Recipe) =>
     view.saved.some((saved) => saved.recipe.title === recipe.title);
@@ -129,6 +134,7 @@ export function CookingHelper({ occurrenceId, view }: { occurrenceId: string; vi
         <h2 className="mt-0">Quick favorites</h2>
         {list(view.quick_picks)}
       </div>
+      <Link to="/kitchen">Shopping list and saved recipes</Link>
     </section>
   );
 }

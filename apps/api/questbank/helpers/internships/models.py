@@ -36,6 +36,10 @@ class ApplicationRow(Base):
     url: Mapped[str] = mapped_column(Text)
     applied_on: Mapped[date]
     status: Mapped[str] = mapped_column(Text, default="applied")
+    # What makes an application a solid one
+    resume_tailored: Mapped[bool] = mapped_column(server_default="false")
+    referral_asked: Mapped[bool] = mapped_column(server_default="false")
+    follow_up_on: Mapped[date | None]
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.clock_timestamp()
     )

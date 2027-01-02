@@ -49,7 +49,7 @@ def change_application(
     user: CurrentUser,
     internships: Internships,
 ) -> ApplicationOut:
-    row = internships.set_status(user, application_id, body.status)
+    row = internships.change(user, application_id, body.model_dump(exclude_unset=True))
     return ApplicationOut.model_validate(row)
 
 

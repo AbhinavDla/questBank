@@ -1,4 +1,5 @@
 import { useScreenOn } from "../camera/useScreenOn";
+import { AddToList } from "./AddToList";
 import type { Recipe } from "./CookingHelper";
 
 export function CookMode(props: {
@@ -27,6 +28,7 @@ export function CookMode(props: {
           </li>
         ))}
       </ul>
+      <AddToList items={recipe.ingredients} />
       <h3 className="mt-4 font-semibold">Steps</h3>
       <ol className="grid list-decimal gap-3 pl-6 text-lg">
         {recipe.steps.map((step) => (

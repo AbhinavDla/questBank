@@ -2,7 +2,7 @@ from datetime import date
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 Muscle = Literal["chest", "back", "shoulders", "arms", "legs", "core"]
 Equipment = Literal["barbell", "dumbbells", "machines", "cables", "bodyweight"]
@@ -17,7 +17,28 @@ class WorkoutIn(BaseModel):
     fresh: bool = False  # don't repeat the last workout
 
 
+class TemplateIn(BaseModel):
+    """Saved under a name that exists, it replaces the old one."""
+
+    name: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)
+    ]
+    muscles: list[Muscle] = Field(min_length=1, max_length=6)
+    exercise_ids: list[UUID] = Field(min_length=1, max_length=20)
+
+
+class TemplateOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    name: str
+    muscles: list[str]
+    exercise_ids: list[UUID]
+
+
 class SetIn(BaseModel):
+    # Made by the phone. A set that is sent twice, after bad Wi-Fi, is saved once.
+    id: UUID | None = None
     exercise_id: UUID
     weight: Weight
     reps: Reps
@@ -79,6 +100,7 @@ class GymView(BaseModel):
     source: Literal["ask", "saved", "repeat", "fresh"]
     repeats: date | None  # the day this plan comes from
     exercises: list[PlannedExercise]
+    templates: list[TemplateOut]
 
 
 class RecordOut(BaseModel):

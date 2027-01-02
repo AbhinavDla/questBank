@@ -67,7 +67,7 @@ function LogForm(props: { occurrenceId: string; onLogged: (view: View) => void }
       (
         await api.POST("/occurrences/{occurrence_id}/applications", {
           params: { path: { occurrence_id: props.occurrenceId } },
-          body: entry,
+          body: { ...entry, resume_tailored: false, referral_asked: false },
         })
       ).data!,
     onSuccess: (view) => {

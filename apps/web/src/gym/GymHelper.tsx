@@ -4,9 +4,14 @@ import { MUSCLES, useChooseWorkout, type GymView, type Muscle } from "./api";
 import { ExerciseCard } from "./ExerciseCard";
 import { ExercisePicker } from "./ExercisePicker";
 import { RestTimer } from "./RestTimer";
+import { Templates } from "./Templates";
+import { useWaitingSets, withWaiting } from "./waitingSets";
 import { shortDate } from "./weights";
 
-export function GymHelper({ occurrenceId, view }: { occurrenceId: string; view: GymView }) {
+type Props = { occurrenceId: string; view: GymView };
+
+export function GymHelper({ occurrenceId, view: saved }: Props) {
+  const view = withWaiting(saved, occurrenceId, useWaitingSets());
   const choose = useChooseWorkout(occurrenceId);
   const [restingSince, setRestingSince] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
@@ -91,6 +96,13 @@ export function GymHelper({ occurrenceId, view }: { occurrenceId: string; view: 
           onClose={() => setAdding(false)}
         />
       )}
+      <Templates
+        occurrenceId={occurrenceId}
+        view={view}
+        onUse={({ muscles, exercise_ids }) =>
+          choose.mutate({ muscles: muscles as Muscle[], exercise_ids })
+        }
+      />
       <p className="mt-3">
         <Link to="/workouts">Your workouts and records</Link>
       </p>

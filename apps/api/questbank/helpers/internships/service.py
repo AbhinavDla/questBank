@@ -2,6 +2,7 @@
 
 from collections.abc import Callable, Sequence
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import select
@@ -86,11 +87,12 @@ class InternshipHelper:
         self._mine(user, application_id).deleted_at = self._now()
         self._db.commit()
 
-    def set_status(
-        self, user: User, application_id: UUID, status: str
+    def change(
+        self, user: User, application_id: UUID, changes: dict[str, Any]
     ) -> ApplicationRow:
         row = self._mine(user, application_id)
-        row.status = status
+        for name, value in changes.items():
+            setattr(row, name, value)
         self._db.commit()
         return row
 

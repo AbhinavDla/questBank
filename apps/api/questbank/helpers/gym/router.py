@@ -18,6 +18,8 @@ from questbank.helpers.gym.schemas import (
     SetIn,
     SetOut,
     SetPatch,
+    TemplateIn,
+    TemplateOut,
     WorkoutIn,
     WorkoutOut,
 )
@@ -80,6 +82,16 @@ def exercise_history(
     exercise_id: UUID, user: CurrentUser, gym: Gym
 ) -> list[ProgressPoint]:
     return gym.history(user, exercise_id)
+
+
+@router.post("/me/workout-templates", status_code=status.HTTP_201_CREATED)
+def save_template(body: TemplateIn, user: CurrentUser, gym: Gym) -> list[TemplateOut]:
+    return gym.save_template(user, body)
+
+
+@router.delete("/me/workout-templates/{template_id}", status_code=204)
+def delete_template(template_id: UUID, user: CurrentUser, gym: Gym) -> None:
+    gym.delete_template(user, template_id)
 
 
 @router.get("/me/records")

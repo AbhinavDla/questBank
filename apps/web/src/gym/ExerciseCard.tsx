@@ -60,7 +60,7 @@ export function ExerciseCard(props: Props) {
         button="Add set"
         error={add.error?.message}
         onSave={(set) => {
-          add.mutate({ exercise_id: exercise.id, ...set });
+          add.mutate({ id: crypto.randomUUID(), exercise_id: exercise.id, ...set });
           props.onSet();
         }}
       />
@@ -104,8 +104,10 @@ function SetLine(props: Props & { set: Planned["sets"][number]; number: number }
         <span className="tabular-nums">
           {number}. {describeSets([set], unit)}
         </span>
-        {set.id.startsWith("temp-") ? (
-          <span className="text-muted text-sm">Saving…</span>
+        {/^(temp|waiting)-/.test(set.id) ? (
+          <span className="text-muted text-sm">
+            {set.id.startsWith("temp-") ? "Saving…" : "Waiting for a connection"}
+          </span>
         ) : (
           <button
             className="plain"

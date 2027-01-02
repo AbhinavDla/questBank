@@ -6,14 +6,15 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Literal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy import ColumnElement, func, or_, select, text
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from questbank.errors import Conflict, NotFound
-from questbank.helpers.gym.models import ExerciseRow, SetRow, WorkoutRow
+from questbank.helpers.gym.models import ExerciseRow, SetRow, TemplateRow, WorkoutRow
 from questbank.helpers.gym.rules import (
     SetDone,
     Target,
@@ -38,6 +39,8 @@ from questbank.helpers.gym.schemas import (
     SetOut,
     SetPatch,
     TargetOut,
+    TemplateIn,
+    TemplateOut,
     WorkoutIn,
     WorkoutOut,
 )
@@ -183,6 +186,7 @@ class GymHelper:
                 _planned(user, rows[i], last.get(i), today.get(i, []))
                 for i in plan.exercise_ids
             ],
+            templates=self.templates(user),
         )
 
     def _last_time(
@@ -224,6 +228,9 @@ class GymHelper:
     def add_set(
         self, user: User, occurrence: OccurrenceRow, entry: SetIn
     ) -> SavedSetOut:
+        if entry.id and (sent_before := self._db.get(SetRow, entry.id)):
+            owned_or_404(self._db.get(WorkoutRow, sent_before.workout_id), user.id)
+            return SavedSetOut(**_set(user, sent_before).model_dump(), new_record=False)
         self._must_be_open(user, occurrence)
         if not self._exercises(user, [entry.exercise_id]):
             raise NotFound()
@@ -235,6 +242,7 @@ class GymHelper:
         before = self._best(user, entry.exercise_id)
         kg = to_kg(entry.weight, user.units)
         row = SetRow(
+            id=entry.id or uuid4(),
             workout_id=workout.id,
             exercise_id=entry.exercise_id,
             weight_kg=kg,
@@ -274,6 +282,33 @@ class GymHelper:
         )
         done = self._db.execute(stmt).all()
         return max((estimated_one_rep_max(float(w), r) for w, r in done), default=None)
+
+    # --- Templates ---
+
+    def templates(self, user: User) -> list[TemplateOut]:
+        rows = self._db.scalars(
+            select(TemplateRow)
+            .where(TemplateRow.user_id == user.id)
+            .order_by(TemplateRow.name)
+        )
+        return [TemplateOut.model_validate(row) for row in rows]
+
+    def save_template(self, user: User, new: TemplateIn) -> list[TemplateOut]:
+        ids = list(dict.fromkeys(new.exercise_ids))
+        if len(self._exercises(user, ids)) != len(ids):
+            raise NotFound()
+        plan = {"muscles": list(dict.fromkeys(new.muscles)), "exercise_ids": ids}
+        row = insert(TemplateRow).values(user_id=user.id, name=new.name, **plan)
+        self._db.execute(
+            row.on_conflict_do_update(index_elements=["user_id", "name"], set_=plan)
+        )
+        self._db.commit()
+        return self.templates(user)
+
+    def delete_template(self, user: User, template_id: UUID) -> None:
+        row = owned_or_404(self._db.get(TemplateRow, template_id), user.id)
+        self._db.delete(row)
+        self._db.commit()
 
     # --- Looking back ---
 

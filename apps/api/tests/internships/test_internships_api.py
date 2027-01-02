@@ -90,3 +90,18 @@ def test_not_mine_and_logged_out(
         client.get("/me/applications"),
     ):
         assert response.status_code == 401
+
+
+def test_what_makes_it_solid(search: Search) -> None:
+    line = search.log(1).json()["applications"][0]
+    assert (line["resume_tailored"], line["follow_up_on"]) == (False, None)
+    url = f"/applications/{line['id']}"
+    ticked = {"resume_tailored": True, "follow_up_on": "2027-01-20"}
+    search.client.patch(url, json=ticked)
+    moved = search.client.patch(url, json={"status": "interview"}).json()
+    assert (moved["status"], moved["resume_tailored"]) == ("interview", True)
+    assert moved["follow_up_on"] == "2027-01-20"
+    assert search.client.patch(url, json={"follow_up_on": None}).json() == {
+        **moved,
+        "follow_up_on": None,
+    }

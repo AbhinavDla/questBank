@@ -7,6 +7,7 @@ export type GymView = Schemas["GymView"];
 export type Planned = Schemas["PlannedExercise"];
 export type Exercise = Schemas["ExerciseOut"];
 export type WorkoutChoice = Schemas["WorkoutIn"];
+export type Template = Schemas["TemplateOut"];
 export type NewSet = Schemas["SetIn"];
 export type Muscle = WorkoutChoice["muscles"][number];
 

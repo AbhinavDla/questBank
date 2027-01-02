@@ -4129,6 +4129,121 @@
         }
       }
     },
+    "/me/workout-templates": {
+      "post": {
+        "tags": [
+          "gym"
+        ],
+        "summary": "Save Template",
+        "operationId": "save_template_me_workout_templates_post",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TemplateOut"
+                  },
+                  "title": "Response Save Template Me Workout Templates Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/workout-templates/{template_id}": {
+      "delete": {
+        "tags": [
+          "gym"
+        ],
+        "summary": "Delete Template",
+        "operationId": "delete_template_me_workout_templates__template_id__delete",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Template Id"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/records": {
       "get": {
         "tags": [
@@ -4665,6 +4780,57 @@
             }
           }
         }
+      },
+      "get": {
+        "tags": [
+          "cooking"
+        ],
+        "summary": "Recipes",
+        "operationId": "recipes_me_recipes_get",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SavedRecipe"
+                  },
+                  "title": "Response Recipes Me Recipes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/me/recipes/{recipe_id}": {
@@ -4685,6 +4851,231 @@
               "title": "Recipe Id"
             }
           },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/shopping-list": {
+      "get": {
+        "tags": [
+          "cooking"
+        ],
+        "summary": "Shopping List",
+        "operationId": "shopping_list_me_shopping_list_get",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ItemOut"
+                  },
+                  "title": "Response Shopping List Me Shopping List Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "cooking"
+        ],
+        "summary": "Add Items",
+        "operationId": "add_items_me_shopping_list_post",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ItemOut"
+                  },
+                  "title": "Response Add Items Me Shopping List Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/shopping-list/{item_id}": {
+      "patch": {
+        "tags": [
+          "cooking"
+        ],
+        "summary": "Tick Item",
+        "operationId": "tick_item_me_shopping_list__item_id__patch",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Item Id"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BoughtIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/shopping-list/bought": {
+      "delete": {
+        "tags": [
+          "cooking"
+        ],
+        "summary": "Clear Bought",
+        "operationId": "clear_bought_me_shopping_list_bought_delete",
+        "parameters": [
           {
             "name": "session",
             "in": "cookie",
@@ -5785,6 +6176,28 @@
       },
       "ApplicationIn": {
         "properties": {
+          "resume_tailored": {
+            "type": "boolean",
+            "title": "Resume Tailored",
+            "default": false
+          },
+          "referral_asked": {
+            "type": "boolean",
+            "title": "Referral Asked",
+            "default": false
+          },
+          "follow_up_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up On"
+          },
           "company": {
             "type": "string",
             "maxLength": 100,
@@ -5813,6 +6226,28 @@
       },
       "ApplicationOut": {
         "properties": {
+          "resume_tailored": {
+            "type": "boolean",
+            "title": "Resume Tailored",
+            "default": false
+          },
+          "referral_asked": {
+            "type": "boolean",
+            "title": "Referral Asked",
+            "default": false
+          },
+          "follow_up_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up On"
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -5859,6 +6294,28 @@
       },
       "ApplicationPatch": {
         "properties": {
+          "resume_tailored": {
+            "type": "boolean",
+            "title": "Resume Tailored",
+            "default": false
+          },
+          "referral_asked": {
+            "type": "boolean",
+            "title": "Referral Asked",
+            "default": false
+          },
+          "follow_up_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up On"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -5867,14 +6324,13 @@
               "offer",
               "rejected"
             ],
-            "title": "Status"
+            "title": "Status",
+            "default": "applied"
           }
         },
         "type": "object",
-        "required": [
-          "status"
-        ],
-        "title": "ApplicationPatch"
+        "title": "ApplicationPatch",
+        "description": "Only what is sent changes. So a date can also be taken away, with null."
       },
       "AuthOptionsOut": {
         "properties": {
@@ -6028,6 +6484,19 @@
         },
         "type": "object",
         "title": "Body_suggest_calendar_suggestions_post"
+      },
+      "BoughtIn": {
+        "properties": {
+          "bought": {
+            "type": "boolean",
+            "title": "Bought"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bought"
+        ],
+        "title": "BoughtIn"
       },
       "CalendarOut": {
         "properties": {
@@ -6704,6 +7173,13 @@
             },
             "type": "array",
             "title": "Exercises"
+          },
+          "templates": {
+            "items": {
+              "$ref": "#/components/schemas/TemplateOut"
+            },
+            "type": "array",
+            "title": "Templates"
           }
         },
         "type": "object",
@@ -6713,7 +7189,8 @@
           "forgiven",
           "source",
           "repeats",
-          "exercises"
+          "exercises",
+          "templates"
         ],
         "title": "GymView"
       },
@@ -6788,6 +7265,50 @@
           "sources"
         ],
         "title": "InternshipsView"
+      },
+      "ItemOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "item": {
+            "type": "string",
+            "title": "Item"
+          },
+          "bought": {
+            "type": "boolean",
+            "title": "Bought"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "item",
+          "bought"
+        ],
+        "title": "ItemOut"
+      },
+      "ItemsIn": {
+        "properties": {
+          "items": {
+            "items": {
+              "type": "string",
+              "maxLength": 120,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "ItemsIn"
       },
       "JoinIn": {
         "properties": {
@@ -8563,6 +9084,18 @@
       },
       "SetIn": {
         "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
           "exercise_id": {
             "type": "string",
             "format": "uuid",
@@ -8839,6 +9372,87 @@
           "general"
         ],
         "title": "TaskType"
+      },
+      "TemplateIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "muscles": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "chest",
+                "back",
+                "shoulders",
+                "arms",
+                "legs",
+                "core"
+              ]
+            },
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Muscles"
+          },
+          "exercise_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Exercise Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "muscles",
+          "exercise_ids"
+        ],
+        "title": "TemplateIn",
+        "description": "Saved under a name that exists, it replaces the old one."
+      },
+      "TemplateOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "muscles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Muscles"
+          },
+          "exercise_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Exercise Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "muscles",
+          "exercise_ids"
+        ],
+        "title": "TemplateOut"
       },
       "TickIn": {
         "properties": {

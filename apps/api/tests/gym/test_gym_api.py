@@ -244,3 +244,41 @@ def test_a_photo_without_a_set_is_shown_in_the_stats(session: Session) -> None:
     a_set = SetIn(exercise_id=bench, weight=60, reps=5)
     GymHelper(session, world.now).add_set(world.user, world.occurrence(), a_set)
     assert days_without_log(session, gym.id, today + timedelta(days=1)) == 1
+
+
+def test_a_set_that_is_sent_twice_is_saved_once(
+    lifter: Lifter, bob: TestClient
+) -> None:
+    curl = lifter.exercise("Barbell curl")["id"]
+    entry = {"id": str(uuid4()), "exercise_id": curl, "weight": 70, "reps": 10}
+    url = f"{lifter.url}/sets"
+    first, again = (lifter.client.post(url, json=entry).json() for _ in range(2))
+    assert first["id"] == again["id"] == entry["id"]
+    (planned,) = [e for e in lifter.helper()["exercises"] if e["id"] == curl]
+    assert len(planned["sets"]) == 1
+
+    bob.post("/quests", json={"title": "Gym", "days_of_week": [*range(1, 8)]})
+    his = bob.get("/today").json()["occurrences"][0]["id"]
+    stolen = bob.post(f"/occurrences/{his}/sets", json=entry)
+    assert stolen.status_code == 404  # somebody else's set, and he learns nothing
+
+
+def test_a_workout_with_a_name(lifter: Lifter, bob: TestClient) -> None:
+    curl, press = (lifter.exercise(n)["id"] for n in ("Barbell curl", "Bench press"))
+    url = "/me/workout-templates"
+    arms = {"name": " Arms A ", "muscles": ["arms"], "exercise_ids": [curl]}
+    assert lifter.client.post(url, json=arms).status_code == 201
+    both = {**arms, "name": "Arms A", "exercise_ids": [curl, press]}
+    (saved,) = lifter.client.post(url, json=both).json()  # the same name: replaced
+    assert lifter.helper()["templates"] == [saved]
+    assert (saved["name"], saved["exercise_ids"]) == ("Arms A", [curl, press])
+
+    unknown = {**arms, "exercise_ids": [str(uuid4())]}
+    assert lifter.client.post(url, json=unknown).status_code == 404
+    mine = f"{url}/{saved['id']}"
+    assert bob.delete(mine).status_code == 404
+    bob.post("/auth/logout")
+    assert bob.post(url, json=arms).status_code == 401
+    assert bob.delete(mine).status_code == 401
+    assert lifter.client.delete(mine).status_code == 204
+    assert lifter.helper()["templates"] == []

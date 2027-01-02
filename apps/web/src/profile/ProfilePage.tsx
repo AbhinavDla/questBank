@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router";
 import { api } from "../api/client";
 import type { components } from "../api/schema";
 import { useMe } from "../auth/useMe";
+import { forgetWaitingSets } from "../gym/waitingSets";
 import { Connections } from "./Connections";
 import { FreezeDays } from "./FreezeDays";
 import { Login } from "./Login";
@@ -46,6 +47,9 @@ export function ProfilePage() {
         <li>
           <Link to="/applications">Applications</Link>
         </li>
+        <li>
+          <Link to="/kitchen">Shopping list and saved recipes</Link>
+        </li>
       </ul>
       <Connections leetcode={me.data.leetcode_username} />
       <Login email={me.data.email} hasPassword={me.data.has_password} />
@@ -85,6 +89,7 @@ function ProfileForm({ user }: { user: User }) {
       return api.POST("/auth/logout");
     },
     onSuccess: () => {
+      forgetWaitingSets();
       queryClient.clear(); // the next person must not see this user's data
       navigate("/login", { replace: true });
     },

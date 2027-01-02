@@ -10,11 +10,14 @@ class User:
     display_name: str
     timezone: str
     id: UUID = field(default_factory=uuid4)
+    # Set once we know that this person reads this address
+    email_verified_at: datetime | None = None
     avatar_url: str | None = None
     units: str = "kg"
     week_start: int = 1
     money_stake_enabled: bool = True
     hardcore_mode: bool = False
+    screen_time_stake_enabled: bool = False
     practice_week_ends_on: date | None = None
     equipment: list[str] = field(default_factory=list)
     diet_prefs: list[str] = field(default_factory=list)

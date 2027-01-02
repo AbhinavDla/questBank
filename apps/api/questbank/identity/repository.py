@@ -1,3 +1,4 @@
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import delete, select
@@ -42,7 +43,17 @@ class UserRepository:
         row.practice_week_ends_on = user.practice_week_ends_on
         row.leetcode_username = user.leetcode_username
         row.money_stake_enabled = user.money_stake_enabled
+        row.screen_time_stake_enabled = user.screen_time_stake_enabled
         self._session.flush()
+
+    def set_password(self, user_id: UUID, password_hash: str) -> None:
+        self._session.get_one(UserRow, user_id).password_hash = password_hash
+        self._session.flush()
+
+    def set_email(self, user_id: UUID, email: str, verified_at: datetime) -> None:
+        row = self._session.get_one(UserRow, user_id)
+        row.email, row.email_verified_at = email.strip().lower(), verified_at
+        self._session.flush()  # a taken email fails here
 
 
 class SessionRepository:
@@ -79,6 +90,13 @@ class SessionRepository:
         row.expires_at = user_session.expires_at
         self._session.flush()
 
+    def delete_all(self, user_id: UUID, except_hash: str | None = None) -> None:
+        """Log this user out everywhere, or everywhere but here."""
+        stmt = delete(SessionRow).where(SessionRow.user_id == user_id)
+        if except_hash is not None:
+            stmt = stmt.where(SessionRow.token_hash != except_hash)
+        self._session.execute(stmt)
+
     def delete(self, session_id: UUID) -> None:
         self._session.execute(delete(SessionRow).where(SessionRow.id == session_id))
         self._session.flush()
@@ -89,6 +107,7 @@ def _to_row(user: User) -> UserRow:
         id=user.id,
         email=user.email.strip().lower(),
         password_hash=user.password_hash,
+        email_verified_at=user.email_verified_at,
         display_name=user.display_name,
         avatar_url=user.avatar_url,
         timezone=user.timezone,
@@ -97,6 +116,7 @@ def _to_row(user: User) -> UserRow:
         leetcode_username=user.leetcode_username,
         money_stake_enabled=user.money_stake_enabled,
         hardcore_mode=user.hardcore_mode,
+        screen_time_stake_enabled=user.screen_time_stake_enabled,
         practice_week_ends_on=user.practice_week_ends_on,
         equipment=user.equipment,
         diet_prefs=user.diet_prefs,
@@ -111,6 +131,7 @@ def _to_domain(row: UserRow) -> User:
         id=row.id,
         email=row.email,
         password_hash=row.password_hash,
+        email_verified_at=row.email_verified_at,
         display_name=row.display_name,
         avatar_url=row.avatar_url,
         timezone=row.timezone,
@@ -119,6 +140,7 @@ def _to_domain(row: UserRow) -> User:
         leetcode_username=row.leetcode_username,
         money_stake_enabled=row.money_stake_enabled,
         hardcore_mode=row.hardcore_mode,
+        screen_time_stake_enabled=row.screen_time_stake_enabled,
         practice_week_ends_on=row.practice_week_ends_on,
         equipment=list(row.equipment),
         diet_prefs=list(row.diet_prefs),

@@ -25,11 +25,14 @@ export function RegisterPage() {
   const signUp = useMutation({
     mutationFn: async (form: RegisterForm) => {
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      return (await api.POST("/auth/signup", { body: { ...form, timezone } })).data!;
+      const units = navigator.language === "en-US" ? "lb" : "kg";
+      const body = { ...form, timezone, units } as const;
+      return (await api.POST("/auth/signup", { body })).data!;
     },
     onSuccess: (user) => {
       queryClient.setQueryData(["me"], user);
-      navigate(safeNext(params.get("next")), { replace: true });
+      const next = params.get("next"); // somebody with an invite goes there first
+      navigate(next ? safeNext(next) : "/welcome", { replace: true });
     },
     onError: (error) => {
       // Put "already taken" beside the field it is about.

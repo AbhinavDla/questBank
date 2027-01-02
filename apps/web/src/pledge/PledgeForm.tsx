@@ -9,8 +9,10 @@ const ALL = { params: { query: { limit: 100 } } };
 
 type Terms = components["schemas"]["PledgeIn"];
 
-/** `money` is false for people who turned the money stake off. */
-export function PledgeForm({ money = true }: { money?: boolean }) {
+type Props = { money?: boolean; screen?: boolean };
+
+/** What the person chose in their profile: a stake of money, of screen time, or both. */
+export function PledgeForm({ money = true, screen = false }: Props) {
   const queryClient = useQueryClient();
   const [amount, setAmount] = useState("");
   const [startsOn, setStartsOn] = useState("");
@@ -19,7 +21,7 @@ export function PledgeForm({ money = true }: { money?: boolean }) {
   const [weights, setWeights] = useState<Record<string, number>>({});
   // One key per pledge, not per tap. A retry of the same form reuses it.
   const [key, setKey] = useState(() => crypto.randomUUID());
-  const [screenTime, setScreenTime] = useState(!money);
+  const [screenTime, setScreenTime] = useState(screen || !money);
   const cents = money && amount !== "" ? parseDollars(amount) : 0;
 
   const quests = useQuery({

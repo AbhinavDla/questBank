@@ -9,12 +9,18 @@ from questbank.ai import Claude, get_client
 from questbank.cache import get_cache
 from questbank.events import EventBus
 from questbank.helpers.gym.service import GymHelper
+from questbank.identity.links import (
+    email_change_link,
+    email_changed,
+    email_reset_link,
+)
 from questbank.identity.repository import UserRepository
 from questbank.identity.service import utc_now
 from questbank.jobs.queue import Handler, enqueue
 from questbank.jobs.tidy import tidy
 from questbank.ledger.closing import close_finished
 from questbank.ledger.payouts import MOVES, move_share
+from questbank.mail import get_mailer
 from questbank.quests.events import (
     MakeupCompleted,
     QuestCompleted,
@@ -93,6 +99,20 @@ def job_handlers(sessions: sessionmaker[Session]) -> dict[str, Handler]:
         ),
         "check_leetcode": lambda db, payload: check_open_tasks(
             sessions, get_leetcode(), build_bus, utc_now()
+        ),
+        "email_reset_link": lambda db, payload: email_reset_link(
+            db, get_mailer(), get_settings().web_url, payload["user_id"], utc_now()
+        ),
+        "email_change_link": lambda db, payload: email_change_link(
+            db,
+            get_mailer(),
+            get_settings().web_url,
+            payload["user_id"],
+            payload["new_email"],
+            utc_now(),
+        ),
+        "email_changed": lambda db, payload: email_changed(
+            get_mailer(), payload["old_email"]
         ),
         "settle": lambda db, payload: settle(sessions, utc_now()),
         "check_photo": lambda db, payload: check_photo(

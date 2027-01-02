@@ -1,9 +1,11 @@
 # questbank/identity/router.py
+from functools import lru_cache
 from typing import Annotated
 
 from fastapi import APIRouter, Cookie, Depends, Response, status
 from sqlalchemy.orm import Session
 
+from questbank.cache import get_redis
 from questbank.db import get_session
 from questbank.errors import Conflict
 from questbank.identity.dependencies import (
@@ -12,8 +14,21 @@ from questbank.identity.dependencies import (
     Service,
 )
 from questbank.identity.domain import SESSION_LIFETIME, User
-from questbank.identity.schemas import LoginIn, ProfilePatch, RegisterIn, UserOut
+from questbank.identity.links import AccountLinks
+from questbank.identity.schemas import (
+    ForgotIn,
+    LoginIn,
+    NewEmailIn,
+    NewPasswordIn,
+    ProfilePatch,
+    RegisterIn,
+    ResetIn,
+    TokenIn,
+    UserOut,
+)
+from questbank.identity.service import utc_now
 from questbank.ledger.service import has_active_pledge
+from questbank.rate_limit import RateLimiter
 from questbank.settings import get_settings
 
 router = APIRouter(tags=["auth"])
@@ -43,7 +58,7 @@ def _out(user: User) -> UserOut:
 @router.post("/auth/signup", status_code=status.HTTP_201_CREATED)
 def register(body: RegisterIn, response: Response, service: Service) -> UserOut:
     user, token = service.register(
-        body.email, body.password, body.display_name, body.timezone
+        body.email, body.password, body.display_name, body.timezone, body.units
     )
     _set_session_cookie(response, token)
     return _out(user)
@@ -64,6 +79,64 @@ def logout(
 ) -> None:
     service.logout(token)
     response.delete_cookie(SESSION_COOKIE, path="/")
+
+
+@lru_cache
+def email_limit() -> RateLimiter:
+    """Three an hour per address, or we could be used to flood an inbox."""
+    return RateLimiter(get_redis(), "emails", limit=3, window_seconds=3600)
+
+
+EmailLimit = Annotated[RateLimiter, Depends(email_limit)]
+
+
+def get_links(db: Annotated[Session, Depends(get_session)]) -> AccountLinks:
+    return AccountLinks(db, utc_now)
+
+
+Links = Annotated[AccountLinks, Depends(get_links)]
+
+
+@router.post("/auth/password-reset", status_code=status.HTTP_202_ACCEPTED)
+def forgot_password(body: ForgotIn, links: Links, limit: EmailLimit) -> None:
+    """Always 202. It must not say whether the email has an account."""
+    limit.enforce(body.email.lower())
+    links.ask_for_reset(body.email)
+
+
+@router.post("/auth/password-reset/confirm", status_code=status.HTTP_204_NO_CONTENT)
+def reset_password(body: ResetIn, links: Links) -> None:
+    links.reset_password(body.token, body.password)
+
+
+@router.post("/auth/email/confirm", status_code=status.HTTP_204_NO_CONTENT)
+def confirm_email(body: TokenIn, links: Links) -> None:
+    """The link is the proof, so it also works on a phone that isn't logged in."""
+    links.change_email(body.token)
+
+
+@router.post("/me/password", status_code=status.HTTP_204_NO_CONTENT)
+def change_password(
+    body: NewPasswordIn,
+    user: CurrentUser,
+    service: Service,
+    token: Annotated[str | None, Cookie(alias=SESSION_COOKIE)] = None,
+) -> None:
+    service.change_password(user, body.current_password, body.new_password, token)
+
+
+@router.post("/me/email", status_code=status.HTTP_202_ACCEPTED)
+def change_email(
+    body: NewEmailIn,
+    user: CurrentUser,
+    service: Service,
+    links: Links,
+    limit: EmailLimit,
+) -> None:
+    """Nothing changes until the link in the new inbox is opened."""
+    service.confirm_password(user, body.password)
+    limit.enforce(body.new_email.lower())
+    links.ask_for_new_email(user, body.new_email)
 
 
 @router.get("/me")

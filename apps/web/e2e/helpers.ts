@@ -14,7 +14,9 @@ export async function signUp(page: Page, { stay = false } = {}) {
   await page.getByLabel("Email").fill(`demo-${crypto.randomUUID()}@example.com`);
   await page.getByLabel("Password").fill("correct horse battery");
   await page.getByRole("button", { name: "Sign up" }).click();
-  await page.waitForURL(stay ? "**/join/*" : "**/today");
+  if (stay) return page.waitForURL("**/join/*");
+  await page.getByRole("link", { name: /Skip/ }).click();
+  await page.waitForURL("**/today");
 }
 
 /** Due every day. The type and the proof are guessed from the title. */

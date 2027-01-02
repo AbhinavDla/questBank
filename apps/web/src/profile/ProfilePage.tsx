@@ -5,12 +5,13 @@ import { api } from "../api/client";
 import type { components } from "../api/schema";
 import { useMe } from "../auth/useMe";
 import { FreezeDays } from "./FreezeDays";
+import { Login } from "./Login";
+import { TimeZoneSelect } from "./TimeZoneSelect";
 import { YourData } from "./YourData";
 
 type User = components["schemas"]["UserOut"];
 type Changes = components["schemas"]["ProfilePatch"];
 
-const ZONES = Intl.supportedValuesOf("timeZone");
 const EQUIPMENT = ["barbell", "dumbbells", "machines", "cables", "bodyweight"];
 const DIETS = [
   "vegetarian",
@@ -39,6 +40,7 @@ export function ProfilePage() {
           <Link to="/applications">Applications</Link>
         </li>
       </ul>
+      <Login email={me.data.email} />
       <YourData />
     </>
   );
@@ -55,6 +57,7 @@ function ProfileForm({ user }: { user: User }) {
     leetcode_username: user.leetcode_username,
     money_stake_enabled: user.money_stake_enabled,
     hardcore_mode: user.hardcore_mode,
+    screen_time_stake_enabled: user.screen_time_stake_enabled,
   });
   const set = (changes: Partial<typeof form>) => setForm({ ...form, ...changes });
   const queryClient = useQueryClient();
@@ -92,17 +95,7 @@ function ProfileForm({ user }: { user: User }) {
           onChange={(e) => set({ display_name: e.target.value })}
         />
       </label>
-      <label>
-        Time zone
-        <select
-          value={form.timezone}
-          onChange={(e) => set({ timezone: e.target.value })}
-        >
-          {[...new Set([user.timezone, ...ZONES])].map((zone) => (
-            <option key={zone}>{zone}</option>
-          ))}
-        </select>
-      </label>
+      <TimeZoneSelect value={form.timezone} onChange={(timezone) => set({ timezone })} />
       <label>
         Weights in
         <select value={form.units} onChange={(e) => set({ units: e.target.value })}>
@@ -148,6 +141,14 @@ function ProfileForm({ user }: { user: User }) {
           onChange={(e) => set({ money_stake_enabled: e.target.checked })}
         />
         Use money as a stake
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={form.screen_time_stake_enabled}
+          onChange={(e) => set({ screen_time_stake_enabled: e.target.checked })}
+        />
+        Use screen time as a stake
       </label>
       <label>
         <input

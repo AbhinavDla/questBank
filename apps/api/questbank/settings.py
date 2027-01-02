@@ -27,7 +27,14 @@ class Settings(BaseSettings):
     photo_bucket: str | None = None
     photo_folder: str = ".photos"
     session_cookie_secure: bool = True
+    # Left out: emails are printed in the log instead of sent
+    mail_from: str | None = None
     web_origins: list[str] = ["http://localhost:5173"]
+
+    @property
+    def web_url(self) -> str:
+        """Where links in emails lead: the first allowed origin."""
+        return self.web_origins[0]
 
 
 @lru_cache

@@ -13,6 +13,12 @@ class BadCredentials(AppError):
     message = "Email or password is incorrect"
 
 
+class LinkExpired(AppError):
+    status_code = 410
+    code = "link_expired"
+    message = "This link has expired. Ask for a new one"
+
+
 class WrongPassword(Forbidden):
     """Not a 401: the person is logged in, and stays logged in."""
 

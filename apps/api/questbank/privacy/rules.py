@@ -58,7 +58,7 @@ def _of_task(table: str, name: str = "occurrence_id") -> Mine:
     return through(table, name, "quest_occurrences")
 
 
-NOBODYS = {"jobs"}  # only IDs, and gone after a week
+NOBODYS = {"jobs"}  # gone after a week, a new address included
 
 RULES: dict[str, Rule] = {
     # Stays, with the personal words taken out, because the ledger points to it
@@ -81,6 +81,7 @@ RULES: dict[str, Rule] = {
     "ai_calls": Rule(column("ai_calls"), Erase.KEEP),  # what they cost us
     # Goes
     "sessions": Rule(column("sessions"), secret=frozenset({"token_hash"})),
+    "account_tokens": Rule(column("account_tokens"), secret=frozenset({"token_hash"})),
     "login_failures": Rule(_by_email),
     "freeze_days": Rule(column("freeze_days")),
     "screen_time_confirmations": Rule(column("screen_time_confirmations")),

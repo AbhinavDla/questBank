@@ -94,6 +94,7 @@ class PrivacyService:
         row = self._db.get_one(UserRow, user_id)
         row.email = f"deleted-{uuid4()}@invalid"  # the real one is free again
         row.password_hash = hash_password(new_session_token())  # nobody knows it
+        row.email_verified_at = None
         row.display_name = "Deleted user"
         row.avatar_url = None
         row.leetcode_username = ""

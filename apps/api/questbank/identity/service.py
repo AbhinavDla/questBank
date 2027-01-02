@@ -39,7 +39,12 @@ class IdentityService:
         self._limiter = LoginLimiter(db, now)
 
     def register(
-        self, email: str, password: str, display_name: str, timezone: str
+        self,
+        email: str,
+        password: str,
+        display_name: str,
+        timezone: str,
+        units: str = "kg",
     ) -> tuple[User, str]:
         if self._users.get_by_email(email) is not None:
             raise EmailTaken()
@@ -48,6 +53,7 @@ class IdentityService:
             password_hash=hash_password(password),
             display_name=display_name,
             timezone=timezone,
+            units=units,
             practice_week_ends_on=local_day(self._now(), timezone)
             + timedelta(days=PRACTICE_DAYS - 1),
         )
@@ -79,6 +85,17 @@ class IdentityService:
         if not verify_password(password, user.password_hash):
             self._limiter.record_failure(user.email)
             raise WrongPassword()
+
+    def change_password(
+        self, user: User, current: str, new: str, token: str | None
+    ) -> None:
+        """Every other device has to log in again. This one stays."""
+        self.confirm_password(user, current)
+        self._users.set_password(user.id, hash_password(new))
+        self._sessions.delete_all(
+            user.id, except_hash=hash_token(token) if token else None
+        )
+        self._db.commit()
 
     def authenticate(self, token: str | None) -> User:
         """The user behind a session cookie, or NotAuthenticated (401)."""

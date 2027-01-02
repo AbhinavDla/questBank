@@ -50,6 +50,7 @@ def test_preferences_are_saved(alice: TestClient) -> None:
         "week_start": 7,
         "equipment": ["barbell", "cables"],
         "diet_prefs": ["vegetarian"],
+        "screen_time_stake_enabled": True,
     }
     assert alice.patch("/me", json=wanted).status_code == 200
     me = alice.get("/me").json()

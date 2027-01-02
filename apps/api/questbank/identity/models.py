@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy import (
     ARRAY,
@@ -30,6 +30,7 @@ class UserRow(Base):
     id: Mapped[UUID] = mapped_column(primary_key=True)
     email: Mapped[str] = mapped_column(Text, unique=True)
     password_hash: Mapped[str] = mapped_column(Text)
+    email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     display_name: Mapped[str] = mapped_column(String(40))
     avatar_url: Mapped[str | None] = mapped_column(Text)
     timezone: Mapped[str] = mapped_column(Text)
@@ -37,6 +38,7 @@ class UserRow(Base):
     week_start: Mapped[int] = mapped_column(SmallInteger, server_default="1")
     money_stake_enabled: Mapped[bool] = mapped_column(server_default="true")
     hardcore_mode: Mapped[bool] = mapped_column(server_default="false")
+    screen_time_stake_enabled: Mapped[bool] = mapped_column(server_default="false")
     practice_week_ends_on: Mapped[date | None]
     equipment: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
     diet_prefs: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
@@ -60,3 +62,23 @@ class SessionRow(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class AccountTokenRow(Base):
+    """A link we emailed. Only its hash is stored, it works once and not for long."""
+
+    __tablename__ = "account_tokens"
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('reset_password', 'change_email')", name="kind_allowed"
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[str] = mapped_column(Text)
+    token_hash: Mapped[str] = mapped_column(Text, unique=True)
+    new_email: Mapped[str | None] = mapped_column(Text)  # for change_email
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

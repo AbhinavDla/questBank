@@ -1,9 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { ConfirmEmailPage } from "./auth/ConfirmEmailPage";
+import { ForgotPasswordPage } from "./auth/ForgotPasswordPage";
 import { LoginPage } from "./auth/LoginPage";
 import { RegisterPage } from "./auth/RegisterPage";
+import { ResetPasswordPage } from "./auth/ResetPasswordPage";
 import { RequireLogin } from "./auth/RequireLogin";
+import { WelcomePage } from "./auth/WelcomePage";
 import { GroupsPage } from "./groups/GroupsPage";
 import { JoinPage } from "./groups/JoinPage";
 import { Layout } from "./Layout";
@@ -42,8 +46,12 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/confirm-email" element={<ConfirmEmailPage />} />
           <Route element={<RequireLogin />}>
             <Route element={<Layout />}>
+              <Route path="/welcome" element={<WelcomePage />} />
               <Route path="/today" element={<TodayPage />} />
               <Route path="/occurrences/:id" element={<OccurrencePage />} />
               <Route path="/quests" element={<QuestsPage />} />

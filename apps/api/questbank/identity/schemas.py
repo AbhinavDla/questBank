@@ -24,11 +24,38 @@ Diet = Literal[
 ]
 
 
+Password = Annotated[str, Field(min_length=10, max_length=128)]
+
+
 class RegisterIn(BaseModel):
     email: EmailStr
-    password: str = Field(min_length=10, max_length=128)
+    password: Password
     display_name: DisplayName
     timezone: TimeZone
+    units: Literal["kg", "lb"] = "kg"
+
+
+class ForgotIn(BaseModel):
+    email: EmailStr
+
+
+class ResetIn(BaseModel):
+    token: str = Field(max_length=100)
+    password: Password
+
+
+class NewPasswordIn(BaseModel):
+    current_password: str = Field(max_length=128)
+    new_password: Password
+
+
+class NewEmailIn(BaseModel):
+    password: str = Field(max_length=128)
+    new_email: EmailStr
+
+
+class TokenIn(BaseModel):
+    token: str = Field(max_length=100)
 
 
 class LoginIn(BaseModel):
@@ -49,6 +76,7 @@ class ProfilePatch(BaseModel):
     leetcode_username: str | None = Field(default=None, pattern=r"^[\w-]{0,40}$")
     money_stake_enabled: bool | None = None
     hardcore_mode: bool | None = None
+    screen_time_stake_enabled: bool | None = None
 
 
 class UserOut(BaseModel):
@@ -65,5 +93,6 @@ class UserOut(BaseModel):
     practice_week_ends_on: date | None
     money_stake_enabled: bool
     hardcore_mode: bool
+    screen_time_stake_enabled: bool
     ai_enabled: bool = Field(default_factory=lambda: get_settings().ai_enabled)
     created_at: datetime

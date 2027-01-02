@@ -37,7 +37,11 @@ export function MoneyPage() {
         <LastPledge pledge={pledges.data[0]} />
       )}
       <PracticeWeek />
-      {active ? <ActivePledge pledge={active} /> : <PledgeForm money={money} />}
+      {active ? (
+        <ActivePledge pledge={active} />
+      ) : (
+        <PledgeForm money={money} screen={me.data.screen_time_stake_enabled} />
+      )}
       {money && (
         <>
           <h2>Set money aside</h2>

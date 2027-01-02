@@ -13,6 +13,9 @@ PUBLIC = {
     ("post", "/auth/signup"),
     ("post", "/auth/login"),
     ("post", "/auth/logout"),  # without a session it answers 401 by itself
+    ("post", "/auth/password-reset"),
+    ("post", "/auth/password-reset/confirm"),  # the link is the proof
+    ("post", "/auth/email/confirm"),
     ("get", "/health"),
     ("get", "/health/live"),
     ("get", "/health/ready"),

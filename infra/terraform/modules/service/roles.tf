@@ -60,3 +60,19 @@ resource "aws_iam_role_policy" "photos" {
     }]
   })
 }
+
+# Only when there is an address to send from, and only from that one
+resource "aws_iam_role_policy" "mail" {
+  count = var.mail_from == "" ? 0 : 1
+  name  = "send-our-mail"
+  role  = aws_iam_role.ecs["task"].id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Action    = "ses:SendEmail"
+      Resource  = "*"
+      Condition = { StringEquals = { "ses:FromAddress" = regex("[^<> ]+@[^<> ]+", var.mail_from) } }
+    }]
+  })
+}

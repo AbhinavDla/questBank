@@ -19,15 +19,13 @@ The pattern: four of the five were found by *looking at the whole*, not by testi
 
 ## What we left out, and why
 
+After Day 42, seven more days closed most of this list: accounts, Google, reminders, themes,
+stronger proof, helper extras, and the profile. What is left:
+
 | Left out | Why | What it would take |
 | --- | --- | --- |
-| Themes (THEME) | Light and dark follow the phone already | One day |
-| Reminders (NOTIF-1, 2) | Needs web push and its own keys | One or two days |
-| Google Calendar sign-in (CAL-1) | Google has to review the app. A calendar link does the same for one person | Days of waiting more than work |
-| Forgotten password, sign-in with Google | Need an email sender and a Google project | One day each |
-| Form videos for exercises | Nobody has checked which videos may be embedded. The cues are text | An hour of choosing, then `youtube_id` |
-| Logs as evidence (VE-8), photo prompts during a timer | The photo and the timer were enough to learn from | Half a day each |
 | A phone app that blocks other apps | Impossible on the web | A second project |
+| Videos for 23 of the exercises | Somebody has to watch a video before the app shows it. Until then, the cues are text | An hour |
 
 ## For you
 

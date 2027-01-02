@@ -65,3 +65,37 @@ run "no_third_environment" {
   }
   expect_failures = [var.env]
 }
+
+run "no_mail_address_no_permission_to_send" {
+  command = plan
+
+  assert {
+    condition     = length(aws_iam_role_policy.mail) == 0
+    error_message = "Without an address, the app may not send mail."
+  }
+}
+
+run "mail_only_from_our_address" {
+  command = plan
+  variables {
+    mail_from    = "QuestBank <hello@example.com>"
+    more_secrets = ["TOKEN_KEY"]
+  }
+
+  assert {
+    condition     = jsondecode(aws_iam_role_policy.mail[0].policy).Statement[0].Condition.StringEquals["ses:FromAddress"] == "hello@example.com"
+    error_message = "Only our own address, without the name in front."
+  }
+  assert {
+    condition     = contains(local.worker_secrets, "TOKEN_KEY")
+    error_message = "The worker hands back Google's permission, so it needs the key too."
+  }
+}
+
+run "no_unknown_secrets" {
+  command = plan
+  variables {
+    more_secrets = ["AWS_SECRET_ACCESS_KEY"]
+  }
+  expect_failures = [var.more_secrets]
+}

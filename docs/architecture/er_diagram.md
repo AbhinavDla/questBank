@@ -38,13 +38,23 @@ erDiagram
     groups ||--|{ memberships : has
     users ||--o{ memberships : joins
     memberships ||--o{ feed_entries : "shows up in"
+    users ||--o{ account_tokens : "gets links"
+    users ||--o| google_accounts : "signs in with"
+    users ||--o{ push_devices : "is reminded on"
+    users ||--o{ reminders : "was reminded"
+    users ||--o{ workout_templates : saves
+    users ||--o{ shopping_items : "has to buy"
+    quest_occurrences ||--o| timer_runs : "is timed by"
  
     users {
         uuid id PK
         text email UK "stored lowercased"
-        text password_hash "argon2id, never the password"
+        text password_hash "argon2id, never the password. Empty: only Google"
+        timestamptz email_verified_at "nullable"
+        time remind_at "default 20:00"
+        text density "comfortable or compact"
         text display_name "NOT NULL, 1 to 40 chars"
-        text avatar_url "nullable"
+        text avatar_key "nullable: the name of the photo in the private bucket"
         text timezone "NOT NULL, IANA name like America/Los_Angeles"
         text units "kg or lb"
         smallint week_start "1 is Monday, 7 is Sunday"
@@ -114,6 +124,7 @@ erDiagram
         smallint_array days_of_week "1 is Monday; CHECK not empty and each 1 to 7"
         text verification_method "photo, leetcode, application_log, meal_photo, timer, honor"
         smallint target_count "nullable: applications per day, for example"
+        smallint position "your order on Today"
         timestamptz archived_at "nullable; archived quests keep their history"
         timestamptz created_at
     }
@@ -222,6 +233,9 @@ erDiagram
         text url "cleaned. UNIQUE with user_id and applied_on, for lines that aren't deleted"
         date applied_on
         text status "applied, interview, offer, rejected"
+        bool resume_tailored
+        bool referral_asked
+        date follow_up_on "nullable"
         timestamptz created_at
         timestamptz deleted_at "soft delete: no clawback, but recorded"
     }
@@ -238,6 +252,53 @@ erDiagram
         uuid user_id FK
         text title "UNIQUE with user_id"
         jsonb recipe
+    }
+    account_tokens {
+        uuid id PK
+        uuid user_id FK
+        text kind "reset_password or change_email"
+        text token_hash UK "the link holds the token, we hold its hash"
+        text new_email "nullable"
+        timestamptz expires_at
+    }
+    google_accounts {
+        uuid user_id PK, FK
+        text subject UK "Google's own ID. An address can change, this can't"
+        text email "only to show it"
+        text calendar_token "nullable, encrypted"
+    }
+    push_devices {
+        uuid id PK
+        uuid user_id FK
+        text endpoint UK "where the browser's maker takes our message"
+        text p256dh "the device's public key"
+        text auth
+    }
+    reminders {
+        uuid user_id PK, FK
+        date local_date PK
+        text kind PK "morning or evening. A second one is impossible"
+    }
+    timer_runs {
+        uuid occurrence_id PK, FK
+        timestamptz seen_at "the last time the phone said it's still there"
+        int counted_seconds "by our clock"
+        jsonb photo_moments "the seconds at which we ask for a photo"
+        int photos_taken
+        timestamptz photo_due_at "nullable"
+    }
+    workout_templates {
+        uuid id PK
+        uuid user_id FK
+        text name "UNIQUE with user_id"
+        text_array muscles
+        uuid_array exercise_ids
+    }
+    shopping_items {
+        uuid id PK
+        uuid user_id FK
+        text item "UNIQUE with user_id"
+        bool bought
     }
     groups {
         uuid id PK

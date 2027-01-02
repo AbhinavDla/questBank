@@ -93,7 +93,7 @@ Superseded by the ERD below (Day 4). Kept as the quick index of tables; where th
  
 | Table | Key columns |
 |---|---|
-| `users` | id, email, password_hash, display_name, avatar_url, timezone, units, week_start, money_stake_enabled, hardcore_mode, practice_week_ends_on, theme_preset, theme_mode, diet_prefs, equipment, created_at |
+| `users` | id, email, password_hash, display_name, avatar_key, timezone, units, week_start, money_stake_enabled, hardcore_mode, practice_week_ends_on, theme_preset, theme_mode, diet_prefs, equipment, created_at |
 | `sessions` | id, user_id, expires_at |
 | `ledger_accounts` | id, user_id, kind (`external`, `wallet`, `locked`, `at_risk`, `earned_back`, `forfeited`, `rollover_pending`) |
 | `ledger_transactions` | id, user_id, kind, idempotency_key (unique), created_at, description |
@@ -117,7 +117,13 @@ Superseded by the ERD below (Day 4). Kept as the quick index of tables; where th
 | `recipes` | id, title, minutes, ingredients (JSON), steps (JSON), source (`curated` / `ai`) |
 | `saved_recipes` | user_id, recipe_id |
 | `helper_suggestions` | id, occurrence_id, input_hash, kind, payload (JSON), created_at |
-| `calendar_connections` | id, user_id, provider, encrypted_token, ics_url |
+| `google_accounts` | user_id, subject, email, calendar_token (encrypted) |
+| `account_tokens` | id, user_id, kind, token_hash, new_email, expires_at |
+| `push_devices` | id, user_id, endpoint, p256dh, auth |
+| `reminders` | user_id, local_date, kind |
+| `timer_runs` | occurrence_id, seen_at, counted_seconds, photo_moments, photos_taken, photo_due_at |
+| `workout_templates` | id, user_id, name, muscles, exercise_ids |
+| `shopping_items` | id, user_id, item, bought |
 | `groups` *(stretch)* | id, name, owner_id, invite_code, created_at |
 | `memberships` *(stretch)* | group_id, user_id, share_titles, share_lifts, joined_at |
  

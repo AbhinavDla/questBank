@@ -36,12 +36,38 @@ variable "alarm_email" {
   type = string
 }
 
+# Claude, mail, Google and reminders. All optional, and off until you set them (docs/setup.md)
+variable "ai_enabled" {
+  type    = bool
+  default = false
+}
+
+variable "mail_from" {
+  type    = string
+  default = ""
+}
+
+variable "google_client_id" {
+  type    = string
+  default = ""
+}
+
+variable "more_secrets" {
+  type    = set(string)
+  default = []
+}
+
 module "questbank" {
   source      = "../../modules/service"
   env         = "production"
   image       = var.image
   web_origin  = var.web_origin
   alarm_email = var.alarm_email
+
+  ai_enabled       = var.ai_enabled
+  mail_from        = var.mail_from
+  google_client_id = var.google_client_id
+  more_secrets     = var.more_secrets
 
   min_tasks = 2 # one may die without anybody noticing
   max_tasks = 4

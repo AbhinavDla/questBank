@@ -25,6 +25,14 @@ What changed in each release, newest first. The format follows
 - Groups with an invite link, a weekly leaderboard, best lifts, and a feed. Everything about you is off until you turn it on
 - LeetCode tasks are proven by what you solved, with or without a tap
 - Every try, with the reason when it didn't count
+- Forgotten password, a new email or password, and a short welcome
+- Sign in with Google, and suggestions from Google Calendar
+- Two reminders a day on your phone: what is due, and what is still open
+- Five themes, light or dark, a compact view, your own order on Today, and a week view
+- A timer that notices when you leave, and asks for two photos in a long session
+- Moving your gym: the new place counts from the next day
+- Saved workouts, sets that wait for the network, form videos, a shopping list, and a checklist for applications
+- A profile photo, your numbers in one place, screen-time history, and a summary when a pledge ends
 - A worker for slow work, a cache, rate limits, and health checks
 
 ### Security

@@ -55,8 +55,8 @@ Then the shared part:
 ## Once per environment
 
 - [ ] Secrets first (SecureString, see below): `DATABASE_URL` (Neon's `-pooler` address),
-      `DIRECT_DATABASE_URL` (without the pooler, for migrations and the worker), `JWT_SECRET`,
-      `ANTHROPIC_API_KEY`.
+      `DIRECT_DATABASE_URL` (without the pooler, for migrations and the worker), `ANTHROPIC_API_KEY`.
+      Mail, Google and reminders have keys of their own: [setup.md](setup.md).
 - [ ] A time limit for every query of the API, set on its database role, because a pooler drops
       startup options: `ALTER ROLE questbank_api SET statement_timeout = '5s';`
 - [ ] Create the tables: in `apps/api`, `alembic upgrade head` with the direct address.

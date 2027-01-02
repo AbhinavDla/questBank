@@ -27,12 +27,17 @@ locals {
   parameters = "arn:aws:ssm:${data.aws_region.here.region}:${data.aws_caller_identity.me.account_id}:parameter/questbank/${var.env}"
 
   # Only names. The values are typed in by hand, so they never get into the code or the state.
-  api_secrets    = ["DATABASE_URL", "ANTHROPIC_API_KEY"]
+  api_secrets    = concat(["DATABASE_URL", "ANTHROPIC_API_KEY"], tolist(var.more_secrets))
   worker_secrets = concat(local.api_secrets, ["DIRECT_DATABASE_URL"])
 
   settings = {
     PHOTO_BUCKET = aws_s3_bucket.photos.bucket
     WEB_ORIGINS  = jsonencode([var.web_origin])
+    AI_ENABLED   = tostring(var.ai_enabled) # the worker reads it too: it checks the photos
+    # Empty: that feature is off
+    MAIL_FROM           = var.mail_from
+    GOOGLE_CLIENT_ID    = var.google_client_id
+    GOOGLE_REDIRECT_URI = var.google_client_id == "" ? "" : "${var.web_origin}/api/auth/google/callback"
   }
 }
 

@@ -48,7 +48,26 @@ The contract between the React app and the FastAPI server. Every Must story in [
 | POST | /auth/logout | logged in | none | 204, clears cookie and deletes the session row | 401 | AUTH-3 |
 | GET | /me | logged in | none | 200 user with settings | 401 | PRO-1, AUTH-8 |
 | PATCH | /me | logged in | any of display_name, timezone, units, week_start, equipment, diet_prefs, money_stake_enabled | 200 user | 409 `active_pledge` (turning money off during a pledge), 422 | PRO-2, PRO-6, PL-8 |
-| PUT | /me/avatar | logged in | multipart image (max 5 MB, JPEG/PNG/WebP) | 200 user with avatar_url | 413, 422 | PRO-1 |
+| POST | /auth/password-reset | anyone | email | 202, the same answer for an unknown address | 422, 429 | AUTH-5 |
+| POST | /auth/password-reset/confirm | has the link | token, password | 204, and every device is logged out | 410 `link_expired`, 422 | AUTH-5 |
+| POST | /me/password | logged in | current_password, new_password | 204, and your other devices are logged out | 403 `wrong_password`, 422, 429 | PRO-4 |
+| POST | /me/email | logged in | new email, password | 202, a link goes to the new address | 403 `wrong_password`, 422, 429 | PRO-4 |
+| POST | /auth/email/confirm | has the link | token | 204, the address changes now | 410 `link_expired` | PRO-4 |
+| GET | /auth/options | anyone | none | 200 which ways to log in exist here | none | AUTH-7 |
+| GET | /auth/google/start | anyone | `?next=` | 307 to Google | 404 when it is off | AUTH-7 |
+| GET | /auth/google/callback | Google sends you here | code, state | 303 back to the app, logged in | 303 to the login page with a reason | AUTH-7, CAL-1 |
+| GET | /me/connections | logged in | none | 200 what you have connected | 401 | CAL-1 |
+| GET | /me/google-calendar/start | logged in | none | 307 to Google, which asks for the calendar | 401 | CAL-1 |
+| POST | /me/google-calendar/suggestions | logged in | none | 200 the same as /calendar/suggestions | 401, 409 `google_reconnect`, 503 `google_unavailable` | CAL-1 |
+| DELETE | /me/google-calendar | logged in | none | 204, and Google forgets it too | 401 | CAL-1 |
+| PUT | /me/avatar | logged in | multipart image (max 5 MB) | 200 user | 401, 422, 429 | PRO-1 |
+| GET | /me/avatar | logged in | none | 307 to a link that lives 5 minutes | 401, 404 | PRO-1 |
+| DELETE | /me/avatar | logged in | none | 200 user | 401 | PRO-1 |
+| GET | /me/overview | logged in | none | 200 all your numbers on one page | 401 | PRO-1 |
+| GET | /me/reminders | logged in | none | 200 the public key, and if reminders are on | 401 | NOTIF-1 |
+| POST | /me/reminders/devices | logged in | what the browser gave you | 204 | 401, 422 | NOTIF-1 |
+| POST | /me/reminders/devices/remove | logged in | endpoint | 204 | 401 | NOTIF-1 |
+| POST | /me/reminders/test | logged in | none | 202, one reminder now | 401, 429 | NOTIF-1 |
 | GET | /me/stats | logged in | none | 200 completion % (today, week, overall), current and best streak | 401 | PRO-1, QU-6 |
  
 AUTH-8 (send me to login and back) is a frontend rule: any `401` sends the app to `/login?next=<path>`.
@@ -62,6 +81,7 @@ AUTH-8 (send me to login and back) is a frontend rule: any `401` sends the app t
 | GET | /quests/{id} | owner | none | 200 quest with streak and completion % | 404 | QU-6 |
 | PATCH | /quests/{id} | owner | any of title, days_of_week, task_type, verification_method, target_count | 200 quest | 404, 409 `quest_in_locked_pledge` (schedule change), 422 | QU-2, QU-5 |
 | POST | /quests/{id}/archive | owner | none | 200 quest with archived_at | 404, 409 `quest_in_locked_pledge` | QU-5 |
+| PUT | /quests/order | logged in | quest_ids, in your order | 204 | 401, 422 | THEME-5 |
 | POST | /calendar/suggestions | logged in | multipart: link or file | 200 titles with their days, is_habit, added. Creates nothing | 401, 422 `bad_calendar`, 429 | CAL-2, CAL-3 |
 | GET | /today | logged in | none | 200 today's occurrences (with quest, status, share_cents, makeups merged in), progress %, screen-time banner | 401 | QU-3, SCR-2 |
 | GET | /occurrences/{id} | owner | none | 200 occurrence with quest and focus_note | 404 | QU-4 |
@@ -80,6 +100,7 @@ Archiving is a `POST` to a sub-resource, not a `DELETE`, because the quest isn't
 | GET | /pledges | logged in | none | 200 your pledges, newest first | 401 | PL-4 |
 | GET | /pledges/{id} | owner | none | 200 pledge with progress: locked, at_risk, earned_back, forfeited, remaining, % of period | 404 | PL-4 |
 | PATCH | /pledges/{id} | owner | anything | never succeeds once locked | 409 `pledge_locked` | PL-2 |
+| GET | /pledges/{id}/result | owner | none | 200 percent, best streak, makeups done, and the quests to start again with | 404 | PL-7 |
 | POST | /pledges/{id}/unlock-requests | owner | reason, confirmation_sentence | 202 unlock request with cooldown_ends_at | 404, 409 `unlock_already_requested`, 422 `sentence_mismatch` | ST-7 |
 | DELETE | /pledges/{id}/unlock-requests/current | owner | none | 204, cancelled during cooldown | 404 | ST-7 |
 | POST | /pledges/{id}/unlock-requests/current/confirm | owner | none | 200 pledge `unlocked_early`, fee and refund amounts | 404, 409 `cooldown_not_over` | ST-7 |
@@ -114,6 +135,8 @@ Settlement has no public route: nothing a user sends should be able to trigger i
 | POST | /verifications/{id}/appeal | owner | none | 200 left_this_month | 404, 409 `cannot_appeal`, 409 `no_appeals_left` | FAIR-3 |
 | POST | /occurrences/{id}/leetcode | owner | none | 200 occurrence `completed` | 404, 409 `no_leetcode_username`, 422 `verification_rejected` ("0 of 1 done today"), 503 `leetcode_unavailable` | VE-3 |
 | POST | /occurrences/{id}/honor | owner | sentence (min 10 chars) + Idempotency-Key | 200 occurrence `completed`, badge `honor` | 404, 409 `already_completed`, 409 `not_today`, 422 | VE-5 |
+| POST | /occurrences/{id}/timer | owner | none, every 15 seconds | 200 seconds counted, and if a photo is due. Starts it the first time | 404, 409 `not_today` | VE-4 |
+| POST | /occurrences/{id}/timer/photo | owner | multipart: photo | 200 the timer | 404, 409 `no_photo_asked`, 409 `photo_missed`, 422 | VE-4 |
  
 The photo is checked by the worker, so the answer may be `checking`, or `pending_review` while Claude is down. Ask `GET /verifications/{id}` again until it's `accepted` or `rejected`.
 
@@ -132,6 +155,8 @@ Rejections are `202` with `status: "rejected"`, not `4xx`: the request was valid
 | GET | /exercises/{id}/history | logged in | none | 200 each day you did it, with an estimated one-rep max | 404 | GYM-4, GYM-7 |
 | GET | /me/records | logged in | none | 200 your best set of each exercise | 401 | GYM-7 |
 | GET | /me/workouts | logged in | none | 200 your last 100 workouts | 401 | GYM-10 |
+| POST | /me/workout-templates | logged in | name, muscles, exercise_ids | 201 template | 401, 422 | GYM-8 |
+| DELETE | /me/workout-templates/{id} | owner | none | 204 | 404 | GYM-8 |
 | POST | /me/coach | logged in | question | 200 an answer from your own lifts | 422, 429 `ai_limit`, 503 `ai_unavailable` | none |
 | POST | /occurrences/{id}/applications | owner | company, role, url | 201 the internships view (completes the task at the target) | 404, 409 `duplicate_application`, 409 `not_today`, 422 | JOB-2, JOB-3 |
 | GET | /me/applications | logged in | none | 200 all your applications | 401 | JOB-4 |
@@ -139,6 +164,10 @@ Rejections are `202` with `status: "rejected"`, not `4xx`: the request was valid
 | DELETE | /applications/{id} | owner | none | 204 (takes nothing back after completion) | 404 | JOB-2 |
 | POST | /occurrences/{id}/recipes | owner | craving, minutes, fridge, again | 200 the cooking view. `sorry: true` when Claude couldn't help | 404, 409 `no_more_ideas`, 429 `ai_limit` | COOK-1, HE-3 |
 | POST | /me/recipes | logged in | a recipe | 201 your saved recipes | 401, 422 | COOK-4 |
+| GET | /me/recipes | logged in | none | 200 your saved recipes | 401 | COOK-4 |
+| GET, POST | /me/shopping-list | logged in | items, for POST | 200 the list | 401, 422 | COOK-5 |
+| PATCH | /me/shopping-list/{id} | owner | bought | 200 the item | 404 | COOK-5 |
+| DELETE | /me/shopping-list/bought | logged in | none | 204 | 401 | COOK-5 |
 | DELETE | /me/recipes/{id} | owner | none | 204 | 404 | COOK-4 |
 | POST | /occurrences/{id}/plan | owner | none | 200 the general view with a new plan | 404, 409 `no_more_ideas`, 422 `no_plan`, 429 `ai_limit`, 503 `ai_unavailable` | AI-1, AI-3, HE-3 |
 | PATCH | /occurrences/{id}/plan/steps/{number} | owner | done | 200 the general view | 404 | AI-2 |

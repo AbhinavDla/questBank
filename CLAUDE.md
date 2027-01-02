@@ -86,6 +86,7 @@ Specs and planning:
 - Milestones, cut order and risks: docs/roadmap.md
 
 Running it:
+- Keys and accounts, step by step: docs/setup.md
 - AWS and Terraform: docs/infra.md. When it breaks: docs/runbook.md. Is it ready: docs/readiness.md
 - Load tests: docs/perf.md, capacity: docs/capacity.md, game day: docs/postmortems/
 - Security: docs/security/threat-model.md

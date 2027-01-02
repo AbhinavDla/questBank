@@ -19,7 +19,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "photos" {
     id     = "delete-old-photos"
     status = "Enabled"
     filter {
-      prefix = "checks/" # never "places/": those are needed as long as the quest lives
+      prefix = "checks/" # never "places/" or "avatars/": those are still in use
     }
     expiration {
       days = 31 # our own job deletes after 30. This catches what it missed

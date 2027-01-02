@@ -79,8 +79,8 @@ don't share it, and log out to end it.
 - A web app can't block other apps. The screen-time limit is a promise you set on your phone.
 - A photo's position can be faked with developer tools. It's one layer of several.
 - The photo check has [an eval](docs/evals.md) that hasn't been run with real photos yet.
-- No email: so no password reset, and sign-up tells you if an address is taken.
-- Next: put it online ([docs/infra.md](docs/infra.md)), then reminders.
+- Mail, Google and reminders are off until you add their keys: [docs/setup.md](docs/setup.md).
+- Next: put it online ([docs/infra.md](docs/infra.md)).
 
 ## More
 

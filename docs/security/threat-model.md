@@ -41,8 +41,11 @@ user's own.
 | I | Finding a photo | A private bucket, random names, links that live 5 minutes |
 | I | The position hidden inside a photo | Only the pixels are kept. Tested with a real GPS tag |
 | I | What is left after somebody deletes their account | Every table has a rule in `privacy/rules.py`. A test plants a word everywhere and searches for it afterwards |
+| S | A stolen password link | It works once, within 30 minutes, and only its hash is stored. A new password logs out every device |
+| S | Somebody else's Google login, slipped into your browser | A random `state` and a `nonce`, tied to your browser. And an address counts only if Google has confirmed it |
+| I | Stolen Google permissions | We ask only to read the calendar. The token is encrypted with a key that isn't in the database |
 | E | An unlocked phone in the wrong hands | Deleting the account needs the password again, and guesses are limited |
-| I | Learning who has an account | Login doesn't say. Signing up does: **accepted** until we can send emails |
+| I | Learning who has an account | Login doesn't say. Asking for a new password doesn't say either. Signing up does: **accepted**, see below |
 | D | Huge uploads, or thousands of requests | 5 MB per photo, 5 photos an hour, 240 requests a minute |
 | D | A "picture bomb": a small file that unpacks to gigabytes | Pillow refuses it, and we answer 422 |
 | E | A program disguised as a photo | We read it as an image and write a new one. The name is ignored |
@@ -52,7 +55,5 @@ user's own.
 ## Open points
 
 - [ ] Sign-up says that an email is taken. Fix it with a confirmation email.
-- [ ] No second factor for login.
-- [ ] `JWT_SECRET` is still in the settings, and nothing uses it ([ADR 0005](../adr/0005-server-sessions-in-httponly-cookie.md)
-      chose sessions). Remove it from the settings, `.env.example`, CI and the deploy job.
+- [ ] No second factor for login. Signing in with Google brings Google's.
 - [ ] Photos are deleted after 30 days by a job (Day 31). S3 should have the same rule as a backup.

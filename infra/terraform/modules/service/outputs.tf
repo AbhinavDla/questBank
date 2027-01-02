@@ -6,6 +6,10 @@ output "github_variables" {
     ECS_TASK_ROLE           = aws_iam_role.ecs["task"].arn
     PHOTO_BUCKET            = aws_s3_bucket.photos.bucket
     WEB_ORIGIN              = var.web_origin
+    AI_ENABLED              = tostring(var.ai_enabled)
+    MAIL_FROM               = var.mail_from
+    GOOGLE_CLIENT_ID        = var.google_client_id
+    MORE_SECRETS            = join(" ", var.more_secrets)
   }
 }
 

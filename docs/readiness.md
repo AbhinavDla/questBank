@@ -21,10 +21,11 @@ Day 40 of the plan, before 1.0.
 | Backup | ✗ | Steps in the [runbook](runbook.md), never practised |
 | Alarms | ✗ | Written in Terraform, don't exist yet |
 | Rollback | ✗ | Steps in the runbook, never practised |
+| Mail, Google, reminders | ✗ | Tested with stand-ins only. Steps in [setup.md](setup.md), then try each one for real |
 | Cost | ✗ | A budget alarm is in Terraform, not applied |
 
 **Decision:** good enough to use by yourself and to show to somebody. Not for strangers until every ✗
-has a date and a proof. All six need an AWS account or an API key, and none needs new code.
+has a date and a proof. All of them need an account or a key, and none needs new code.
 
 ## On the day
 

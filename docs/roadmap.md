@@ -17,6 +17,7 @@ The app is built in **vertical slices**: each milestone works end to end (databa
 | **M6: v1.0** | Jan 30 to 31 | v1.0.0 | E2E tests from the persona scenarios, polish pass, README, photo cleanup (NOTIF-3) (Jan 30). Production readiness review and final load test; ship (Jan 31). |
 | **M7: Infrastructure as code** | Feb 1 | v1.1.0 | The whole AWS setup in Terraform: state in S3, `terraform plan` in CI, destroy and rebuild staging from code. |
 | **Buffer** | Feb 2 | | Catch-up, retro, interview prep. |
+| **M8: The rest** | After M7 | v1.2.0 | Seven more days. Accounts and mail (43), Google (44), reminders (45), themes, order and week (46), stronger proof (47), helper extras (48), profile and summaries (49): the remaining Should and Could stories. |
 | **Stretch** | Any day that finishes early, or after Feb 2 | | THEME, GRP-4/6, NOTIF-1/2, CAL-1 (Google OAuth), FAIR-2/3, then the remaining Should/Could stories. |
 
 **Cut order if behind schedule** (cut from the top first): GRP → THEME → NOTIF-1/2 → CAL → VE-3/VE-4 → FAIR-2 → GYM-6/7 → JOB-4 → COOK-4 → PL-6/7 → SCR-5/7. **Never cut:** tests, ledger correctness, settlement and makeups, AUTH.

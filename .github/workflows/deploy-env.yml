@@ -35,6 +35,28 @@ jobs:
           docker run --rm -e DATABASE_URL -e ANTHROPIC_API_KEY=x \
             "$IMAGE" alembic upgrade head
 
+      # Mail, Google and reminders are off until their variables are set (docs/setup.md)
+      - name: Settings and secrets of the API
+        id: api
+        env:
+          WEB_ORIGIN: ${{ vars.WEB_ORIGIN }}
+          PHOTO_BUCKET: ${{ vars.PHOTO_BUCKET }}
+          AI_ENABLED: ${{ vars.AI_ENABLED || 'false' }}
+          MAIL_FROM: ${{ vars.MAIL_FROM }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          MORE_SECRETS: ${{ vars.MORE_SECRETS }} # names, like "TOKEN_KEY VAPID_PRIVATE_KEY"
+        run: |
+          jq -nc '{
+            WEB_ORIGINS: ([env.WEB_ORIGIN] | tojson),
+            PHOTO_BUCKET: env.PHOTO_BUCKET,
+            AI_ENABLED: env.AI_ENABLED,
+            MAIL_FROM: env.MAIL_FROM,
+            GOOGLE_CLIENT_ID: env.GOOGLE_CLIENT_ID,
+            GOOGLE_REDIRECT_URI: (env.WEB_ORIGIN + "/api/auth/google/callback")
+          } | to_entries | map({name: .key, value: .value}) | "environment=" + tojson' -r >> "$GITHUB_OUTPUT"
+          jq -nc '"DATABASE_URL ANTHROPIC_API_KEY " + env.MORE_SECRETS | [splits(" +") | select(. != "")]
+            | map({name: ., valueFrom: (env.SETTINGS + "/" + .)}) | "secrets=" + tojson' -r >> "$GITHUB_OUTPUT"
+
       - uses: aws-actions/amazon-ecs-deploy-express-service@v1
         with:
           service-name: questbank-api-${{ inputs.environment }}
@@ -49,17 +71,8 @@ jobs:
           memory: "512"
           min-task-count: 1
           max-task-count: 2
-          environment-variables: |
-            [
-              {"name": "WEB_ORIGINS", "value": "[\"${{ vars.WEB_ORIGIN }}\"]"},
-              {"name": "PHOTO_BUCKET", "value": "${{ vars.PHOTO_BUCKET }}"},
-              {"name": "AI_ENABLED", "value": "${{ vars.AI_ENABLED || 'false' }}"}
-            ]
-          secrets: |
-            [
-              {"name": "DATABASE_URL", "valueFrom": "${{ env.SETTINGS }}/DATABASE_URL"},
-              {"name": "ANTHROPIC_API_KEY", "valueFrom": "${{ env.SETTINGS }}/ANTHROPIC_API_KEY"}
-            ]
+          environment-variables: ${{ steps.api.outputs.environment }}
+          secrets: ${{ steps.api.outputs.secrets }}
 
       # The worker has no HTTP address, so it's a plain ECS service. docs/infra.md
       # says how to create it. Here it only gets the new image.

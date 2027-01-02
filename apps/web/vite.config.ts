@@ -9,6 +9,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: "prompt", // we show "Update ready", never swap mid-form
+      workbox: { importScripts: ["/push.js"] }, // what to do with a push message
       manifest: {
         name: "QuestBank",
         short_name: "QuestBank",

@@ -11,7 +11,7 @@ from questbank.jobs.queue import enqueue
 
 log = logging.getLogger("questbank.scheduler")
 LEADER_KEY = 20_270_117  # any number, as long as every copy uses the same one
-PERIODIC = ("check_leetcode", "settle", "tidy")
+PERIODIC = ("check_leetcode", "settle", "remind", "tidy")
 
 
 def run_scheduler(

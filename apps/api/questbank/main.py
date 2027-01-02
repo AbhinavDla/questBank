@@ -15,6 +15,7 @@ from questbank.observability import RequestIdMiddleware, configure_logging
 from questbank.privacy.router import router as privacy_router
 from questbank.quests.progress_router import router as progress_router
 from questbank.quests.router import router as quests_router
+from questbank.reminders.router import router as reminders_router
 from questbank.screen_time.router import router as screen_time_router
 from questbank.security_headers import security_middleware
 from questbank.settings import get_settings
@@ -47,5 +48,6 @@ app.include_router(gym_router)
 app.include_router(internships_router)
 app.include_router(cooking_router)
 app.include_router(social_router)
+app.include_router(reminders_router)
 app.include_router(privacy_router)
 app.include_router(health_router)

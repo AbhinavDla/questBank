@@ -35,6 +35,8 @@ from questbank.quests.repository import QuestRepository
 from questbank.quests.settlement import settle_days
 from questbank.quests.stats import forget_stats
 from questbank.quests.task_types import TaskType
+from questbank.reminders.push import get_push
+from questbank.reminders.service import remind, send_push
 from questbank.settings import get_settings
 from questbank.social.feed import tell_groups, update_feed
 from questbank.verification.leetcode import get_leetcode
@@ -118,6 +120,10 @@ def job_handlers(sessions: sessionmaker[Session]) -> dict[str, Handler]:
         ),
         "revoke_google": lambda db, payload: revoke_google(
             get_google(), payload["locked"]
+        ),
+        "remind": lambda db, payload: remind(sessions, utc_now()),
+        "push": lambda db, payload: send_push(
+            db, get_push(), UUID(payload["device_id"]), payload["body"]
         ),
         "settle": lambda db, payload: settle(sessions, utc_now()),
         "check_photo": lambda db, payload: check_photo(

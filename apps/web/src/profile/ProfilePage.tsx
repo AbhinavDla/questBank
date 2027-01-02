@@ -7,6 +7,8 @@ import { useMe } from "../auth/useMe";
 import { Connections } from "./Connections";
 import { FreezeDays } from "./FreezeDays";
 import { Login } from "./Login";
+import { turnOff } from "./push";
+import { Reminders } from "./Reminders";
 import { TimeZoneSelect } from "./TimeZoneSelect";
 import { YourData } from "./YourData";
 
@@ -32,6 +34,7 @@ export function ProfilePage() {
     <>
       <ProfileForm user={me.data} />
       <FreezeDays />
+      <Reminders />
       <h2>Your history</h2>
       <ul className="grid gap-3">
         <li>
@@ -74,7 +77,10 @@ function ProfileForm({ user }: { user: User }) {
     },
   });
   const logOut = useMutation({
-    mutationFn: () => api.POST("/auth/logout"),
+    mutationFn: async () => {
+      await turnOff().catch(() => {}); // the next person here isn't you
+      return api.POST("/auth/logout");
+    },
     onSuccess: () => {
       queryClient.clear(); // the next person must not see this user's data
       navigate("/login", { replace: true });

@@ -5251,6 +5251,207 @@
         }
       }
     },
+    "/me/reminders": {
+      "get": {
+        "tags": [
+          "reminders"
+        ],
+        "summary": "Reminders",
+        "operationId": "reminders_me_reminders_get",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemindersOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/reminders/devices": {
+      "post": {
+        "tags": [
+          "reminders"
+        ],
+        "summary": "Add Device",
+        "description": "Whoever is logged in on this browser now gets its reminders.",
+        "operationId": "add_device_me_reminders_devices_post",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/reminders/devices/remove": {
+      "post": {
+        "tags": [
+          "reminders"
+        ],
+        "summary": "Remove Device",
+        "operationId": "remove_device_me_reminders_devices_remove_post",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceGoneIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/reminders/test": {
+      "post": {
+        "tags": [
+          "reminders"
+        ],
+        "summary": "Test Reminder",
+        "operationId": "test_reminder_me_reminders_test_post",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/export": {
       "get": {
         "tags": [
@@ -5892,6 +6093,46 @@
           "amount_cents"
         ],
         "title": "DepositIn"
+      },
+      "DeviceGoneIn": {
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Endpoint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "endpoint"
+        ],
+        "title": "DeviceGoneIn"
+      },
+      "DeviceIn": {
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Endpoint"
+          },
+          "p256dh": {
+            "type": "string",
+            "pattern": "^[\\w-]{10,200}$",
+            "title": "P256Dh"
+          },
+          "auth": {
+            "type": "string",
+            "pattern": "^[\\w-]{10,200}$",
+            "title": "Auth"
+          }
+        },
+        "type": "object",
+        "required": [
+          "endpoint",
+          "p256dh",
+          "auth"
+        ],
+        "title": "DeviceIn"
       },
       "EntryOut": {
         "properties": {
@@ -7426,6 +7667,18 @@
             ],
             "title": "Leetcode Username"
           },
+          "remind_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remind At"
+          },
           "money_stake_enabled": {
             "anyOf": [
               {
@@ -7964,6 +8217,37 @@
           "timezone"
         ],
         "title": "RegisterIn"
+      },
+      "RemindersOut": {
+        "properties": {
+          "public_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Public Key"
+          },
+          "devices": {
+            "type": "integer",
+            "title": "Devices"
+          },
+          "remind_at": {
+            "type": "string",
+            "format": "time",
+            "title": "Remind At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "public_key",
+          "devices",
+          "remind_at"
+        ],
+        "title": "RemindersOut"
       },
       "ResetIn": {
         "properties": {

@@ -79,3 +79,25 @@ def test_a_job_whose_worker_died_is_picked_up_again(
         db.add(lost)
         db.commit()
     assert run_one(sessions, {"note": lambda db, payload: None}, lambda: NOW)
+
+
+def test_a_job_that_kills_the_worker_doesnt_come_back_forever(
+    sessions: sessionmaker[Session],
+) -> None:
+    """It never fails, so nobody counts a failure: only the lease runs out."""
+    past = NOW - timedelta(hours=1)
+    with sessions() as db:
+        db.add(
+            JobRow(
+                kind="note",
+                payload={},
+                status="running",
+                attempts=5,
+                run_at=past,
+                locked_until=past,
+            )
+        )
+        db.commit()
+    assert run_one(sessions, {}, lambda: NOW) is False
+    with sessions() as db:
+        assert db.scalars(select(JobRow.status)).one() == "dead"

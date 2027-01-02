@@ -42,6 +42,7 @@ class UserRepository:
         row.hardcore_mode = user.hardcore_mode
         row.practice_week_ends_on = user.practice_week_ends_on
         row.leetcode_username = user.leetcode_username
+        row.remind_at = user.remind_at
         row.money_stake_enabled = user.money_stake_enabled
         row.screen_time_stake_enabled = user.screen_time_stake_enabled
         self._session.flush()
@@ -114,6 +115,7 @@ def _to_row(user: User) -> UserRow:
         units=user.units,
         week_start=user.week_start,
         leetcode_username=user.leetcode_username,
+        remind_at=user.remind_at,
         money_stake_enabled=user.money_stake_enabled,
         hardcore_mode=user.hardcore_mode,
         screen_time_stake_enabled=user.screen_time_stake_enabled,
@@ -138,6 +140,7 @@ def _to_domain(row: UserRow) -> User:
         units=row.units,
         week_start=row.week_start,
         leetcode_username=row.leetcode_username,
+        remind_at=row.remind_at,
         money_stake_enabled=row.money_stake_enabled,
         hardcore_mode=row.hardcore_mode,
         screen_time_stake_enabled=row.screen_time_stake_enabled,

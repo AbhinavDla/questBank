@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from uuid import UUID, uuid4
 
 
@@ -22,6 +22,7 @@ class User:
     equipment: list[str] = field(default_factory=list)
     diet_prefs: list[str] = field(default_factory=list)
     leetcode_username: str = ""
+    remind_at: time = time(20)
     theme_preset: str = "default"
     theme_mode: str = "system"
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))

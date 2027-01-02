@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     google_redirect_uri: str | None = None  # https://.../auth/google/callback
     # Encrypts Google's tokens. Two keys with a comma: the new one first
     token_key: SecretStr | None = None
+    # Signs reminders. Make one with python -m questbank.push_keys
+    vapid_private_key: SecretStr | None = None
     # Left out: emails are printed in the log instead of sent
     mail_from: str | None = None
     web_origins: list[str] = ["http://localhost:5173"]

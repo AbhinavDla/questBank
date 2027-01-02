@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, time
 from typing import Annotated, Literal
 from uuid import UUID
 from zoneinfo import available_timezones
@@ -74,6 +74,8 @@ class ProfilePatch(BaseModel):
     equipment: list[Equipment] | None = Field(default=None, max_length=5)
     diet_prefs: list[Diet] | None = Field(default=None, max_length=7)
     leetcode_username: str | None = Field(default=None, pattern=r"^[\w-]{0,40}$")
+    # Not later: a reminder needs a quarter of an hour before midnight
+    remind_at: Annotated[time, Field(ge=time(6), le=time(23, 30))] | None = None
     money_stake_enabled: bool | None = None
     hardcore_mode: bool | None = None
     screen_time_stake_enabled: bool | None = None

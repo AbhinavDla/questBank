@@ -11,11 +11,13 @@ dependencies = [
     "cryptography>=51.0.1",
     "email-validator>=2.4.0",
     "fastapi>=0.170.4",
+    "http-ece>=1.2.3",
     "httpx2>=2.18.4",
     "icalendar>=7.3.3",
     "pillow>=13.0.0",
     "psycopg[binary]>=3.3.11",
     "pwdlib[argon2]>=0.4.2",
+    "py-vapid>=1.9.6",
     "pydantic-settings>=2.16.4",
     "python-multipart>=0.0.37",
     "recurring-ical-events>=3.10.3",
@@ -50,5 +52,5 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 strict = true
 
 [[tool.mypy.overrides]]
-module = "boto3.*"
+module = ["boto3.*", "http_ece.*", "py_vapid.*"]
 ignore_missing_imports = true

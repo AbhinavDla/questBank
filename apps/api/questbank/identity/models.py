@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, time
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
@@ -43,6 +43,7 @@ class UserRow(Base):
     equipment: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
     diet_prefs: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
     leetcode_username: Mapped[str] = mapped_column(Text, server_default="")
+    remind_at: Mapped[time] = mapped_column(server_default="20:00")
     theme_preset: Mapped[str] = mapped_column(Text, server_default="default")
     theme_mode: Mapped[str] = mapped_column(Text, server_default="system")
     created_at: Mapped[datetime] = mapped_column(

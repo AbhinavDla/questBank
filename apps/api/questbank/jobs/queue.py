@@ -60,6 +60,12 @@ def claim(db: Session, now: datetime) -> JobRow | None:
         .with_for_update(skip_locked=True)
     )
     if job is not None:
+        if job.attempts >= MAX_ATTEMPTS:
+            # It was running five times, and each time the worker died with it
+            job.status, job.last_error = "dead", "the worker died"
+            log.error("job dead", extra={"fields": {"job": str(job.id)}})
+            db.commit()
+            return claim(db, now)
         job.status = "running"
         job.attempts += 1
         job.locked_until = now + LEASE

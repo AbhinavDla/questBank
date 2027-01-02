@@ -76,6 +76,7 @@ def distance_m(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
 class Place:
     latitude: float
     longitude: float
+    accuracy_m: float = 0  # how far off the phone says it can be
 
 
 RADIUS_M = 150  # indoors, a phone is easily wrong by 50 m

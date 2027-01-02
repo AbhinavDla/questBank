@@ -12,7 +12,7 @@ from questbank.ledger.models import LedgerEntryRow, PledgeRow
 from questbank.ledger.money import Money
 from questbank.ledger.repository import LedgerRepository, transfer
 from questbank.ledger.service import PledgeService, PledgeTerms
-from questbank.quests.check_in import CheckInService
+from questbank.quests.check_in import CheckInService, Timing
 from questbank.quests.models import OccurrenceRow, QuestRow
 from questbank.quests.repository import QuestRepository
 from questbank.quests.service import QuestService
@@ -48,7 +48,9 @@ class World:
         today = self.time.date()
         wallet = (Account.EXTERNAL, Account.WALLET)
         transfer(self.ledger, self.user.id, f"d{today}", Money(cents), *wallet)
-        terms = PledgeTerms(Money(cents), today, today + timedelta(days=days - 1))
+        terms = PledgeTerms(
+            Money(cents), today, today + timedelta(days=days - 1), honor_ok=True
+        )
         return self.pledges.lock(self.user, terms, f"pledge-{today}")
 
     def today(self) -> list[tuple[str, str, bool]]:
@@ -63,6 +65,19 @@ class World:
     def honor(self, number: int = 0) -> None:
         sentence = "I really did this"
         self.check_in.honor(self.user, self.occurrence(number).id, sentence)
+
+    def sit(self, minutes: int, number: int = 0) -> Timing:
+        """At the desk with the app open, taking each photo it asks for."""
+        occurrence = self.occurrence(number)
+        timing = self.check_in.keep_timing(self.user, occurrence.id)
+        for _ in range(minutes):
+            self.time += timedelta(minutes=1)
+            timing = self.check_in.keep_timing(self.user, occurrence.id)
+            if timing.photo_due_at:
+                timing = self.check_in.answer_photo(
+                    self.user, occurrence.id, lambda: "checks/photo.jpg"
+                )
+        return timing
 
     def sessions(self) -> sessionmaker[Session]:
         """New sessions for a job, inside this test's own transaction."""

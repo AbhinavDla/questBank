@@ -48,6 +48,7 @@ test("David locks $70 on two quests and sees today's shares", async ({ page, giv
     money_cents: 7000,
     starts_on: day(0),
     ends_on: day(6),
+    honor_ok: true,
   });
 
   await page.goto("/today");
@@ -70,6 +71,7 @@ test("Sam stakes screen time only, and never sees an amount", async ({ page, giv
     screen_time_enabled: true,
     starts_on: day(0),
     ends_on: day(6),
+    honor_ok: true,
   });
 
   await page.goto("/today");

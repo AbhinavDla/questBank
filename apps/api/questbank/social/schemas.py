@@ -73,4 +73,5 @@ class FeedLineOut(BaseModel):
     local_date: date
     done: int
     due: int
+    unlocked_early: bool  # a line about a pledge that was given up
     titles: list[str] | None  # None: this person doesn't show them

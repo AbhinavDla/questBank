@@ -18,6 +18,7 @@ from questbank.quests.makeups import MakeupStatus, covered, units_needed
 from questbank.quests.models import MakeupRow, OccurrenceRow
 from questbank.quests.repository import QuestRepository
 from questbank.quests.task_types import VerificationMethod
+from questbank.verification import timer
 from questbank.verification.domain import (
     Evidence,
     Status,
@@ -47,6 +48,29 @@ class CheckRejected(AppError):
     code = "verification_rejected"
 
 
+class PhotoMissed(Conflict):
+    code = "photo_missed"
+    message = "You didn't take the photo in time. Start again when you're ready"
+
+
+class PhotoFirst(Conflict):
+    code = "photo_first"
+    message = "Take the photo first"
+
+
+class NoPhotoAsked(Conflict):
+    code = "no_photo_asked"
+    message = "The timer isn't asking for a photo now"
+
+
+@dataclass(frozen=True)
+class Timing:
+    counted_seconds: int
+    minutes: int  # for the first task
+    minutes_with_makeup: int
+    photo_due_at: datetime | None
+
+
 @dataclass(frozen=True)
 class Step:
     """One thing a check-in can complete: today's task, or a makeup."""
@@ -74,32 +98,78 @@ class CheckInService:
             user,
             occurrence_id,
             VerificationMethod.HONOR,
-            lambda _: Evidence(self._now(), sentence=sentence),
+            lambda _: Evidence(sentence=sentence),
         )
 
-    def start_timer(self, user: User, occurrence_id: UUID) -> tuple[datetime, int, int]:
-        """When it began, the minutes for the first task, and for all of them."""
+    def keep_timing(self, user: User, occurrence_id: UUID) -> Timing:
+        """Starts the timer, and after that it means "I'm still here"."""
+        lock_user(self._db, user.id)
         occurrence = self._mine(user, occurrence_id)
         steps = self._open_steps(user, occurrence, VerificationMethod.TIMER)
         if not steps:
             raise NotToday()
-        run = self._db.merge(
-            TimerRunRow(occurrence_id=occurrence.id, started_at=self._now())
+        minutes = [step.needs for step in steps]
+        run = self._tick(occurrence.id)
+        if run is None:
+            run = timer.start(occurrence.id, minutes, self._now())
+            self._db.add(run)
+        timing = Timing(
+            counted_seconds=run.counted_seconds,
+            minutes=minutes[0],
+            minutes_with_makeup=sum(minutes),
+            photo_due_at=run.photo_due_at,
         )
         self._db.commit()
-        return run.started_at, steps[0].needs, sum(step.needs for step in steps)
+        return timing
+
+    def answer_photo(
+        self, user: User, occurrence_id: UUID, save: Callable[[], str]
+    ) -> Timing:
+        """The photo that the timer asked for. We keep it; no one judges it."""
+        lock_user(self._db, user.id)
+        occurrence = self._mine(user, occurrence_id)
+        run = self._tick(occurrence.id)
+        if run is None or run.photo_due_at is None:
+            raise NoPhotoAsked()
+        self._db.add(
+            VerificationRow(
+                occurrence_id=occurrence.id,
+                method=VerificationMethod.TIMER,
+                status=Status.ACCEPTED,
+                reasons=["Photo during the timer"],
+                photo_key=save(),
+            )
+        )
+        run.photos_taken, run.photo_due_at = run.photos_taken + 1, None
+        self._db.commit()
+        return self.keep_timing(user, occurrence_id)
 
     def finish_timer(self, user: User, occurrence_id: UUID) -> OccurrenceRow:
-        def evidence(minutes: int) -> Evidence:
-            run = self._db.get(TimerRunRow, occurrence_id)
-            started_at = run.started_at if run else None
-            return Evidence(self._now(), started_at=started_at, needed=minutes)
-
-        done = self._check_in(user, occurrence_id, VerificationMethod.TIMER, evidence)
-        if run := self._db.get(TimerRunRow, occurrence_id):
+        lock_user(self._db, user.id)
+        self._mine(user, occurrence_id)
+        run = self._tick(occurrence_id)
+        if run and run.photo_due_at:
+            self._db.commit()
+            raise PhotoFirst()
+        seconds = run.counted_seconds if run else None
+        done = self._check_in(
+            user,
+            occurrence_id,
+            VerificationMethod.TIMER,
+            lambda minutes: Evidence(seconds=seconds, needed=minutes),
+        )
+        if run:
             self._db.delete(run)  # the same minutes never count twice
             self._db.commit()
         return done
+
+    def _tick(self, occurrence_id: UUID) -> TimerRunRow | None:
+        run = self._db.get(TimerRunRow, occurrence_id, populate_existing=True)
+        if run and not timer.tick(run, self._now()):
+            self._db.delete(run)
+            self._db.commit()
+            raise PhotoMissed()
+        return run
 
     def count(
         self, user: User, occurrence_id: UUID, method: VerificationMethod, total: int
@@ -111,7 +181,7 @@ class CheckInService:
             occurrence = self._mine(user, occurrence_id)
             done = occurrence.status == OccurrenceStatus.COMPLETED
             left = max(0, total - needed) if done else total
-            return Evidence(self._now(), count=left, needed=needed)
+            return Evidence(count=left, needed=needed)
 
         return self._check_in(user, occurrence_id, method, evidence)
 

@@ -18,6 +18,7 @@ function asForm(photo: Blob, place?: Place, rest: Record<string, string> = {}) {
   if (place) {
     form.set("latitude", String(place.latitude));
     form.set("longitude", String(place.longitude));
+    form.set("accuracy", String(place.accuracy));
   }
   for (const [name, value] of Object.entries(rest)) form.set(name, value);
   return form as unknown;
@@ -48,4 +49,14 @@ export async function sendPhoto(challenge: Challenge, photo: Blob, place?: Place
 export async function getAttempts(occurrenceId: string) {
   const params = { path: { occurrence_id: occurrenceId } };
   return (await api.GET("/occurrences/{occurrence_id}/verifications", { params })).data!;
+}
+
+export async function sendTimerPhoto(occurrenceId: string, photo: Blob) {
+  const params = { path: { occurrence_id: occurrenceId } };
+  const body = asForm(photo) as FormOf<"/occurrences/{occurrence_id}/timer/photo">;
+  const { data } = await api.POST("/occurrences/{occurrence_id}/timer/photo", {
+    params,
+    body,
+  });
+  return data!;
 }

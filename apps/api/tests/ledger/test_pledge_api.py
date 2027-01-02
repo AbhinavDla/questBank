@@ -24,7 +24,8 @@ def ready(client: TestClient) -> None:
 def terms(cents: int = 6000, days: int = 7) -> dict[str, object]:
     first = la_today()
     last = first + timedelta(days=days - 1)
-    return {"money_cents": cents, "starts_on": str(first), "ends_on": str(last)}
+    days_and_money = {"starts_on": str(first), "ends_on": str(last)}
+    return {"money_cents": cents, "honor_ok": True, **days_and_money}
 
 
 def pledge(client: TestClient, cents: int = 6000, key: str | None = None) -> Response:
@@ -198,3 +199,16 @@ def test_a_heavier_quest_carries_more(alice: TestClient) -> None:
     shares = alice.post("/pledges/preview", json=body).json()["shares"]
     worth = {share["title"]: share["share_cents"] for share in shares}
     assert worth == {"Study": 400, "Read": 200}
+
+
+def test_honor_quests_need_a_yes(alice: TestClient) -> None:
+    ready(alice)  # Meditate: nobody can check that
+    headers = {"Idempotency-Key": "honor-0001"}
+    unsaid = {**terms(), "honor_ok": False}
+    refused = alice.post("/pledges", json=unsaid, headers=headers)
+    assert refused.status_code == 422
+    assert refused.json()["error"]["code"] == "honor_not_accepted"
+    assert alice.post("/pledges/preview", json=unsaid).status_code == 200
+    gym = alice.post("/quests", json={"title": "Gym", "days_of_week": EVERY_DAY})
+    provable = {**unsaid, "quest_ids": [gym.json()["id"]]}
+    assert alice.post("/pledges", json=provable, headers=headers).status_code == 201

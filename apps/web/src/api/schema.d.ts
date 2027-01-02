@@ -355,8 +355,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Start Timer */
-        post: operations["start_timer_occurrences__occurrence_id__timer_post"];
+        /**
+         * Keep Timing
+         * @description Starts the timer. Then every 15 seconds: "I'm still here".
+         */
+        post: operations["keep_timing_occurrences__occurrence_id__timer_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -699,6 +702,23 @@ export interface paths {
         get: operations["see_photo_verifications__verification_id__photo_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/occurrences/{occurrence_id}/timer/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer Photo */
+        post: operations["answer_photo_occurrences__occurrence_id__timer_photo_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1634,6 +1654,14 @@ export interface components {
             /** Google */
             google: boolean;
         };
+        /** Body_answer_photo_occurrences__occurrence_id__timer_photo_post */
+        Body_answer_photo_occurrences__occurrence_id__timer_photo_post: {
+            /**
+             * Photo
+             * Format: binary
+             */
+            photo: string;
+        };
         /** Body_calibrate_quests__quest_id__calibration_post */
         Body_calibrate_quests__quest_id__calibration_post: {
             /**
@@ -1645,6 +1673,11 @@ export interface components {
             latitude: number;
             /** Longitude */
             longitude: number;
+            /**
+             * Accuracy
+             * @default 0
+             */
+            accuracy: number;
         };
         /** Body_send_photo_verifications_post */
         Body_send_photo_verifications_post: {
@@ -1664,6 +1697,11 @@ export interface components {
             latitude?: number | null;
             /** Longitude */
             longitude?: number | null;
+            /**
+             * Accuracy
+             * @default 0
+             */
+            accuracy: number;
         };
         /** Body_suggest_calendar_suggestions_post */
         Body_suggest_calendar_suggestions_post: {
@@ -1693,6 +1731,8 @@ export interface components {
         CalibrationOut: {
             /** Calibrated At */
             calibrated_at: string | null;
+            /** Next From */
+            next_from?: string | null;
         };
         /** ChallengeIn */
         ChallengeIn: {
@@ -1826,6 +1866,8 @@ export interface components {
             done: number;
             /** Due */
             due: number;
+            /** Unlocked Early */
+            unlocked_early: boolean;
             /** Titles */
             titles: string[] | null;
         };
@@ -2222,6 +2264,11 @@ export interface components {
             weights: {
                 [key: string]: number;
             };
+            /**
+             * Honor Ok
+             * @default false
+             */
+            honor_ok: boolean;
         };
         /** PledgeOut */
         PledgeOut: {
@@ -2392,6 +2439,8 @@ export interface components {
             /** Archived At */
             archived_at: string | null;
             stats: components["schemas"]["StatsOut"];
+            /** Days Without Log */
+            days_without_log: number;
         };
         /** QuestIn */
         QuestIn: {
@@ -2701,15 +2750,14 @@ export interface components {
         };
         /** TimerOut */
         TimerOut: {
-            /**
-             * Started At
-             * Format: date-time
-             */
-            started_at: string;
+            /** Counted Seconds */
+            counted_seconds: number;
             /** Minutes */
             minutes: number;
             /** Minutes With Makeup */
             minutes_with_makeup: number;
+            /** Photo In Seconds */
+            photo_in_seconds: number | null;
         };
         /** TodayOut */
         TodayOut: {
@@ -3654,7 +3702,7 @@ export interface operations {
             };
         };
     };
-    start_timer_occurrences__occurrence_id__timer_post: {
+    keep_timing_occurrences__occurrence_id__timer_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -4448,6 +4496,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_photo_occurrences__occurrence_id__timer_photo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                occurrence_id: string;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_answer_photo_occurrences__occurrence_id__timer_photo_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimerOut"];
                 };
             };
             /** @description Validation Error */

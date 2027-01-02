@@ -1,5 +1,3 @@
-from datetime import UTC, datetime, timedelta
-
 import pytest
 
 from questbank.quests.task_types import VerificationMethod
@@ -12,8 +10,6 @@ from questbank.verification.domain import (
     VerifierFactory,
 )
 
-NOON = datetime(2027, 1, 7, 12, tzinfo=UTC)
-
 
 @pytest.mark.parametrize(
     ("sentence", "status"),
@@ -24,28 +20,28 @@ NOON = datetime(2027, 1, 7, 12, tzinfo=UTC)
     ],
 )
 def test_honor_needs_a_sentence(sentence: str, status: Status) -> None:
-    result = HonorVerifier().verify(Evidence(NOON, sentence=sentence))
+    result = HonorVerifier().verify(Evidence(sentence=sentence))
     assert result.status is status
 
 
 @pytest.mark.parametrize(
-    ("took", "status", "reasons"),
+    ("seconds", "status", "reasons"),
     [
-        (timedelta(minutes=30), Status.ACCEPTED, ()),
-        (timedelta(minutes=29, seconds=59), Status.REJECTED, ("1 min to go",)),
-        (timedelta(minutes=10), Status.REJECTED, ("20 min to go",)),
+        (30 * 60, Status.ACCEPTED, ()),
+        (30 * 60 - 1, Status.REJECTED, ("1 min to go",)),
+        (10 * 60, Status.REJECTED, ("20 min to go",)),
     ],
 )
 def test_the_timer_needs_the_full_time(
-    took: timedelta, status: Status, reasons: tuple[str, ...]
+    seconds: int, status: Status, reasons: tuple[str, ...]
 ) -> None:
-    evidence = Evidence(NOON + took, started_at=NOON, needed=30)
+    evidence = Evidence(seconds=seconds, needed=30)
     result = TimerVerifier().verify(evidence)
     assert (result.status, result.reasons) == (status, reasons)
 
 
 def test_a_timer_that_never_started() -> None:
-    result = TimerVerifier().verify(Evidence(NOON, needed=30))
+    result = TimerVerifier().verify(Evidence(needed=30))
     assert result.reasons == ("Start the timer first",)
 
 

@@ -1,10 +1,11 @@
-export type Place = { latitude: number; longitude: number };
+export type Place = { latitude: number; longitude: number; accuracy: number };
 
 /** Where the phone is now. Fails with a sentence that says what to do. */
 export async function currentPlace(): Promise<Place> {
   try {
     const { coords } = await currentPosition();
-    return { latitude: coords.latitude, longitude: coords.longitude };
+    const { latitude, longitude, accuracy } = coords;
+    return { latitude, longitude, accuracy };
   } catch (error) {
     throw new Error(explain(error as GeolocationPositionError), { cause: error });
   }

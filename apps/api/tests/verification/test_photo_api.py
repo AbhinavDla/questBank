@@ -7,7 +7,7 @@ from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from questbank.identity.service import utc_now
-from questbank.verification.models import ChallengeRow
+from questbank.verification.models import CalibrationRow, ChallengeRow
 from questbank.verification.storage import LocalDiskStorage
 from tests.verification.conftest import FAR_AWAY, GYM, Gym, jpeg
 
@@ -109,3 +109,29 @@ def test_checks_and_places_are_kept_apart(
     gym.calibrate()
     gym.send(gym.ask().json())
     assert sorted(folder.name for folder in tmp_path.iterdir()) == ["checks", "places"]
+
+
+def test_moving_your_place_takes_a_day(gym: Gym, session: Session) -> None:
+    first = gym.calibrate().json()
+    assert (first["calibrated_at"] is not None, first["next_from"]) == (True, None)
+    second = gym.calibrate().json()
+    assert second["calibrated_at"] == first["calibrated_at"]  # the old one still counts
+    assert second["next_from"] is not None
+
+    a_day = timedelta(hours=24, seconds=1)
+    session.execute(
+        update(CalibrationRow).values(active_from=CalibrationRow.active_from - a_day)
+    )
+    url = f"/quests/{gym.quest_id}/calibration"
+    third = gym.client.get(url).json()
+    assert third["calibrated_at"] > first["calibrated_at"]
+    assert third["next_from"] is None
+
+
+def test_a_phone_that_does_not_know_where_it_is(gym: Gym) -> None:
+    gym.calibrate()
+    unsure = {**GYM, "accuracy": "400"}
+    refused = gym.send(gym.ask().json(), unsure)
+    assert refused.status_code == 422
+    assert "only knows its place to within 400 m" in refused.json()["error"]["message"]
+    assert gym.send(gym.ask().json(), {**GYM, "accuracy": "35"}).status_code == 202

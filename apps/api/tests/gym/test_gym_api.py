@@ -8,10 +8,13 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from questbank.helpers.gym.models import ExerciseRow, SetRow, WorkoutRow
+from questbank.helpers.gym.schemas import SetIn
+from questbank.helpers.gym.service import GymHelper
 from questbank.identity.service import utc_now
 from questbank.ledger.domain import Account
 from questbank.quests.models import OccurrenceRow
-from questbank.quests.stats import history
+from questbank.quests.stats import days_without_log, history
+from questbank.quests.task_types import VerificationMethod
 from tests.world import World
 
 
@@ -224,3 +227,20 @@ def test_a_tired_muscle_is_forgiven_and_paid_back(session: Session) -> None:
     assert world.money(Account.AT_RISK)[0] == 100
     day = history(session, world.user.id, chest.local_date, chest.local_date)
     assert [d.status for d in day] == ["excused", "pending"]
+
+
+def test_a_photo_without_a_set_is_shown_in_the_stats(session: Session) -> None:
+    world = World(session)
+    gym = world.quest("Gym")
+    for day in range(2):
+        world.go_to(day)
+        occurrence = world.occurrence()
+        world.check_in.complete(world.user, occurrence.id, VerificationMethod.PHOTO)
+        session.commit()
+    today = world.time.date()
+    assert days_without_log(session, gym.id, today) == 1  # today can still get one
+    assert days_without_log(session, gym.id, today + timedelta(days=1)) == 2
+    bench = session.scalars(select(ExerciseRow.id).limit(1)).one()
+    a_set = SetIn(exercise_id=bench, weight=60, reps=5)
+    GymHelper(session, world.now).add_set(world.user, world.occurrence(), a_set)
+    assert days_without_log(session, gym.id, today + timedelta(days=1)) == 1

@@ -13,7 +13,7 @@ beforeEach(() =>
       HttpResponse.json({
         items: [
           { id: "a", title: "Study" },
-          { id: "b", title: "Read" },
+          { id: "b", title: "Read", verification_method: "honor" },
         ],
         next_cursor: null,
       }),
@@ -60,6 +60,8 @@ test("a retry after a failure sends the same key", async () => {
   show(<PledgeForm />);
   await screen.findByLabelText("Read");
   await fillIn();
+  expect(screen.getByRole("button", { name: "Lock it" })).toBeDisabled();
+  await userEvent.click(screen.getByLabelText(/on the honor system: Read/));
   await userEvent.click(screen.getByRole("button", { name: "Lock it" }));
   expect(await screen.findByText("Something broke")).toBeVisible();
   await userEvent.click(screen.getByRole("button", { name: "Lock it" }));

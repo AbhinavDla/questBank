@@ -94,20 +94,17 @@ def test_timed_makeups_add_up(world: World) -> None:
     world.go_to(1)
     world.settle()
     occurrence = world.occurrence()
-    started = world.time
 
     def finish() -> None:
         world.check_in.finish_timer(world.user, occurrence.id)
 
-    _, first, total = world.check_in.start_timer(world.user, occurrence.id)
-    assert (first, total) == (30, 60)
-    world.time = started + timedelta(minutes=45)
+    timing = world.sit(45)
+    assert (timing.minutes, timing.minutes_with_makeup) == (30, 60)
     finish()  # enough for today, not for yesterday as well
     assert world.money(AT_RISK, EARNED) == (1000, 1000)
     with pytest.raises(CheckRejected, match="Start the timer first"):
         finish()  # the same 45 minutes can't be used again
-    world.check_in.start_timer(world.user, occurrence.id)
-    world.time += timedelta(minutes=30)
+    world.sit(30)
     finish()
     assert world.money(AT_RISK, EARNED) == (0, 2000)
 

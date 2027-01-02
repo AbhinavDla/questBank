@@ -76,6 +76,12 @@ export function EditQuestPage() {
           ? "No finished days yet."
           : `${quest.data.stats.percent}% done. Streak ${quest.data.stats.current_streak}, best ${quest.data.stats.best_streak}.`}
       </p>
+      {quest.data.days_without_log > 0 && (
+        <p className="text-muted mb-6">
+          No workout logged on {quest.data.days_without_log}{" "}
+          {quest.data.days_without_log === 1 ? "day" : "days"} that you marked done.
+        </p>
+      )}
       <QuestForm quest={quest.data} onSaved={() => navigate("/quests")} />
       {archive.isError && <p role="alert">{archive.error.message}</p>}
       <button className="plain mt-4" onClick={() => archive.mutate()}>

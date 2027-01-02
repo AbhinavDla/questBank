@@ -55,6 +55,7 @@ export function PhotoCheckIn({ questId, occurrenceId, meal = false }: Props) {
       <button onClick={() => code.mutate()} disabled={code.isPending}>
         Get my code
       </button>
+      {!meal && <Move questId={questId} waitsUntil={calibration.data?.next_from} />}
     </div>
   );
 }
@@ -87,9 +88,8 @@ function Calibrate({ questId }: { questId: string }) {
   return (
     <div className="grid gap-3">
       <p>
-        First, once: go to your place and take a photo of something that never moves,
-        like the entrance. We save the photo and the position, and compare later photos
-        with them.
+        Once: go to your place and take a photo of something that never moves, like the
+        entrance. We save the photo and the position, and compare later photos with them.
       </p>
       {save.isError && <p role="alert">{save.error.message}</p>}
       {open ? (
@@ -97,6 +97,36 @@ function Calibrate({ questId }: { questId: string }) {
       ) : (
         <button onClick={() => setOpen(true)}>Open the camera</button>
       )}
+    </div>
+  );
+}
+
+/** A new gym, or another library. */
+function Move({ questId, waitsUntil }: { questId: string; waitsUntil?: string | null }) {
+  const [open, setOpen] = useState(false);
+  if (waitsUntil) {
+    const when = new Date(waitsUntil).toLocaleString(undefined, {
+      weekday: "long",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+    return (
+      <p className="text-muted text-sm">
+        Your new place counts from {when}. Until then, use the old one.
+      </p>
+    );
+  }
+  if (!open) {
+    return (
+      <button className="plain" onClick={() => setOpen(true)}>
+        My place has changed
+      </button>
+    );
+  }
+  return (
+    <div className="card">
+      <p>The new place starts to count 24 hours from now. Until then, use the old one.</p>
+      <Calibrate questId={questId} />
     </div>
   );
 }

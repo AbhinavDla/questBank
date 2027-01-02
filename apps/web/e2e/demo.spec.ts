@@ -14,6 +14,7 @@ test("a pledged task pays its share back", async ({ page }) => {
   await page.getByLabel("First day").fill(day(0));
   await page.getByLabel("Last day").fill(day(6));
   await expect(page.getByText("7 tasks, $60.00 in total")).toBeVisible();
+  await page.getByLabel(/on the honor system/).check();
   await page.getByRole("button", { name: "Lock it" }).click();
   await expect(page.getByLabel("Locked", { exact: true })).toHaveText("$60.00");
 

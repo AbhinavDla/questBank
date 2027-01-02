@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -10,6 +10,8 @@ from sqlalchemy.orm import Session
 from questbank.cache import InMemoryCache, get_cache
 from questbank.identity.models import UserRow
 from questbank.jobs.queue import JobRow
+from questbank.ledger.models import PledgeRow
+from questbank.ledger.unlock import UnlockRow
 from questbank.main import app
 from questbank.quests.models import MakeupRow, OccurrenceRow, QuestRow
 from questbank.social.feed import update_feed
@@ -309,3 +311,31 @@ def test_deleting_a_group_takes_everything_with_it(
     squad.alice.delete(squad.url)
     left = session.scalar(text("SELECT count(*) FROM memberships"))
     assert left == 0
+
+
+def test_giving_up_a_pledge_reaches_the_group(squad: Squad, session: Session) -> None:
+    now = datetime.now(UTC)
+    pledge = PledgeRow(
+        user_id=UUID(squad.bob_id),
+        money_cents=7000,
+        starts_on=now.date(),
+        ends_on=now.date() + timedelta(days=6),
+        status="unlocked_early",
+    )
+    session.add(pledge)
+    session.flush()
+    unlock = UnlockRow(
+        pledge_id=pledge.id,
+        reason="Lost my job",
+        state="completed",
+        cooldown_ends_at=now,
+        completed_at=now + timedelta(minutes=1),
+    )
+    session.add(unlock)
+    session.commit()
+    assert squad.alice.get(f"{squad.url}/feed").json() == []  # Bob shows nothing yet
+    squad.bob.put(f"{squad.url}/me", json=COMPLETION)
+    shown = squad.alice.get(f"{squad.url}/feed")
+    (line,) = shown.json()
+    assert (line["display_name"], line["unlocked_early"]) == ("Bob", True)
+    assert "job" not in shown.text and "7000" not in shown.text

@@ -22,6 +22,7 @@ export function PledgeForm({ money = true, screen = false }: Props) {
   // One key per pledge, not per tap. A retry of the same form reuses it.
   const [key, setKey] = useState(() => crypto.randomUUID());
   const [screenTime, setScreenTime] = useState(screen || !money);
+  const [honorOk, setHonorOk] = useState(false);
   const cents = money && amount !== "" ? parseDollars(amount) : 0;
 
   const quests = useQuery({
@@ -29,6 +30,7 @@ export function PledgeForm({ money = true, screen = false }: Props) {
     queryFn: async () => (await api.GET("/quests", ALL)).data!.items,
   });
   const chosen = quests.data?.filter((q) => !left.includes(q.id)) ?? [];
+  const onHonor = chosen.filter((q) => q.verification_method === "honor");
   const ready =
     cents !== null && (cents > 0 || screenTime) && startsOn && endsOn && chosen.length > 0;
   const terms: Terms | null = ready
@@ -41,6 +43,7 @@ export function PledgeForm({ money = true, screen = false }: Props) {
         weights: Object.fromEntries(
           chosen.filter((q) => (weights[q.id] ?? 1) > 1).map((q) => [q.id, weights[q.id]]),
         ),
+        honor_ok: honorOk,
       }
     : null;
 
@@ -144,13 +147,24 @@ export function PledgeForm({ money = true, screen = false }: Props) {
           </div>
         ))}
       </fieldset>
+      {onHonor.length > 0 && (
+        <label>
+          <input
+            type="checkbox"
+            checked={honorOk}
+            onChange={(e) => setHonorOk(e.target.checked)}
+          />
+          I understand {onHonor.length === 1 ? "this quest is" : "these quests are"} on
+          the honor system: {onHonor.map((q) => q.title).join(", ")}
+        </label>
+      )}
       {terms && <Preview terms={terms} />}
       <p className="text-muted text-sm">
         Once it's locked, the amount, the dates and the days can't change.
       </p>
       {lock.isError && <p role="alert">{lock.error.message}</p>}
       {lock.isSuccess && <p role="status">Locked. Good luck!</p>}
-      <button disabled={!terms || lock.isPending}>Lock it</button>
+      <button disabled={!terms || (onHonor.length > 0 && !honorOk) || lock.isPending}>Lock it</button>
     </form>
   );
 }

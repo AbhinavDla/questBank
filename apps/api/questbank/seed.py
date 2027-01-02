@@ -86,7 +86,7 @@ def _pledge(db: Session, user: User, now: Callable[[], datetime], days: int) -> 
     wallet, amount = (Account.EXTERNAL, Account.WALLET), Money(6000)
     memo = Memo("Money set aside")
     transfer(LedgerRepository(db), user.id, f"demo:{first}", amount, *wallet, memo)
-    terms = PledgeTerms(amount, first, first + timedelta(days=days - 1))
+    terms = PledgeTerms(amount, first, first + timedelta(days=days - 1), honor_ok=True)
     PledgeService(db, now).lock(user, terms, f"demo:{first}")
 
 

@@ -30,7 +30,7 @@ from questbank.quests.schemas import (
     TodayOut,
 )
 from questbank.quests.service import QuestService
-from questbank.quests.stats import Stats, history
+from questbank.quests.stats import Stats, days_without_log, history
 from questbank.quests.task_types import detect_task_type
 from questbank.verification.domain import verifiers
 from questbank.wiring import build_bus
@@ -97,7 +97,11 @@ def get_quest(
     quest = QuestOut.model_validate(service.get(user, quest_id))
     days = history(db, user.id, date.min, _today(user), quest_id)
     stats = StatsOut.model_validate(Stats.of([d.status for d in days]))
-    return QuestDetailOut(**quest.model_dump(), stats=stats)
+    return QuestDetailOut(
+        **quest.model_dump(),
+        stats=stats,
+        days_without_log=days_without_log(db, quest_id, _today(user)),
+    )
 
 
 @router.patch("/quests/{quest_id}")
@@ -158,9 +162,9 @@ def honor(
 
 
 @router.post("/occurrences/{occurrence_id}/timer")
-def start_timer(occurrence_id: UUID, user: CurrentUser, check_in: CheckIn) -> TimerOut:
-    started_at, first, total = check_in.start_timer(user, occurrence_id)
-    return TimerOut(started_at=started_at, minutes=first, minutes_with_makeup=total)
+def keep_timing(occurrence_id: UUID, user: CurrentUser, check_in: CheckIn) -> TimerOut:
+    """Starts the timer. Then every 15 seconds: "I'm still here"."""
+    return TimerOut.build(check_in.keep_timing(user, occurrence_id), utc_now())
 
 
 @router.post("/occurrences/{occurrence_id}/timer/finish")

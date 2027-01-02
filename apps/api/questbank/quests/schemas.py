@@ -4,6 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from questbank.quests.check_in import Timing
 from questbank.quests.domain import percent
 from questbank.quests.models import MakeupRow, OccurrenceRow
 from questbank.quests.task_types import MAX_TARGET, TaskType, VerificationMethod
@@ -61,6 +62,7 @@ class StatsOut(BaseModel):
 
 class QuestDetailOut(QuestOut):
     stats: StatsOut
+    days_without_log: int  # a gym quest that was done, with no set written down
 
 
 class MyStatsOut(BaseModel):
@@ -97,9 +99,20 @@ class HonorIn(BaseModel):
 
 
 class TimerOut(BaseModel):
-    started_at: datetime
+    counted_seconds: int
     minutes: int
     minutes_with_makeup: int
+    photo_in_seconds: int | None  # None: no photo asked for now
+
+    @classmethod
+    def build(cls, timing: Timing, now: datetime) -> "TimerOut":
+        due = timing.photo_due_at
+        return cls(
+            counted_seconds=timing.counted_seconds,
+            minutes=timing.minutes,
+            minutes_with_makeup=timing.minutes_with_makeup,
+            photo_in_seconds=max(0, int((due - now).total_seconds())) if due else None,
+        )
 
 
 class MakeupOut(BaseModel):

@@ -2,7 +2,6 @@
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import datetime, timedelta
 from enum import StrEnum
 from math import ceil
 from typing import Protocol
@@ -19,20 +18,17 @@ class Status(StrEnum):
 
 @dataclass(frozen=True)
 class Evidence:
-    """Everything the server knows. The phone never supplies the times."""
+    """What one check-in brings. The server measures the seconds, not the phone."""
 
-    submitted_at: datetime
     sentence: str = ""
-    started_at: datetime | None = None
+    seconds: int | None = None
     count: int | None = None
     needed: int = 0  # minutes, or a count
 
     @property
     def units(self) -> int | None:
         """A count, or whole minutes. None when the proof isn't a number."""
-        if self.started_at is None:
-            return self.count
-        return int((self.submitted_at - self.started_at).total_seconds() // 60)
+        return self.count if self.seconds is None else self.seconds // 60
 
 
 @dataclass(frozen=True)
@@ -54,13 +50,12 @@ class HonorVerifier:
 
 class TimerVerifier:
     def verify(self, evidence: Evidence) -> VerificationResult:
-        if evidence.started_at is None:
+        if evidence.seconds is None:
             return VerificationResult(Status.REJECTED, ("Start the timer first",))
-        ends_at = evidence.started_at + timedelta(minutes=evidence.needed)
-        left = ends_at - evidence.submitted_at
-        if left > timedelta(0):
-            minutes = ceil(left.total_seconds() / 60)
-            return VerificationResult(Status.REJECTED, (f"{minutes} min to go",))
+        left = evidence.needed * 60 - evidence.seconds
+        if left > 0:
+            reason = f"{ceil(left / 60)} min to go"
+            return VerificationResult(Status.REJECTED, (reason,))
         return VerificationResult(Status.ACCEPTED)
 
 

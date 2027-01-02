@@ -1,7 +1,7 @@
 """A photo check-in, step by step: calibrate, get a code, send the photo."""
 
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Literal
 from uuid import UUID, uuid4
 
@@ -22,6 +22,7 @@ from questbank.verification.models import (
     VerificationRow,
 )
 from questbank.verification.photo import (
+    RADIUS_M,
     BadPhoto,
     Challenge,
     Place,
@@ -31,6 +32,7 @@ from questbank.verification.photo import (
 )
 from questbank.verification.storage import FileStorage
 
+MOVING_TAKES = timedelta(hours=24)
 PHOTO = VerificationMethod.PHOTO
 
 
@@ -43,6 +45,11 @@ class NoPosition(AppError):
     status_code = 422
     code = "no_position"
     message = "Turn on location for this page, so we can see that you're there"
+
+
+class NotSureEnough(AppError):
+    status_code = 422
+    code = "position_not_sure"
 
 
 class UnreadablePhoto(AppError):
@@ -88,15 +95,19 @@ class PhotoService:
     def calibrate(
         self, user: User, quest_id: UUID, raw: bytes, place: Place
     ) -> CalibrationRow:
+        """The first one counts at once. To move, you wait a day."""
         quest = owned_or_404(self._db.get(QuestRow, quest_id), user.id)
         if quest.verification_method != VerificationMethod.PHOTO:
             raise WrongMethod()
+        _must_be_sure(place)
+        first = self.calibration(user, quest_id) is None
         row = CalibrationRow(
             id=uuid4(),
             quest_id=quest.id,
             photo_key=self._save("places", user, raw),
             latitude=place.latitude,
             longitude=place.longitude,
+            active_from=self._now() + (timedelta(0) if first else MOVING_TAKES),
         )
         self._db.add(row)
         self._db.commit()
@@ -106,7 +117,23 @@ class PhotoService:
         owned_or_404(self._db.get(QuestRow, quest_id), user.id)
         return self._db.scalar(
             select(CalibrationRow)
-            .where(CalibrationRow.quest_id == quest_id)
+            .where(
+                CalibrationRow.quest_id == quest_id,
+                CalibrationRow.active_from <= self._now(),
+            )
+            .order_by(CalibrationRow.created_at.desc())
+            .limit(1)
+        )
+
+    def next_calibration(self, user: User, quest_id: UUID) -> CalibrationRow | None:
+        """A new place that is still waiting."""
+        owned_or_404(self._db.get(QuestRow, quest_id), user.id)
+        return self._db.scalar(
+            select(CalibrationRow)
+            .where(
+                CalibrationRow.quest_id == quest_id,
+                CalibrationRow.active_from > self._now(),
+            )
             .order_by(CalibrationRow.created_at.desc())
             .limit(1)
         )
@@ -143,6 +170,7 @@ class PhotoService:
                 raise NotCalibrated()
             if place is None:
                 raise NoPosition()
+            _must_be_sure(place)
             far = too_far(Place(calibration.latitude, calibration.longitude), place)
         photo_key = self._save("checks", user, raw)
         row = VerificationRow(
@@ -192,13 +220,30 @@ class PhotoService:
         return row
 
     def _save(self, folder: Literal["checks", "places"], user: User, raw: bytes) -> str:
-        try:
-            photo = clean_photo(raw)
-        except BadPhoto as error:
-            raise UnreadablePhoto(str(error)) from error
-        key = storage_key(folder, user.id)
-        self._storage.save(key, photo)
-        return key
+        return save_photo(self._storage, folder, user.id, raw)
+
+
+def _must_be_sure(place: Place) -> None:
+    if place.accuracy_m > RADIUS_M:
+        raise NotSureEnough(
+            f"Your phone only knows its place to within {place.accuracy_m:.0f} m. "
+            "Move closer to a window or step outside, and try again"
+        )
+
+
+def save_photo(
+    storage: FileStorage,
+    folder: Literal["checks", "places"],
+    user_id: UUID,
+    raw: bytes,
+) -> str:
+    try:
+        photo = clean_photo(raw)
+    except BadPhoto as error:
+        raise UnreadablePhoto(str(error)) from error
+    key = storage_key(folder, user_id)
+    storage.save(key, photo)
+    return key
 
 
 def to_challenge(row: ChallengeRow) -> Challenge:

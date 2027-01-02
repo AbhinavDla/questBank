@@ -74,3 +74,16 @@ test("a photo that's still being checked survives a reload", async () => {
   const again = { timeout: 3000 };
   expect(await screen.findByRole("button", { name: "Get my code" }, again)).toBeVisible();
 });
+
+test("a new place waits a day, and says so", async () => {
+  server.use(
+    http.get("*/quests/q/calibration", () =>
+      HttpResponse.json({
+        calibrated_at: "2027-01-01T12:00:00Z",
+        next_from: "2027-01-08T12:00:00Z",
+      }),
+    ),
+  );
+  show(screenUnderTest);
+  expect(await screen.findByText(/Your new place counts from Friday/)).toBeVisible();
+});

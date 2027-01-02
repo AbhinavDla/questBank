@@ -1248,8 +1248,9 @@
         "tags": [
           "quests"
         ],
-        "summary": "Start Timer",
-        "operationId": "start_timer_occurrences__occurrence_id__timer_post",
+        "summary": "Keep Timing",
+        "description": "Starts the timer. Then every 15 seconds: \"I'm still here\".",
+        "operationId": "keep_timing_occurrences__occurrence_id__timer_post",
         "parameters": [
           {
             "name": "occurrence_id",
@@ -2668,6 +2669,75 @@
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/occurrences/{occurrence_id}/timer/photo": {
+      "post": {
+        "tags": [
+          "verification"
+        ],
+        "summary": "Answer Photo",
+        "operationId": "answer_photo_occurrences__occurrence_id__timer_photo_post",
+        "parameters": [
+          {
+            "name": "occurrence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Occurrence Id"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_answer_photo_occurrences__occurrence_id__timer_photo_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimerOut"
+                }
               }
             }
           },
@@ -5819,6 +5889,21 @@
         ],
         "title": "AuthOptionsOut"
       },
+      "Body_answer_photo_occurrences__occurrence_id__timer_photo_post": {
+        "properties": {
+          "photo": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "Photo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "photo"
+        ],
+        "title": "Body_answer_photo_occurrences__occurrence_id__timer_photo_post"
+      },
       "Body_calibrate_quests__quest_id__calibration_post": {
         "properties": {
           "photo": {
@@ -5838,6 +5923,12 @@
             "maximum": 180.0,
             "minimum": -180.0,
             "title": "Longitude"
+          },
+          "accuracy": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Accuracy",
+            "default": 0
           }
         },
         "type": "object",
@@ -5891,6 +5982,12 @@
               }
             ],
             "title": "Longitude"
+          },
+          "accuracy": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Accuracy",
+            "default": 0
           }
         },
         "type": "object",
@@ -5975,6 +6072,18 @@
               }
             ],
             "title": "Calibrated At"
+          },
+          "next_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next From"
           }
         },
         "type": "object",
@@ -6325,6 +6434,10 @@
             "type": "integer",
             "title": "Due"
           },
+          "unlocked_early": {
+            "type": "boolean",
+            "title": "Unlocked Early"
+          },
           "titles": {
             "anyOf": [
               {
@@ -6346,6 +6459,7 @@
           "local_date",
           "done",
           "due",
+          "unlocked_early",
           "titles"
         ],
         "title": "FeedLineOut"
@@ -7403,6 +7517,11 @@
             "type": "object",
             "title": "Weights",
             "default": {}
+          },
+          "honor_ok": {
+            "type": "boolean",
+            "title": "Honor Ok",
+            "default": false
           }
         },
         "type": "object",
@@ -7938,6 +8057,10 @@
           },
           "stats": {
             "$ref": "#/components/schemas/StatsOut"
+          },
+          "days_without_log": {
+            "type": "integer",
+            "title": "Days Without Log"
           }
         },
         "type": "object",
@@ -7949,7 +8072,8 @@
           "target_count",
           "days_of_week",
           "archived_at",
-          "stats"
+          "stats",
+          "days_without_log"
         ],
         "title": "QuestDetailOut"
       },
@@ -8731,10 +8855,9 @@
       },
       "TimerOut": {
         "properties": {
-          "started_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Started At"
+          "counted_seconds": {
+            "type": "integer",
+            "title": "Counted Seconds"
           },
           "minutes": {
             "type": "integer",
@@ -8743,13 +8866,25 @@
           "minutes_with_makeup": {
             "type": "integer",
             "title": "Minutes With Makeup"
+          },
+          "photo_in_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo In Seconds"
           }
         },
         "type": "object",
         "required": [
-          "started_at",
+          "counted_seconds",
           "minutes",
-          "minutes_with_makeup"
+          "minutes_with_makeup",
+          "photo_in_seconds"
         ],
         "title": "TimerOut"
       },

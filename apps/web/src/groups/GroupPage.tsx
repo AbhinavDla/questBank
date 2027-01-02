@@ -83,7 +83,12 @@ function Feed({ id }: { id: string }) {
     <>
       <h2>Lately</h2>
       <ul className="grid gap-2">
-        {feed.data.map(({ display_name, local_date, done, due, titles }) => (
+        {feed.data.map(({ display_name, local_date, done, due, unlocked_early, titles }) =>
+          unlocked_early ? (
+          <li key={local_date + display_name + "unlock"}>
+            {display_name} unlocked a pledge early on {shortDate(local_date)}
+          </li>
+          ) : (
           <li key={local_date + display_name}>
             {display_name} did {done} of {due} on {shortDate(local_date)}
             {titles?.length ? `: ${titles.join(", ")}` : ""}

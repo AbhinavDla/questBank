@@ -88,7 +88,9 @@ def test_the_limit_comes_in_the_morning(world: World) -> None:
     world.user.practice_week_ends_on = None
     world.quest("Meditate")
     first = world.time.date()
-    week = PledgeTerms(Money(0), first, first + timedelta(days=6), screen_time=True)
+    week = PledgeTerms(
+        Money(0), first, first + timedelta(days=6), screen_time=True, honor_ok=True
+    )
     world.pledges.lock(world.user, week, "screen-only")
     world.go_to(1, 4)
     world.settle()

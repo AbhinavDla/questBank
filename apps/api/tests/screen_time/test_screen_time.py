@@ -46,7 +46,7 @@ class Player(World):
         self.screen = ScreenTimeService(db, self.now)
         today = self.time.date()
         terms = PledgeTerms(
-            Money(0), today, today + timedelta(days=6), screen_time=True
+            Money(0), today, today + timedelta(days=6), screen_time=True, honor_ok=True
         )
         self.row = self.pledges.lock(self.user, terms, "screen")
 

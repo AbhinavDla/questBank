@@ -1,16 +1,8 @@
-from datetime import UTC, datetime, timedelta
-
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from questbank.events import EventBus
-from questbank.identity.repository import UserRepository
-from questbank.quests.check_in import CheckInService, CheckRejected, NotToday
-from questbank.quests.repository import QuestRepository
-from questbank.quests.service import QuestService
-from questbank.verification.domain import verifiers
 from questbank.verification.models import VerificationRow
 
 EVERY_DAY = [*range(1, 8)]
@@ -62,29 +54,3 @@ def test_who_may_check_in(
     assert bob.post(path, json=body).status_code == 404
     bob.post("/auth/logout")
     assert bob.post(path, json=body).status_code == 401
-
-
-def test_the_server_measures_the_timer(alice: TestClient, session: Session) -> None:
-    alice.post("/quests", json={"title": "Guitar 30 min", "days_of_week": EVERY_DAY})
-    user = UserRepository(session).get_by_email("alice@example.com")
-    assert user is not None
-    started = datetime(2027, 1, 7, 20, tzinfo=UTC)
-
-    def at(minutes: int) -> CheckInService:
-        return CheckInService(
-            session,
-            verifiers,
-            EventBus(),
-            lambda: started + timedelta(minutes=minutes),
-        )
-
-    quests = QuestService(session, QuestRepository(session), lambda: started)
-    [(row, _)] = quests.today(user)[1]
-    with pytest.raises(CheckRejected, match="Start the timer first"):
-        at(0).finish_timer(user, row.id)
-    assert at(0).start_timer(user, row.id) == (started, 30, 30)
-    with pytest.raises(CheckRejected, match="18 min to go"):
-        at(12).finish_timer(user, row.id)
-    with pytest.raises(NotToday):  # finished after midnight
-        at(60 * 24).finish_timer(user, row.id)
-    assert at(31).finish_timer(user, row.id).status == "completed"

@@ -28,6 +28,7 @@ class PledgeIn(BaseModel):
     ends_on: date
     quest_ids: frozenset[UUID] | None = Field(default=None, min_length=1)
     weights: dict[UUID, Weight] = {}  # quests not named here weigh 1
+    honor_ok: bool = False  # "I understand this quest is on the honor system"
 
     def terms(self) -> PledgeTerms:
         return PledgeTerms(
@@ -37,6 +38,7 @@ class PledgeIn(BaseModel):
             self.quest_ids,
             self.weights,
             self.screen_time_enabled,
+            self.honor_ok,
         )
 
 

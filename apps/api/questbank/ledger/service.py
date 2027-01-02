@@ -19,6 +19,7 @@ from questbank.ownership import owned_or_404
 from questbank.quests.domain import Quest, local_day
 from questbank.quests.models import OccurrenceRow
 from questbank.quests.repository import QuestRepository
+from questbank.quests.task_types import VerificationMethod
 
 
 class ActivePledgeExists(Conflict):
@@ -47,6 +48,14 @@ class BadPledge(AppError):
     code = "bad_pledge"
 
 
+class HonorNotAccepted(AppError):
+    """Nobody can check these tasks, so the person has to know what they agree to."""
+
+    status_code = 422
+    code = "honor_not_accepted"
+    message = "Some of these quests are on the honor system. Tick the box to go on"
+
+
 class NothingScheduled(AppError):
     status_code = 422
     code = "no_occurrences_in_period"
@@ -68,6 +77,7 @@ class PledgeTerms:
     quest_ids: frozenset[UUID] | None = None  # None means all active quests
     weights: Mapping[UUID, int] = field(default_factory=dict)
     screen_time: bool = False
+    honor_ok: bool = False
 
     def weight(self, quest_id: UUID) -> int:
         return self.weights.get(quest_id, 1)
@@ -104,6 +114,10 @@ class PledgeService:
         if user.in_practice_week(local_day(self._now(), user.timezone)):
             raise PracticeWeek()
         plan = self.preview(user, terms)
+        if not terms.honor_ok and any(
+            p.quest.verification_method == VerificationMethod.HONOR for p in plan
+        ):
+            raise HonorNotAccepted()
         rollover = self._rollover_for(user, terms)
         pledge = self._save_pledge(user, terms, key, rollover)
         try:

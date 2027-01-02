@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useScreenOn } from "../camera/useScreenOn";
 import type { Recipe } from "./CookingHelper";
 
 export function CookMode(props: {
@@ -45,22 +45,3 @@ export function CookMode(props: {
 
 const cooked = () =>
   document.getElementById("check-in")?.scrollIntoView({ behavior: "smooth" });
-
-/** Floury hands can't wake a phone. Not every browser can do this. */
-function useScreenOn() {
-  useEffect(() => {
-    let lock: WakeLockSentinel | undefined;
-    let closed = false;
-    navigator.wakeLock?.request("screen").then(
-      (given) => {
-        if (closed) void given.release();
-        else lock = given;
-      },
-      () => {}, // a low battery can refuse it, and that's fine
-    );
-    return () => {
-      closed = true;
-      void lock?.release();
-    };
-  }, []);
-}

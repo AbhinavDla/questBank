@@ -8,14 +8,16 @@ from itertools import groupby
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import case, select
+from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from questbank.cache import Cache
+from questbank.helpers.gym.models import SetRow, WorkoutRow
 from questbank.identity.domain import User
 from questbank.identity.repository import UserRepository
 from questbank.quests.domain import local_day, percent
 from questbank.quests.models import MakeupRow, OccurrenceRow, QuestRow
+from questbank.quests.task_types import TaskType
 
 COUNTS = {"completed", "recovered"}
 SKIPPED = {"pending", "frozen", "excused"}
@@ -112,6 +114,26 @@ def history(
     if quest_id is not None:
         stmt = stmt.where(QuestRow.id == quest_id)
     return [Day(*row) for row in db.execute(stmt)]
+
+
+def days_without_log(db: Session, quest_id: UUID, today: date) -> int:
+    """Past gym days that were proven with a photo, but with no set written down."""
+    logged = select(WorkoutRow.occurrence_id).where(
+        WorkoutRow.id.in_(select(SetRow.workout_id))
+    )
+    stmt = (
+        select(func.count())
+        .select_from(OccurrenceRow)
+        .join(OccurrenceRow.quest)
+        .where(
+            QuestRow.id == quest_id,
+            QuestRow.task_type == TaskType.GYM,
+            OccurrenceRow.status == "completed",
+            OccurrenceRow.local_date < today,
+            OccurrenceRow.id.not_in(logged),
+        )
+    )
+    return db.scalar(stmt) or 0
 
 
 def day_by_day(days: Iterable[Day]) -> list[tuple[date, str]]:

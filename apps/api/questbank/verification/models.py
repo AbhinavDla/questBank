@@ -41,18 +41,22 @@ class VerificationRow(Base):
 
 
 class TimerRunRow(Base):
-    """When a timer began, by our clock. Starting again replaces it."""
+    """How long a timer has run, by our clock. The rules are in timer.py."""
 
     __tablename__ = "timer_runs"
 
     occurrence_id: Mapped[UUID] = mapped_column(
         ForeignKey("quest_occurrences.id", ondelete="CASCADE"), primary_key=True
     )
-    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    counted_seconds: Mapped[int]
+    photo_moments: Mapped[list[int]] = mapped_column(JSONB)
+    photos_taken: Mapped[int]
+    photo_due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class CalibrationRow(Base):
-    """What your place looks like, and where it is. The newest one counts."""
+    """What your place looks like, and where it is. The newest active one counts."""
 
     __tablename__ = "calibrations"
     __table_args__ = (Index("ix_calibrations_newest", "quest_id", "created_at"),)
@@ -62,6 +66,9 @@ class CalibrationRow(Base):
     photo_key: Mapped[str] = mapped_column(Text)
     latitude: Mapped[float]
     longitude: Mapped[float]
+    # The first one works at once. A new one waits a day, so that nobody moves
+    # their "gym" to the sofa on the evening they don't feel like going.
+    active_from: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.clock_timestamp()
     )

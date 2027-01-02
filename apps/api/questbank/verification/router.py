@@ -16,7 +16,7 @@ from questbank.identity.service import utc_now
 from questbank.ownership import owned_or_404
 from questbank.quests.models import OccurrenceRow
 from questbank.quests.router import CheckIn, Service, card
-from questbank.quests.schemas import OccurrenceOut
+from questbank.quests.schemas import OccurrenceOut, TimerOut
 from questbank.rate_limit import RateLimiter
 from questbank.settings import get_settings
 from questbank.verification.appeals import appeal
@@ -24,7 +24,7 @@ from questbank.verification.leetcode import LeetCodeClient, get_leetcode
 from questbank.verification.leetcode_check import verify_now
 from questbank.verification.models import VerificationRow
 from questbank.verification.photo import MAX_BYTES, Place
-from questbank.verification.photo_service import PhotoService
+from questbank.verification.photo_service import PhotoService, save_photo
 from questbank.verification.schemas import (
     AppealOut,
     CalibrationOut,
@@ -53,13 +53,15 @@ def get_photo_service(
 
 
 Photos = Annotated[PhotoService, Depends(get_photo_service)]
+Accuracy = Annotated[float, Form(ge=0)]
 
 
 def place(
     latitude: Annotated[float, Form(ge=-90, le=90)],
     longitude: Annotated[float, Form(ge=-180, le=180)],
+    accuracy: Accuracy = 0,
 ) -> Place:
-    return Place(latitude, longitude)
+    return Place(latitude, longitude, accuracy)
 
 
 def photo_bytes(photo: Annotated[UploadFile, File()]) -> bytes:
@@ -70,11 +72,12 @@ def photo_bytes(photo: Annotated[UploadFile, File()]) -> bytes:
 def maybe_place(
     latitude: Annotated[float | None, Form(ge=-90, le=90)] = None,
     longitude: Annotated[float | None, Form(ge=-180, le=180)] = None,
+    accuracy: Accuracy = 0,
 ) -> Place | None:
     """A meal photo has no place, and then we don't ask for one."""
     if latitude is None or longitude is None:
         return None
-    return Place(latitude, longitude)
+    return Place(latitude, longitude, accuracy)
 
 
 Here = Annotated[Place, Depends(place)]
@@ -86,16 +89,26 @@ Photo = Annotated[bytes, Depends(photo_bytes)]
 def get_calibration(
     quest_id: UUID, user: CurrentUser, photos: Photos
 ) -> CalibrationOut:
-    row = photos.calibration(user, quest_id)
-    return CalibrationOut(calibrated_at=row.created_at if row else None)
+    return _calibration(photos, user, quest_id)
 
 
 @router.post("/quests/{quest_id}/calibration", status_code=status.HTTP_201_CREATED)
 def calibrate(
     quest_id: UUID, user: CurrentUser, photos: Photos, photo: Photo, here: Here
 ) -> CalibrationOut:
-    row = photos.calibrate(user, quest_id, photo, here)
-    return CalibrationOut(calibrated_at=row.created_at)
+    photos.calibrate(user, quest_id, photo, here)
+    return _calibration(photos, user, quest_id)
+
+
+def _calibration(photos: PhotoService, user: User, quest_id: UUID) -> CalibrationOut:
+    now, later = (
+        photos.calibration(user, quest_id),
+        photos.next_calibration(user, quest_id),
+    )
+    return CalibrationOut(
+        calibrated_at=now.created_at if now else None,
+        next_from=later.active_from if later else None,
+    )
 
 
 @router.post("/verifications/challenges", status_code=status.HTTP_201_CREATED)
@@ -188,6 +201,20 @@ def _out(row: VerificationRow) -> VerificationOut:
         has_photo=row.photo_key is not None,
         can_appeal=row.can_appeal,
     )
+
+
+@router.post("/occurrences/{occurrence_id}/timer/photo")
+def answer_photo(
+    occurrence_id: UUID,
+    user: CurrentUser,
+    check_in: CheckIn,
+    storage: Storage,
+    photo: Photo,
+) -> TimerOut:
+    timing = check_in.answer_photo(
+        user, occurrence_id, lambda: save_photo(storage, "checks", user.id, photo)
+    )
+    return TimerOut.build(timing, utc_now())
 
 
 @router.post("/verifications/{verification_id}/appeal")

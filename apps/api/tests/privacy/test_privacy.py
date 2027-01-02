@@ -58,6 +58,7 @@ def live_a_little(client: TestClient, db: Session) -> None:
         starts_on=str(TODAY),
         ends_on=str(ends),
         quest_ids=[reading["id"]],
+        honor_ok=True,
     )
     cards = client.get("/today").json()["occurrences"]
     diary = next(c["id"] for c in cards if c["quest_id"] == reading["id"])

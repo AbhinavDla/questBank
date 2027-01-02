@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict
 
 class CalibrationOut(BaseModel):
     calibrated_at: datetime | None  # None: not done yet
+    next_from: datetime | None = None  # a new place is waiting for its day to pass
 
 
 class ChallengeIn(BaseModel):

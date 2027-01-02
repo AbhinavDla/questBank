@@ -19,6 +19,7 @@ from questbank.quests.schemas import (
     HonorIn,
     NoteIn,
     OccurrenceOut,
+    OrderIn,
     ProgressOut,
     QuestDetailOut,
     QuestIn,
@@ -74,6 +75,12 @@ def list_quests(
 ) -> Page[QuestOut]:
     rows = QuestRepository(db).page(user.id, include_archived, query)
     return Page[QuestOut].build(rows, query, QuestOut.model_validate)
+
+
+@router.put("/quests/order", status_code=status.HTTP_204_NO_CONTENT)
+def order_quests(body: OrderIn, user: CurrentUser, service: Service) -> None:
+    """The whole list each time, so doing it twice changes nothing."""
+    service.reorder(user, body.quest_ids)
 
 
 @router.get("/task-types/detect")

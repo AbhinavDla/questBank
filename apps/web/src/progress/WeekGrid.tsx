@@ -3,7 +3,7 @@ import type { components } from "../api/schema";
 type Task = components["schemas"]["CalendarOut"];
 
 // A word for every state, so colour is never the only signal.
-const LOOKS: Record<string, [string, string]> = {
+export const LOOKS: Record<string, [string, string]> = {
   completed: ["Done", "text-brand"],
   recovered: ["Made up", "text-brand"],
   missed: ["Missed", "text-bad"],

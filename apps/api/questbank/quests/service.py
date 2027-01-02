@@ -94,6 +94,10 @@ class QuestService:
         self._db.commit()
         return row
 
+    def reorder(self, user: User, quest_ids: list[UUID]) -> None:
+        self._quests.set_order(user.id, quest_ids)
+        self._db.commit()
+
     def archive(self, user: User, quest_id: UUID) -> QuestRow:
         row = self.get(user, quest_id)
         if self._quests.has_money_on_it(row.id):

@@ -1,0 +1,79 @@
+/* Every colour of every theme. Components only know the names, like "ink" and "brand".
+   light-dark(a, b) takes a in light mode and b in dark mode. The mode is the
+   "color-scheme" of the page, so one line switches all of them.
+   themes.test.ts reads this file and measures the contrast of every pair. */
+
+[data-theme="default"] {
+  --color-ink: light-dark(#17211d, #e9eeeb);
+  --color-muted: light-dark(#5a6761, #a3b0aa);
+  --color-page: light-dark(#f5f7f6, #101613);
+  --color-card: light-dark(#ffffff, #19211d);
+  --color-line: light-dark(#d5dcd8, #33403a);
+  --color-brand: light-dark(#0f6b4f, #5cc79f);
+  --color-onbrand: light-dark(#ffffff, #08130e);
+  --color-risk: light-dark(#97540a, #e6a555);
+  --color-locked: light-dark(#3b6ea8, #7fb0e6);
+  --color-bad: light-dark(#b3261e, #ff9a92);
+}
+
+[data-theme="midnight"] {
+  --color-ink: light-dark(#161b2e, #e6e9f5);
+  --color-muted: light-dark(#565e78, #a2aac4);
+  --color-page: light-dark(#f3f5fb, #0b0f1d);
+  --color-card: light-dark(#ffffff, #151b2e);
+  --color-line: light-dark(#d3d8e8, #2f3855);
+  --color-brand: light-dark(#3348b0, #93a6ff);
+  --color-onbrand: light-dark(#ffffff, #0a0f24);
+  --color-risk: light-dark(#8f5208, #e9ab5c);
+  --color-locked: light-dark(#4a6a95, #86a9d8);
+  --color-bad: light-dark(#b0243a, #ff97a4);
+}
+
+[data-theme="forest"] {
+  --color-ink: light-dark(#1d2415, #ebeede);
+  --color-muted: light-dark(#5b6549, #aeb89a);
+  --color-page: light-dark(#f4f5ec, #12170c);
+  --color-card: light-dark(#fffffa, #1c2314);
+  --color-line: light-dark(#d8dcc6, #3a4530);
+  --color-brand: light-dark(#46641a, #a9cf6b);
+  --color-onbrand: light-dark(#ffffff, #121a06);
+  --color-risk: light-dark(#925006, #e8a851);
+  --color-locked: light-dark(#37708a, #7fb8d0);
+  --color-bad: light-dark(#ad2d1c, #ff9f8c);
+}
+
+[data-theme="sunset"] {
+  --color-ink: light-dark(#2b1a1f, #f6e9e8);
+  --color-muted: light-dark(#74575a, #c6a8a7);
+  --color-page: light-dark(#fdf5f1, #1b1012);
+  --color-card: light-dark(#ffffff, #271819);
+  --color-line: light-dark(#ecd6cf, #4b3233);
+  --color-brand: light-dark(#a83a24, #ff9f7d);
+  --color-onbrand: light-dark(#ffffff, #2a0e05);
+  --color-risk: light-dark(#8a5300, #edb04e);
+  --color-locked: light-dark(#6a5aa5, #b3a4ee);
+  --color-bad: light-dark(#a3164a, #ff93b4);
+}
+
+[data-theme="contrast"] {
+  --color-ink: light-dark(#000000, #ffffff);
+  --color-muted: light-dark(#333333, #d6d6d6);
+  --color-page: light-dark(#ffffff, #000000);
+  --color-card: light-dark(#ffffff, #000000);
+  --color-line: light-dark(#000000, #ffffff);
+  --color-brand: light-dark(#00347a, #8fc7ff);
+  --color-onbrand: light-dark(#ffffff, #000000);
+  --color-risk: light-dark(#5f3300, #ffd08a);
+  --color-locked: light-dark(#1d3f7a, #a9ccff);
+  --color-bad: light-dark(#86000f, #ffb8b3);
+}
+
+:root {
+  color-scheme: light dark; /* follow the phone */
+}
+:root[data-mode="light"] {
+  color-scheme: light;
+}
+:root[data-mode="dark"] {
+  color-scheme: dark;
+}

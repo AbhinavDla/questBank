@@ -2,7 +2,7 @@ from collections.abc import Iterable, Sequence
 from datetime import date
 from uuid import UUID, uuid4
 
-from sqlalchemy import delete, exists, or_, select
+from sqlalchemy import delete, exists, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, selectinload
 
@@ -17,7 +17,11 @@ class QuestRepository:
         self._session = session
 
     def add(self, quest: Quest) -> QuestRow:
+        last = select(func.max(QuestRow.position)).where(
+            QuestRow.user_id == quest.user_id
+        )
         row = QuestRow(
+            position=self._session.scalar(last) or 0,  # at the end of Today
             id=quest.id,
             user_id=quest.user_id,
             title=quest.title,
@@ -70,7 +74,7 @@ class QuestRepository:
             .join(QuestRow)
             .where(QuestRow.user_id == user_id, OccurrenceRow.local_date == day)
             .options(selectinload(OccurrenceRow.quest))
-            .order_by(QuestRow.created_at, QuestRow.id)
+            .order_by(QuestRow.position, QuestRow.created_at, QuestRow.id)
         )
         return self._session.scalars(stmt).all()
 
@@ -81,7 +85,7 @@ class QuestRepository:
             .join(QuestRow)
             .where(QuestRow.user_id == user_id, MakeupRow.due_date == day)
             .options(selectinload(MakeupRow.missed).selectinload(OccurrenceRow.quest))
-            .order_by(QuestRow.created_at, QuestRow.id)
+            .order_by(QuestRow.position, QuestRow.created_at, QuestRow.id)
         )
         return self._session.scalars(stmt).all()
 
@@ -109,6 +113,15 @@ class QuestRepository:
             stmt = stmt.where(QuestRow.archived_at.is_(None))
         stmt = query.apply(stmt, QuestRow.created_at, QuestRow.id)
         return self._session.scalars(stmt).all()
+
+    def set_order(self, user_id: UUID, quest_ids: Sequence[UUID]) -> None:
+        """Somebody else's quest in the list simply matches no row."""
+        for position, quest_id in enumerate(quest_ids):
+            self._session.execute(
+                update(QuestRow)
+                .where(QuestRow.id == quest_id, QuestRow.user_id == user_id)
+                .values(position=position)
+            )
 
     def has_money_on_it(self, quest_id: UUID) -> bool:
         """A share that is still locked, or on hold for a makeup."""

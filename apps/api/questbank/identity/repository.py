@@ -43,6 +43,9 @@ class UserRepository:
         row.practice_week_ends_on = user.practice_week_ends_on
         row.leetcode_username = user.leetcode_username
         row.remind_at = user.remind_at
+        row.theme_preset = user.theme_preset
+        row.theme_mode = user.theme_mode
+        row.density = user.density
         row.money_stake_enabled = user.money_stake_enabled
         row.screen_time_stake_enabled = user.screen_time_stake_enabled
         self._session.flush()
@@ -124,6 +127,7 @@ def _to_row(user: User) -> UserRow:
         diet_prefs=user.diet_prefs,
         theme_preset=user.theme_preset,
         theme_mode=user.theme_mode,
+        density=user.density,
         created_at=user.created_at,
     )
 
@@ -149,5 +153,6 @@ def _to_domain(row: UserRow) -> User:
         diet_prefs=list(row.diet_prefs),
         theme_preset=row.theme_preset,
         theme_mode=row.theme_mode,
+        density=row.density,
         created_at=row.created_at,
     )

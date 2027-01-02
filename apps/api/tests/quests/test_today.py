@@ -91,3 +91,21 @@ def test_progress_counts_what_is_due(alice: TestClient) -> None:
     alice.post("/quests", json={"title": "Gym", "days_of_week": [*range(1, 8)]})
     progress = alice.get("/today").json()["progress"]
     assert progress == {"done": 0, "total": 1, "percent": 0}
+
+
+def test_my_own_order(alice: TestClient, bob: TestClient) -> None:
+    ids = {}
+    for title in ("Meditate", "Read", "Stretch"):
+        body = {"title": title, "days_of_week": [*range(1, 8)]}
+        ids[title] = alice.post("/quests", json=body).json()["id"]
+
+    def titles() -> list[str]:
+        return [o["title"] for o in alice.get("/today").json()["occurrences"]]
+
+    assert titles() == ["Meditate", "Read", "Stretch"]
+    wanted = {"quest_ids": [ids["Stretch"], ids["Meditate"], ids["Read"]]}
+    assert alice.put("/quests/order", json=wanted).status_code == 204
+    assert titles() == ["Stretch", "Meditate", "Read"]
+    # Bob can send Alice's IDs, and nothing happens
+    bob.put("/quests/order", json={"quest_ids": [ids["Read"]]})
+    assert titles() == ["Stretch", "Meditate", "Read"]

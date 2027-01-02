@@ -25,6 +25,7 @@ class User:
     remind_at: time = time(20)
     theme_preset: str = "default"
     theme_mode: str = "system"
+    density: str = "comfortable"
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
     @property

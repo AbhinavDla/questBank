@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import type { Occurrence } from "../api/client";
 import { HonorCheckIn } from "../checkin/HonorCheckIn";
@@ -7,10 +8,12 @@ import { MakeupLine } from "./MakeupLine";
 import { PracticeWeek } from "./PracticeWeek";
 import { ProgressRing } from "./ProgressRing";
 import { ScreenTime } from "./ScreenTime";
+import { Sorting } from "./Sorting";
 import { useToday } from "./useToday";
 
 export function TodayPage() {
   const today = useToday();
+  const [sorting, setSorting] = useState(false);
 
   if (today.isPending) return <TodaySkeleton />;
   if (today.isError) {
@@ -27,7 +30,10 @@ export function TodayPage() {
       <section>
         <PracticeWeek />
         <h1>Nothing due today</h1>
-        <Link to="/quests/new">Create a quest</Link>
+        <p className="flex flex-wrap gap-x-6">
+          <Link to="/quests/new">Create a quest</Link>
+          <Link to="/week">This week</Link>
+        </p>
       </section>
     );
   }
@@ -44,11 +50,25 @@ export function TodayPage() {
         </div>
         <ProgressRing percent={progress.percent} />
       </header>
-      <ul className="grid gap-3">
-        {occurrences.map((o) => (
-          <QuestCard key={o.id} occurrence={o} />
-        ))}
-      </ul>
+      {sorting ? (
+        <Sorting occurrences={occurrences} onDone={() => setSorting(false)} />
+      ) : (
+        <>
+          <ul className="grid gap-3">
+            {occurrences.map((o) => (
+              <QuestCard key={o.id} occurrence={o} />
+            ))}
+          </ul>
+          <p className="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <Link to="/week">This week</Link>
+            {occurrences.length > 1 && (
+              <button className="plain px-0" onClick={() => setSorting(true)}>
+                Change the order
+              </button>
+            )}
+          </p>
+        </>
+      )}
     </section>
   );
 }

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { NavLink, Outlet } from "react-router";
 import { useMe } from "./auth/useMe";
+import { useAccountLook } from "./theme/useTheme";
 
 const LINKS = [
   ["/today", "Today"],
@@ -12,6 +13,7 @@ const LINKS = [
 
 /** The frame around every screen: content on top, navigation in thumb reach. */
 export function Layout() {
+  useAccountLook();
   const money = useMe().data?.money_stake_enabled ?? true;
   const links = LINKS.filter(([to]) => money || to !== "/money");
   return (

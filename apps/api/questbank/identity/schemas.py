@@ -79,6 +79,11 @@ class ProfilePatch(BaseModel):
     money_stake_enabled: bool | None = None
     hardcore_mode: bool | None = None
     screen_time_stake_enabled: bool | None = None
+    theme_preset: (
+        Literal["default", "midnight", "forest", "sunset", "contrast"] | None
+    ) = None
+    theme_mode: Literal["system", "light", "dark"] | None = None
+    density: Literal["comfortable", "compact"] | None = None
 
 
 class UserOut(BaseModel):
@@ -97,5 +102,8 @@ class UserOut(BaseModel):
     money_stake_enabled: bool
     hardcore_mode: bool
     screen_time_stake_enabled: bool
+    theme_preset: str
+    theme_mode: str
+    density: str
     ai_enabled: bool = Field(default_factory=lambda: get_settings().ai_enabled)
     created_at: datetime

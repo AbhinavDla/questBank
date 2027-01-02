@@ -39,6 +39,8 @@ class QuestRow(Base):
     days_of_week: Mapped[list[int]] = mapped_column(ARRAY(SmallInteger))
     verification_method: Mapped[str] = mapped_column(Text)
     target_count: Mapped[int | None] = mapped_column(SmallInteger)
+    # The user's own order on Today. Everything starts at 0: oldest first
+    position: Mapped[int] = mapped_column(SmallInteger, server_default="0")
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()

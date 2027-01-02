@@ -17,11 +17,16 @@ import { ImportPage } from "./quests/ImportPage";
 import { EditQuestPage, NewQuestPage, QuestsPage } from "./quests/QuestsPage";
 import { OccurrencePage } from "./today/OccurrencePage";
 import { TodayPage } from "./today/TodayPage";
+import { AppearancePage } from "./theme/AppearancePage";
 import { UpdateBar } from "./UpdateBar";
 
 // Loaded when somebody opens it, so the first screen stays small.
 const ProgressPage = lazy(() =>
   import("./progress/ProgressPage").then((m) => ({ default: m.ProgressPage })),
+);
+
+const WeekPage = lazy(() =>
+  import("./progress/WeekPage").then((m) => ({ default: m.WeekPage })),
 );
 
 const WorkoutsPage = lazy(() =>
@@ -59,12 +64,14 @@ export default function App() {
               <Route path="/quests/import" element={<ImportPage />} />
               <Route path="/quests/:id" element={<EditQuestPage />} />
               <Route path="/money" element={<MoneyPage />} />
+              <Route path="/week" element={<WeekPage />} />
               <Route path="/progress" element={<ProgressPage />} />
               <Route path="/applications" element={<ApplicationsPage />} />
               <Route path="/groups" element={<GroupsPage />} />
               <Route path="/groups/:id" element={<GroupPage />} />
               <Route path="/join/:code" element={<JoinPage />} />
               <Route path="/workouts" element={<WorkoutsPage />} />
+              <Route path="/appearance" element={<AppearancePage />} />
               <Route path="/profile" element={<ProfilePage />} />
             </Route>
           </Route>

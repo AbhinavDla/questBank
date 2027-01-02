@@ -35,6 +35,10 @@ class QuestPatch(BaseModel):
     target_count: Target | None = None
 
 
+class OrderIn(BaseModel):
+    quest_ids: list[UUID] = Field(max_length=100)
+
+
 class QuestOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

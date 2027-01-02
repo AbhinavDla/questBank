@@ -46,6 +46,7 @@ class UserRow(Base):
     remind_at: Mapped[time] = mapped_column(server_default="20:00")
     theme_preset: Mapped[str] = mapped_column(Text, server_default="default")
     theme_mode: Mapped[str] = mapped_column(Text, server_default="system")
+    density: Mapped[str] = mapped_column(Text, server_default="comfortable")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

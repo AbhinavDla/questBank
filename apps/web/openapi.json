@@ -647,6 +647,59 @@
         }
       }
     },
+    "/quests/order": {
+      "put": {
+        "tags": [
+          "quests"
+        ],
+        "summary": "Order Quests",
+        "description": "The whole list each time, so doing it twice changes nothing.",
+        "operationId": "order_quests_quests_order_put",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/task-types/detect": {
       "get": {
         "tags": [
@@ -7019,6 +7072,24 @@
         ],
         "title": "OccurrenceOut"
       },
+      "OrderIn": {
+        "properties": {
+          "quest_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Quest Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quest_ids"
+        ],
+        "title": "OrderIn"
+      },
       "Page_QuestOut_": {
         "properties": {
           "items": {
@@ -7711,6 +7782,55 @@
               }
             ],
             "title": "Screen Time Stake Enabled"
+          },
+          "theme_preset": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "default",
+                  "midnight",
+                  "forest",
+                  "sunset",
+                  "contrast"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Theme Preset"
+          },
+          "theme_mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Theme Mode"
+          },
+          "density": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "comfortable",
+                  "compact"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Density"
           }
         },
         "additionalProperties": false,
@@ -8830,6 +8950,18 @@
             "type": "boolean",
             "title": "Screen Time Stake Enabled"
           },
+          "theme_preset": {
+            "type": "string",
+            "title": "Theme Preset"
+          },
+          "theme_mode": {
+            "type": "string",
+            "title": "Theme Mode"
+          },
+          "density": {
+            "type": "string",
+            "title": "Density"
+          },
           "ai_enabled": {
             "type": "boolean",
             "title": "Ai Enabled"
@@ -8857,6 +8989,9 @@
           "money_stake_enabled",
           "hardcore_mode",
           "screen_time_stake_enabled",
+          "theme_preset",
+          "theme_mode",
+          "density",
           "created_at"
         ],
         "title": "UserOut"

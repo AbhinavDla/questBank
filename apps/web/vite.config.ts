@@ -33,6 +33,7 @@ export default defineConfig({
   ],
   test: {
     environment: "jsdom",
+    css: { include: /themes\.css/ }, // or the contrast test would read an empty file
     setupFiles: "./src/test/setup.ts",
     include: ["src/**/*.test.{ts,tsx}"], // e2e/ belongs to Playwright
   },

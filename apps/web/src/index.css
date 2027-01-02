@@ -1,40 +1,25 @@
 @import "tailwindcss";
+@import "./theme/themes.css";
 
+/* Makes classes like bg-page and text-ink. The colours are in themes.css. */
 @theme {
-  --color-ink: #17211d;
-  --color-muted: #5a6761;
-  --color-page: #f5f7f6;
-  --color-card: #ffffff;
-  --color-line: #d5dcd8;
-  --color-brand: #0f6b4f;
-  --color-onbrand: #ffffff;
-  --color-risk: #97540a;
-  --color-locked: #3b6ea8;
-  --color-bad: #b3261e;
   --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
 }
-
-/* The same names, other values: components never mention dark mode. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-ink: #e9eeeb;
-    --color-muted: #a3b0aa;
-    --color-page: #101613;
-    --color-card: #19211d;
-    --color-line: #33403a;
-    --color-brand: #5cc79f;
-    --color-onbrand: #08130e;
-    --color-risk: #e6a555;
-    --color-locked: #7fb0e6;
-    --color-bad: #ff9a92;
-  }
+@theme inline reference {
+  --color-ink: var(--color-ink);
+  --color-muted: var(--color-muted);
+  --color-page: var(--color-page);
+  --color-card: var(--color-card);
+  --color-line: var(--color-line);
+  --color-brand: var(--color-brand);
+  --color-onbrand: var(--color-onbrand);
+  --color-risk: var(--color-risk);
+  --color-locked: var(--color-locked);
+  --color-bad: var(--color-bad);
 }
 
 /* Plain HTML elements look right on their own, so screens stay readable. */
 @layer base {
-  :root {
-    color-scheme: light dark;
-  }
   body {
     @apply bg-page text-ink antialiased;
   }
@@ -105,6 +90,14 @@
   dd {
     @apply text-lg font-semibold tabular-nums;
   }
+}
+
+/* Compact: less air, but a button stays 44px high, as wide as a thumb */
+[data-density="compact"] {
+  --spacing: 0.215rem;
+}
+[data-density="compact"] :is(button, input, select, summary) {
+  min-height: 2.75rem;
 }
 
 @utility card {

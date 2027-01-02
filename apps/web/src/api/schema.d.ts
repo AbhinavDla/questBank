@@ -202,6 +202,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/quests/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Order Quests
+         * @description The whole list each time, so doing it twice changes nothing.
+         */
+        put: operations["order_quests_quests_order_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/task-types/detect": {
         parameters: {
             query?: never;
@@ -2078,6 +2098,11 @@ export interface components {
             focus_note: string | null;
             makeup: components["schemas"]["MakeupOut"] | null;
         };
+        /** OrderIn */
+        OrderIn: {
+            /** Quest Ids */
+            quest_ids: string[];
+        };
         /** Page[QuestOut] */
         Page_QuestOut_: {
             /** Items */
@@ -2319,6 +2344,12 @@ export interface components {
             hardcore_mode?: boolean | null;
             /** Screen Time Stake Enabled */
             screen_time_stake_enabled?: boolean | null;
+            /** Theme Preset */
+            theme_preset?: ("default" | "midnight" | "forest" | "sunset" | "contrast") | null;
+            /** Theme Mode */
+            theme_mode?: ("system" | "light" | "dark") | null;
+            /** Density */
+            density?: ("comfortable" | "compact") | null;
         };
         /** ProgressOut */
         ProgressOut: {
@@ -2765,6 +2796,12 @@ export interface components {
             hardcore_mode: boolean;
             /** Screen Time Stake Enabled */
             screen_time_stake_enabled: boolean;
+            /** Theme Preset */
+            theme_preset: string;
+            /** Theme Mode */
+            theme_mode: string;
+            /** Density */
+            density: string;
             /** Ai Enabled */
             ai_enabled?: boolean;
             /**
@@ -3267,6 +3304,39 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["QuestOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    order_quests_quests_order_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -3,7 +3,9 @@ import { Link } from "react-router";
 import type { Occurrence } from "../api/client";
 import { HonorCheckIn } from "../checkin/HonorCheckIn";
 import { formatCents } from "../pledge/money";
-import { TASK_TYPES } from "../quests/labels";
+import { finishedPledge, PledgeResult } from "../pledge/PledgeResult";
+import { usePledges } from "../pledge/useLedger";
+import { STRENGTH, TASK_TYPES } from "../quests/labels";
 import { MakeupLine } from "./MakeupLine";
 import { PracticeWeek } from "./PracticeWeek";
 import { ProgressRing } from "./ProgressRing";
@@ -13,6 +15,7 @@ import { useToday } from "./useToday";
 
 export function TodayPage() {
   const today = useToday();
+  const finished = finishedPledge(usePledges().data);
   const [sorting, setSorting] = useState(false);
 
   if (today.isPending) return <TodaySkeleton />;
@@ -25,10 +28,15 @@ export function TodayPage() {
     );
   }
   const { occurrences, progress } = today.data;
+  const worth = (cards: Occurrence[]) =>
+    cards.reduce((sum, card) => sum + (card.share_cents ?? 0), 0);
+  const atStake = worth(occurrences.filter((o) => !isOff(o)));
+  const earned = worth(occurrences.filter((o) => o.status === "completed"));
   if (occurrences.length === 0) {
     return (
       <section>
         <PracticeWeek />
+      {finished && <PledgeResult pledge={finished} />}
         <h1>Nothing due today</h1>
         <p className="flex flex-wrap gap-x-6">
           <Link to="/quests/new">Create a quest</Link>
@@ -40,6 +48,7 @@ export function TodayPage() {
   return (
     <section>
       <PracticeWeek />
+      {finished && <PledgeResult pledge={finished} />}
       <ScreenTime />
       <header className="mb-6 flex items-center justify-between gap-4">
         <div>
@@ -47,6 +56,11 @@ export function TodayPage() {
           <p className="text-muted">
             {progress.done} of {progress.total} done
           </p>
+          {atStake > 0 && (
+            <p className="text-muted">
+              {formatCents(earned)} earned today of {formatCents(atStake)} at stake
+            </p>
+          )}
         </div>
         <ProgressRing percent={progress.percent} />
       </header>
@@ -73,9 +87,11 @@ export function TodayPage() {
   );
 }
 
+const isOff = (o: Occurrence) => ["frozen", "excused"].includes(o.status);
+
 function QuestCard({ occurrence }: { occurrence: Occurrence }) {
   const done = occurrence.status === "completed";
-  const off = ["frozen", "excused"].includes(occurrence.status);
+  const off = isOff(occurrence);
   return (
     <li className="card grid gap-3">
       <div className="flex items-center justify-between gap-4">
@@ -91,7 +107,19 @@ function QuestCard({ occurrence }: { occurrence: Occurrence }) {
           </p>
           <MakeupLine occurrence={occurrence} />
         </div>
-        {done && <span className="text-brand text-sm font-semibold">Done</span>}
+        {done && (
+          <p className="text-right text-sm">
+            <span className="text-brand font-semibold">Done</span>
+            {occurrence.completed_at && (
+              <span className="text-muted block">
+                {new Date(occurrence.completed_at).toLocaleTimeString(undefined, {
+                  timeStyle: "short",
+                })}
+                , {STRENGTH[occurrence.completed_via ?? "honor"]}
+              </span>
+            )}
+          </p>
+        )}
         {off && <span className="text-muted text-sm">Day off</span>}
       </div>
       {!done && !off && occurrence.verification_method === "honor" && (

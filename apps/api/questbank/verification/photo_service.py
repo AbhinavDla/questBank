@@ -2,7 +2,6 @@
 
 from collections.abc import Callable
 from datetime import datetime, timedelta
-from typing import Literal
 from uuid import UUID, uuid4
 
 from sqlalchemy import select, update
@@ -25,6 +24,7 @@ from questbank.verification.photo import (
     RADIUS_M,
     BadPhoto,
     Challenge,
+    Folder,
     Place,
     clean_photo,
     storage_key,
@@ -219,7 +219,7 @@ class PhotoService:
             raise CodeExpired()
         return row
 
-    def _save(self, folder: Literal["checks", "places"], user: User, raw: bytes) -> str:
+    def _save(self, folder: Folder, user: User, raw: bytes) -> str:
         return save_photo(self._storage, folder, user.id, raw)
 
 
@@ -233,7 +233,7 @@ def _must_be_sure(place: Place) -> None:
 
 def save_photo(
     storage: FileStorage,
-    folder: Literal["checks", "places"],
+    folder: Folder,
     user_id: UUID,
     raw: bytes,
 ) -> str:

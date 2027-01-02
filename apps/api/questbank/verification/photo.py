@@ -117,8 +117,12 @@ def clean_photo(raw: bytes) -> bytes:
     return out.getvalue()
 
 
-def storage_key(folder: Literal["checks", "places"], user_id: UUID) -> str:
-    """A name nobody can guess. The bucket deletes old "checks", but never "places"."""
+# The bucket deletes old "checks" by itself, and never the others
+Folder = Literal["checks", "places", "avatars"]
+
+
+def storage_key(folder: Folder, user_id: UUID) -> str:
+    """A name nobody can guess."""
     return f"{folder}/{user_id}/{uuid4()}.jpg"
 
 

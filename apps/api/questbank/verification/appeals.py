@@ -60,7 +60,7 @@ def appeal(
     assert row is not None
     if not row.can_appeal:
         raise CannotAppeal()
-    left = PER_MONTH - _used(db, user, now())
+    left = appeals_left(db, user, now())
     if left <= 0:
         raise NoAppealsLeft()
 
@@ -72,6 +72,10 @@ def appeal(
     check_in.complete(user, row.occurrence_id, VerificationMethod.PHOTO)
     db.commit()
     return left - 1
+
+
+def appeals_left(db: Session, user: User, now: datetime) -> int:
+    return max(0, PER_MONTH - _used(db, user, now))
 
 
 def _used(db: Session, user: User, now: datetime) -> int:

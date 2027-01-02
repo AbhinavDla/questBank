@@ -15,4 +15,14 @@ export const METHODS: Record<string, string> = {
   honor: "Honor",
 };
 
+/** How hard each proof is to fake. */
+export const STRENGTH: Record<string, string> = {
+  photo: "Strong",
+  leetcode: "Strong",
+  application_log: "Medium",
+  meal_photo: "Medium",
+  timer: "Medium",
+  honor: "Honor",
+};
+
 export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];

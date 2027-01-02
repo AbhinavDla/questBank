@@ -96,6 +96,15 @@ class PledgeOut(BaseModel):
     unlock: UnlockOut | None  # a request that is waiting for its time to pass
 
 
+class PledgeResultOut(BaseModel):
+    """How a pledge went, in days and tasks. The money is in PledgeOut."""
+
+    percent: int | None
+    best_streak: int
+    makeups_done: int
+    quest_ids: list[UUID]  # the ones that still exist, to start again with
+
+
 class SummaryOut(BaseModel):
     wallet: int
     locked: int

@@ -32,7 +32,7 @@ class UserRow(Base):
     password_hash: Mapped[str | None] = mapped_column(Text)
     email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     display_name: Mapped[str] = mapped_column(String(40))
-    avatar_url: Mapped[str | None] = mapped_column(Text)
+    avatar_key: Mapped[str | None] = mapped_column(Text)
     timezone: Mapped[str] = mapped_column(Text)
     units: Mapped[str] = mapped_column(Text, server_default="kg")
     week_start: Mapped[int] = mapped_column(SmallInteger, server_default="1")

@@ -12,7 +12,7 @@ class User:
     id: UUID = field(default_factory=uuid4)
     # Set once we know that this person reads this address
     email_verified_at: datetime | None = None
-    avatar_url: str | None = None
+    avatar_key: str | None = None  # the photo's name in storage
     units: str = "kg"
     week_start: int = 1
     money_stake_enabled: bool = True
@@ -27,6 +27,11 @@ class User:
     theme_mode: str = "system"
     density: str = "comfortable"
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+
+    @property
+    def avatar_url(self) -> str | None:
+        """Another photo has another address, so a browser never shows the old one."""
+        return f"/me/avatar?v={self.avatar_key[-12:-4]}" if self.avatar_key else None
 
     @property
     def has_password(self) -> bool:

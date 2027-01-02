@@ -78,6 +78,8 @@ class PrivacyService:
                 )
             )
         ]
+        if avatar := self._db.get_one(UserRow, user_id).avatar_key:
+            keys.append(avatar)
         if keys:
             enqueue(self._db, "delete_photos", {"keys": keys})
 
@@ -103,7 +105,7 @@ class PrivacyService:
         row.password_hash = None  # nobody can log in
         row.email_verified_at = None
         row.display_name = "Deleted user"
-        row.avatar_url = None
+        row.avatar_key = None
         row.leetcode_username = ""
         row.timezone = "UTC"
         row.equipment, row.diet_prefs = [], []

@@ -212,3 +212,25 @@ def test_honor_quests_need_a_yes(alice: TestClient) -> None:
     gym = alice.post("/quests", json={"title": "Gym", "days_of_week": EVERY_DAY})
     provable = {**unsaid, "quest_ids": [gym.json()["id"]]}
     assert alice.post("/pledges", json=provable, headers=headers).status_code == 201
+
+
+def test_how_it_went(alice: TestClient, bob: TestClient) -> None:
+    ready(alice)
+    pledge_id = pledge(alice).json()["id"]
+    url = f"/pledges/{pledge_id}/result"
+    assert alice.get(url).json()["percent"] is None  # nothing decided yet
+    task = alice.get("/today").json()["occurrences"][0]
+    done = alice.post(f"/occurrences/{task['id']}/honor", json={"sentence": "Ten min"})
+    assert done.status_code == 422  # too short a sentence
+    sentence = {"sentence": "Ten minutes, on the floor"}
+    card = alice.post(f"/occurrences/{task['id']}/honor", json=sentence).json()
+    assert card["completed_at"] is not None
+    assert alice.get(url).json() == {
+        "percent": 100,
+        "best_streak": 1,
+        "makeups_done": 0,
+        "quest_ids": [task["quest_id"]],
+    }
+    assert bob.get(url).status_code == 404
+    bob.post("/auth/logout")
+    assert bob.get(url).status_code == 401

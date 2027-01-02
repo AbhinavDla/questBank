@@ -34,6 +34,7 @@ class UserRepository:
     def update_profile(self, user: User) -> None:
         row = self._session.get_one(UserRow, user.id)
         row.display_name = user.display_name
+        row.avatar_key = user.avatar_key
         row.timezone = user.timezone
         row.units = user.units
         row.week_start = user.week_start
@@ -113,7 +114,7 @@ def _to_row(user: User) -> UserRow:
         password_hash=user.password_hash,
         email_verified_at=user.email_verified_at,
         display_name=user.display_name,
-        avatar_url=user.avatar_url,
+        avatar_key=user.avatar_key,
         timezone=user.timezone,
         units=user.units,
         week_start=user.week_start,
@@ -139,7 +140,7 @@ def _to_domain(row: UserRow) -> User:
         password_hash=row.password_hash,
         email_verified_at=row.email_verified_at,
         display_name=row.display_name,
-        avatar_url=row.avatar_url,
+        avatar_key=row.avatar_key,
         timezone=row.timezone,
         units=row.units,
         week_start=row.week_start,

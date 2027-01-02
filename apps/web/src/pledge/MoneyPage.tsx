@@ -1,9 +1,11 @@
+import { useLocation } from "react-router";
 import { useMe } from "../auth/useMe";
 import { PracticeWeek } from "../today/PracticeWeek";
 import { DepositForm } from "./DepositForm";
 import { History } from "./History";
 import { formatCents } from "./money";
 import { PledgeForm } from "./PledgeForm";
+import { finishedPledge, PledgeResult } from "./PledgeResult";
 import { Unlock } from "./Unlock";
 import { useLedger, usePledges, type Ledger, type Pledge } from "./useLedger";
 
@@ -16,6 +18,8 @@ const SHOWN = [
 ] as const;
 
 export function MoneyPage() {
+  // "Start a new pledge with the same quests" brings them along
+  const same = (useLocation().state as { quests?: string[] } | null)?.quests;
   const me = useMe();
   const ledger = useLedger();
   const pledges = usePledges();
@@ -25,6 +29,7 @@ export function MoneyPage() {
   const money = me.data.money_stake_enabled;
   const rollover = ledger.data.rollover_pending;
   const active = pledges.data.find((p) => ["active", "closing"].includes(p.status));
+  const finished = finishedPledge(pledges.data);
   return (
     <section>
       <h1>{money ? "Money" : "Your stake"}</h1>
@@ -32,15 +37,22 @@ export function MoneyPage() {
       {money && rollover > 0 && (
         <p className="mt-4">{formatCents(rollover)} is waiting for your next pledge.</p>
       )}
-      <h2>{active ? "Your pledge" : "New pledge"}</h2>
-      {!active && pledges.data[0]?.status === "completed" && (
-        <LastPledge pledge={pledges.data[0]} />
+      {finished && (
+        <div className="mt-6">
+          <PledgeResult pledge={finished} />
+        </div>
       )}
+      <h2>{active ? "Your pledge" : "New pledge"}</h2>
       <PracticeWeek />
       {active ? (
         <ActivePledge pledge={active} />
       ) : (
-        <PledgeForm money={money} screen={me.data.screen_time_stake_enabled} />
+        <PledgeForm
+          key={same?.join()}
+          money={money}
+          screen={me.data.screen_time_stake_enabled}
+          only={same}
+        />
       )}
       {money && (
         <>
@@ -64,19 +76,6 @@ function Balances({ ledger }: { ledger: Ledger }) {
         </div>
       ))}
     </dl>
-  );
-}
-
-function LastPledge({ pledge }: { pledge: Pledge }) {
-  if (pledge.money_cents === 0) return <p className="card mb-4">Your last pledge is finished.</p>;
-  return (
-    <p className="card mb-4">
-      Your last pledge is finished. {formatCents(pledge.earned_total)} came back to your
-      wallet
-      {pledge.forfeited_total > 0
-        ? `, and ${formatCents(pledge.forfeited_total)} waits for your next pledge.`
-        : ". Every cent of it."}
-    </p>
   );
 }
 

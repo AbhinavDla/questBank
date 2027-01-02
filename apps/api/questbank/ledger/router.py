@@ -2,6 +2,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from questbank.db import get_session
@@ -11,7 +12,7 @@ from questbank.identity.domain import User
 from questbank.identity.service import utc_now
 from questbank.ledger.domain import Account
 from questbank.ledger.freeze import FreezeService
-from questbank.ledger.models import PledgeRow
+from questbank.ledger.models import PledgeQuestRow, PledgeRow
 from questbank.ledger.money import Money
 from questbank.ledger.repository import LedgerRepository, Memo, transfer
 from questbank.ledger.schemas import (
@@ -21,6 +22,7 @@ from questbank.ledger.schemas import (
     PlannedShareOut,
     PledgeIn,
     PledgeOut,
+    PledgeResultOut,
     PreviewOut,
     SummaryOut,
     TransactionOut,
@@ -31,6 +33,8 @@ from questbank.ledger.service import MoneyStakeOff, PledgeService, period_percen
 from questbank.ledger.unlock import UnlockService, open_unlock
 from questbank.pagination import Page, Paging
 from questbank.quests.domain import local_day
+from questbank.quests.models import QuestRow
+from questbank.quests.stats import best_streak, completion, day_by_day, history
 
 router = APIRouter(tags=["ledger"])
 Db = Annotated[Session, Depends(get_session)]
@@ -131,6 +135,25 @@ def get_pledge(
     pledge_id: UUID, user: CurrentUser, db: Db, pledges: Pledges
 ) -> PledgeOut:
     return _pledge(db, user, pledges.get(user, pledge_id))
+
+
+@router.get("/pledges/{pledge_id}/result")
+def pledge_result(
+    pledge_id: UUID, user: CurrentUser, db: Db, pledges: Pledges
+) -> PledgeResultOut:
+    pledge = pledges.get(user, pledge_id)
+    days = history(db, user.id, pledge.starts_on, pledge.ends_on, pledge_id=pledge.id)
+    quests = db.scalars(
+        select(QuestRow.id)
+        .join(PledgeQuestRow, PledgeQuestRow.quest_id == QuestRow.id)
+        .where(PledgeQuestRow.pledge_id == pledge.id, QuestRow.archived_at.is_(None))
+    )
+    return PledgeResultOut(
+        percent=completion(day.status for day in days),
+        best_streak=best_streak(status for _, status in day_by_day(days)),
+        makeups_done=sum(day.status == "recovered" for day in days),
+        quest_ids=list(quests),
+    )
 
 
 @router.patch("/pledges/{pledge_id}", status_code=status.HTTP_409_CONFLICT)

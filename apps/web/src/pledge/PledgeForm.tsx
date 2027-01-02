@@ -9,15 +9,15 @@ const ALL = { params: { query: { limit: 100 } } };
 
 type Terms = components["schemas"]["PledgeIn"];
 
-type Props = { money?: boolean; screen?: boolean };
+type Props = { money?: boolean; screen?: boolean; only?: string[] };
 
 /** What the person chose in their profile: a stake of money, of screen time, or both. */
-export function PledgeForm({ money = true, screen = false }: Props) {
+export function PledgeForm({ money = true, screen = false, only }: Props) {
   const queryClient = useQueryClient();
   const [amount, setAmount] = useState("");
   const [startsOn, setStartsOn] = useState("");
   const [endsOn, setEndsOn] = useState("");
-  const [left, setLeft] = useState<string[]>([]); // quests the user left out
+  const [touched, setLeft] = useState<string[]>(); // quests the user left out
   const [weights, setWeights] = useState<Record<string, number>>({});
   // One key per pledge, not per tap. A retry of the same form reuses it.
   const [key, setKey] = useState(() => crypto.randomUUID());
@@ -29,6 +29,8 @@ export function PledgeForm({ money = true, screen = false }: Props) {
     queryKey: ["quests"],
     queryFn: async () => (await api.GET("/quests", ALL)).data!.items,
   });
+  const others = quests.data?.filter((q) => only && !only.includes(q.id)) ?? [];
+  const left = touched ?? others.map((q) => q.id);
   const chosen = quests.data?.filter((q) => !left.includes(q.id)) ?? [];
   const onHonor = chosen.filter((q) => q.verification_method === "honor");
   const ready =

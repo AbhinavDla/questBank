@@ -1727,6 +1727,65 @@
         }
       }
     },
+    "/pledges/{pledge_id}/result": {
+      "get": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Pledge Result",
+        "operationId": "pledge_result_pledges__pledge_id__result_get",
+        "parameters": [
+          {
+            "name": "pledge_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Pledge Id"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PledgeResultOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pledges/{pledge_id}/unlock-requests": {
       "post": {
         "tags": [
@@ -2123,6 +2182,209 @@
                 "schema": {
                   "$ref": "#/components/schemas/Page_TransactionOut_"
                 }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/overview": {
+      "get": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Overview",
+        "description": "This month's counts, in the user's own time zone.",
+        "operationId": "overview_me_overview_get",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/avatar": {
+      "put": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Change Avatar",
+        "description": "Cleaned like every photo here: a real image, smaller, and without its GPS.",
+        "operationId": "change_avatar_me_avatar_put",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_change_avatar_me_avatar_put"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Remove Avatar",
+        "operationId": "remove_avatar_me_avatar_delete",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "See Avatar",
+        "description": "To a link that works for five minutes.",
+        "operationId": "see_avatar_me_avatar_get",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "307": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           },
@@ -6395,6 +6657,21 @@
         ],
         "title": "Body_calibrate_quests__quest_id__calibration_post"
       },
+      "Body_change_avatar_me_avatar_put": {
+        "properties": {
+          "photo": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "Photo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "photo"
+        ],
+        "title": "Body_change_avatar_me_avatar_put"
+      },
       "Body_send_photo_verifications_post": {
         "properties": {
           "challenge_id": {
@@ -7657,6 +7934,18 @@
             ],
             "title": "Completed Via"
           },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
           "share_cents": {
             "anyOf": [
               {
@@ -7701,6 +7990,7 @@
           "target_count",
           "status",
           "completed_via",
+          "completed_at",
           "share_cents",
           "focus_note",
           "makeup"
@@ -7724,6 +8014,44 @@
           "quest_ids"
         ],
         "title": "OrderIn"
+      },
+      "OverviewOut": {
+        "properties": {
+          "freezes_left": {
+            "type": "integer",
+            "title": "Freezes Left"
+          },
+          "appeals_left": {
+            "type": "integer",
+            "title": "Appeals Left"
+          },
+          "unlimited_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unlimited Days"
+          },
+          "unlocks": {
+            "items": {
+              "$ref": "#/components/schemas/UnlockedOut"
+            },
+            "type": "array",
+            "title": "Unlocks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "freezes_left",
+          "appeals_left",
+          "unlimited_days",
+          "unlocks"
+        ],
+        "title": "OverviewOut"
       },
       "Page_QuestOut_": {
         "properties": {
@@ -8144,6 +8472,46 @@
           "unlock"
         ],
         "title": "PledgeOut"
+      },
+      "PledgeResultOut": {
+        "properties": {
+          "percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          },
+          "best_streak": {
+            "type": "integer",
+            "title": "Best Streak"
+          },
+          "makeups_done": {
+            "type": "integer",
+            "title": "Makeups Done"
+          },
+          "quest_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Quest Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "percent",
+          "best_streak",
+          "makeups_done",
+          "quest_ids"
+        ],
+        "title": "PledgeResultOut",
+        "description": "How a pledge went, in days and tasks. The money is in PledgeOut."
       },
       "PolicyOut": {
         "properties": {
@@ -9614,6 +9982,32 @@
           "cooldown_ends_at"
         ],
         "title": "UnlockOut"
+      },
+      "UnlockedOut": {
+        "properties": {
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "completed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Completed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "starts_on",
+          "ends_on",
+          "completed_at"
+        ],
+        "title": "UnlockedOut"
       },
       "UserOut": {
         "properties": {

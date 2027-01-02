@@ -9,6 +9,7 @@ import { Connections } from "./Connections";
 import { FreezeDays } from "./FreezeDays";
 import { Login } from "./Login";
 import { turnOff } from "./push";
+import { ProfileHeader } from "./ProfileHeader";
 import { Reminders } from "./Reminders";
 import { TimeZoneSelect } from "./TimeZoneSelect";
 import { YourData } from "./YourData";
@@ -33,6 +34,7 @@ export function ProfilePage() {
   if (!me.data) return <p role="status">Loading…</p>;
   return (
     <>
+      <ProfileHeader user={me.data} />
       <ProfileForm user={me.data} />
       <FreezeDays />
       <Reminders />
@@ -40,6 +42,9 @@ export function ProfilePage() {
       <ul className="grid gap-3">
         <li>
           <Link to="/appearance">Theme and appearance</Link>
+        </li>
+        <li>
+          <Link to="/screen-time">Screen-time history</Link>
         </li>
         <li>
           <Link to="/workouts">Workouts and records</Link>
@@ -102,7 +107,7 @@ function ProfileForm({ user }: { user: User }) {
         save.mutate();
       }}
     >
-      <h1>Profile</h1>
+      <h2 className="mt-0">About you</h2>
       <label>
         Name
         <input

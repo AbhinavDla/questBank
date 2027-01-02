@@ -91,7 +91,12 @@ class Stats:
 
 
 def history(
-    db: Session, user_id: UUID, first: date, last: date, quest_id: UUID | None = None
+    db: Session,
+    user_id: UUID,
+    first: date,
+    last: date,
+    quest_id: UUID | None = None,
+    pledge_id: UUID | None = None,
 ) -> list[Day]:
     """Every task from first to last, oldest first. A miss that was made up is
     "recovered", and one that can still be made up is "pending"."""
@@ -113,6 +118,8 @@ def history(
     )
     if quest_id is not None:
         stmt = stmt.where(QuestRow.id == quest_id)
+    if pledge_id is not None:
+        stmt = stmt.where(OccurrenceRow.pledge_id == pledge_id)
     return [Day(*row) for row in db.execute(stmt)]
 
 

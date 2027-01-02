@@ -13,6 +13,7 @@ from questbank.identity.router import router as identity_router
 from questbank.ledger.router import router as ledger_router
 from questbank.observability import RequestIdMiddleware, configure_logging
 from questbank.privacy.router import router as privacy_router
+from questbank.profile import router as profile_router
 from questbank.quests.progress_router import router as progress_router
 from questbank.quests.router import router as quests_router
 from questbank.reminders.router import router as reminders_router
@@ -38,6 +39,7 @@ app.add_middleware(RequestIdMiddleware)  # added last, so it is outermost
 app.include_router(identity_router)
 app.include_router(quests_router)
 app.include_router(ledger_router)
+app.include_router(profile_router)
 app.include_router(progress_router)
 app.include_router(verification_router)
 app.include_router(screen_time_router)

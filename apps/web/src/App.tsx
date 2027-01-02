@@ -29,6 +29,10 @@ const KitchenPage = lazy(() =>
   import("./cooking/KitchenPage").then((m) => ({ default: m.KitchenPage })),
 );
 
+const ScreenTimePage = lazy(() =>
+  import("./profile/ScreenTimePage").then((m) => ({ default: m.ScreenTimePage })),
+);
+
 const WeekPage = lazy(() =>
   import("./progress/WeekPage").then((m) => ({ default: m.WeekPage })),
 );
@@ -69,6 +73,7 @@ export default function App() {
               <Route path="/quests/:id" element={<EditQuestPage />} />
               <Route path="/money" element={<MoneyPage />} />
               <Route path="/kitchen" element={<KitchenPage />} />
+              <Route path="/screen-time" element={<ScreenTimePage />} />
               <Route path="/week" element={<WeekPage />} />
               <Route path="/progress" element={<ProgressPage />} />
               <Route path="/applications" element={<ApplicationsPage />} />

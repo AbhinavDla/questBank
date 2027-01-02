@@ -131,6 +131,7 @@ class OccurrenceOut(BaseModel):
     target_count: int | None
     status: str
     completed_via: str | None
+    completed_at: datetime | None
     share_cents: int | None
     focus_note: str | None
     makeup: MakeupOut | None
@@ -149,6 +150,7 @@ class OccurrenceOut(BaseModel):
             target_count=row.quest.target_count,
             status=_status(row, makeup),
             completed_via=row.completed_via,
+            completed_at=row.completed_at,
             share_cents=row.share_cents,
             focus_note=row.focus_note,
             makeup=MakeupOut(

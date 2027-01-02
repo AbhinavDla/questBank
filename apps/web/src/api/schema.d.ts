@@ -456,6 +456,23 @@ export interface paths {
         patch: operations["change_pledge_pledges__pledge_id__patch"];
         trace?: never;
     };
+    "/pledges/{pledge_id}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pledge Result */
+        get: operations["pledge_result_pledges__pledge_id__result_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pledges/{pledge_id}/unlock-requests": {
         parameters: {
             query?: never;
@@ -554,6 +571,51 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Overview
+         * @description This month's counts, in the user's own time zone.
+         */
+        get: operations["overview_me_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * See Avatar
+         * @description To a link that works for five minutes.
+         */
+        get: operations["see_avatar_me_avatar_get"];
+        /**
+         * Change Avatar
+         * @description Cleaned like every photo here: a real image, smaller, and without its GPS.
+         */
+        put: operations["change_avatar_me_avatar_put"];
+        post?: never;
+        /** Remove Avatar */
+        delete: operations["remove_avatar_me_avatar_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1806,6 +1868,14 @@ export interface components {
              */
             accuracy: number;
         };
+        /** Body_change_avatar_me_avatar_put */
+        Body_change_avatar_me_avatar_put: {
+            /**
+             * Photo
+             * Format: binary
+             */
+            photo: string;
+        };
         /** Body_send_photo_verifications_post */
         Body_send_photo_verifications_post: {
             /**
@@ -2285,6 +2355,8 @@ export interface components {
             status: string;
             /** Completed Via */
             completed_via: string | null;
+            /** Completed At */
+            completed_at: string | null;
             /** Share Cents */
             share_cents: number | null;
             /** Focus Note */
@@ -2295,6 +2367,17 @@ export interface components {
         OrderIn: {
             /** Quest Ids */
             quest_ids: string[];
+        };
+        /** OverviewOut */
+        OverviewOut: {
+            /** Freezes Left */
+            freezes_left: number;
+            /** Appeals Left */
+            appeals_left: number;
+            /** Unlimited Days */
+            unlimited_days: number | null;
+            /** Unlocks */
+            unlocks: components["schemas"]["UnlockedOut"][];
         };
         /** Page[QuestOut] */
         Page_QuestOut_: {
@@ -2461,6 +2544,20 @@ export interface components {
             /** Forfeited Total */
             forfeited_total: number;
             unlock: components["schemas"]["UnlockOut"] | null;
+        };
+        /**
+         * PledgeResultOut
+         * @description How a pledge went, in days and tasks. The money is in PledgeOut.
+         */
+        PledgeResultOut: {
+            /** Percent */
+            percent: number | null;
+            /** Best Streak */
+            best_streak: number;
+            /** Makeups Done */
+            makeups_done: number;
+            /** Quest Ids */
+            quest_ids: string[];
         };
         /**
          * PolicyOut
@@ -2987,6 +3084,24 @@ export interface components {
              * Format: date-time
              */
             cooldown_ends_at: string;
+        };
+        /** UnlockedOut */
+        UnlockedOut: {
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /**
+             * Completed At
+             * Format: date-time
+             */
+            completed_at: string;
         };
         /** UserOut */
         UserOut: {
@@ -4153,6 +4268,39 @@ export interface operations {
             };
         };
     };
+    pledge_result_pledges__pledge_id__result_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pledge_id: string;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PledgeResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     request_unlock_pledges__pledge_id__unlock_requests_post: {
         parameters: {
             query?: never;
@@ -4372,6 +4520,134 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_TransactionOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    overview_me_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    see_avatar_me_avatar_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            307: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_avatar_me_avatar_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_change_avatar_me_avatar_put"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_avatar_me_avatar_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"];
                 };
             };
             /** @description Validation Error */

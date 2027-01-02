@@ -10,7 +10,6 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=(".env", "../../.env"), extra="ignore")
 
     database_url: str
-    jwt_secret: SecretStr
     anthropic_api_key: SecretStr
     # Off: no calls to Claude, and a photo counts when its code and place are right
     ai_enabled: bool = False
@@ -27,6 +26,12 @@ class Settings(BaseSettings):
     photo_bucket: str | None = None
     photo_folder: str = ".photos"
     session_cookie_secure: bool = True
+    # "Sign in with Google" and Google Calendar. Left out: the buttons aren't shown
+    google_client_id: str | None = None
+    google_client_secret: SecretStr | None = None
+    google_redirect_uri: str | None = None  # https://.../auth/google/callback
+    # Encrypts Google's tokens. Two keys with a comma: the new one first
+    token_key: SecretStr | None = None
     # Left out: emails are printed in the log instead of sent
     mail_from: str | None = None
     web_origins: list[str] = ["http://localhost:5173"]

@@ -1,6 +1,7 @@
 """Every table in one import, so Alembic and the tests see the same schema."""
 
 import questbank.ai
+import questbank.google.models
 import questbank.helpers.cooking.models
 import questbank.helpers.gym.models
 import questbank.helpers.internships.models

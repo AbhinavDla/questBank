@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router";
 import { api } from "../api/client";
 import type { components } from "../api/schema";
 import { useMe } from "../auth/useMe";
+import { Connections } from "./Connections";
 import { FreezeDays } from "./FreezeDays";
 import { Login } from "./Login";
 import { TimeZoneSelect } from "./TimeZoneSelect";
@@ -40,7 +41,8 @@ export function ProfilePage() {
           <Link to="/applications">Applications</Link>
         </li>
       </ul>
-      <Login email={me.data.email} />
+      <Connections leetcode={me.data.leetcode_username} />
+      <Login email={me.data.email} hasPassword={me.data.has_password} />
       <YourData />
     </>
   );

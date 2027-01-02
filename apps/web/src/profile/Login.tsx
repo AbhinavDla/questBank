@@ -1,9 +1,21 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
+import { Link } from "react-router";
 import { api } from "../api/client";
 
 /** Your email and password. Both ask for the password you have now. */
-export function Login({ email }: { email: string }) {
+export function Login({ email, hasPassword }: { email: string; hasPassword: boolean }) {
+  if (!hasPassword) {
+    return (
+      <section>
+        <h2>Logging in</h2>
+        <p>
+          You log in with Google, as {email}. To change your email or delete your account,
+          first <Link to="/forgot-password">set a password</Link>.
+        </p>
+      </section>
+    );
+  }
   return (
     <section>
       <h2>Logging in</h2>

@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
@@ -6,6 +6,7 @@ import { show } from "../test/render";
 import { server } from "../test/server";
 import { ForgotPasswordPage } from "./ForgotPasswordPage";
 import { ResetPasswordPage } from "./ResetPasswordPage";
+import { LoginPage } from "./LoginPage";
 import { WelcomePage } from "./WelcomePage";
 
 test("asking for a link says the same for every address", async () => {
@@ -32,6 +33,17 @@ test("the secret from the link goes to the server, and an old one offers a new l
   await userEvent.click(screen.getByRole("button", { name: "Save" }));
   expect(await screen.findByRole("link", { name: "Get a new link" })).toBeVisible();
   expect(sent).toEqual({ token: "abc", password: "a much better one" });
+});
+
+test("Google's button shows only when the server knows Google", async () => {
+  show(<LoginPage />, "/login?problem=google_use_password");
+  expect(screen.getByRole("alert")).toHaveTextContent("already has an account");
+  expect(screen.queryByText("Continue with Google")).toBeNull();
+  cleanup();
+  server.use(http.get("*/auth/options", () => HttpResponse.json({ google: true })));
+  show(<LoginPage />);
+  const link = await screen.findByRole("link", { name: "Continue with Google" });
+  expect(link).toHaveAttribute("href", expect.stringContaining("/auth/google/start?timezone="));
 });
 
 test("welcome: two steps are saved, then comes the first quest", async () => {

@@ -13,6 +13,7 @@ from questbank.quests.models import OccurrenceRow
 from questbank.quests.settlement import settle_days
 from questbank.verification.leetcode import (
     HttpLeetCodeClient,
+    LeetCodeClient,
     LeetCodeUnavailable,
     Solved,
     get_leetcode,
@@ -56,7 +57,31 @@ def test_a_changed_answer_is_an_outage_not_a_crash(status: int, body: object) ->
         answering(status, body).recent_solved("dave")
 
 
+def use(leetcode: LeetCodeClient) -> None:
+    app.dependency_overrides[get_leetcode] = lambda: leetcode
+
+
+def test_a_username_is_checked_when_its_saved(
+    alice: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    save = {"leetcode_username": "dvae"}
+    for answer, status in (
+        ({"data": {"matchedUser": None}}, 422),
+        ({"data": {"matchedUser": {"username": "dvae"}}}, 200),
+    ):
+        monkeypatch.setitem(
+            app.dependency_overrides, get_leetcode, partial(answering, 200, answer)
+        )
+        assert alice.patch("/me", json=save).status_code == status
+    use(answering(500, {}))
+    other = {"leetcode_username": "other"}
+    assert alice.patch("/me", json=other).status_code == 200  # not their fault
+
+
 class FakeLeetCode:
+    def exists(self, username: str) -> bool:
+        return True
+
     def __init__(self) -> None:
         self.solved: list[Solved] = []
         self.down = False

@@ -8,10 +8,10 @@ from sqlalchemy.orm import Session
 
 from questbank.db import Base
 from questbank.errors import Conflict
+from questbank.google.models import GoogleAccountRow
 from questbank.identity.domain import User
 from questbank.identity.models import UserRow
 from questbank.identity.repository import lock_user
-from questbank.identity.security import hash_password, new_session_token
 from questbank.jobs.queue import enqueue
 from questbank.ledger.service import has_active_pledge
 from questbank.privacy.rules import RULES, TABLES, Erase
@@ -50,6 +50,7 @@ class PrivacyService:
         if has_active_pledge(self._db, user.id):
             raise PledgeStillRunning()  # or this would be the free way out
         self._delete_photos_soon(user.id)
+        self._close_google_soon(user.id)
         self._groups.leave_all(user)
         self._stop_quests(user)
         # Backwards: a table comes before the tables it points to
@@ -80,6 +81,12 @@ class PrivacyService:
         if keys:
             enqueue(self._db, "delete_photos", {"keys": keys})
 
+    def _close_google_soon(self, user_id: UUID) -> None:
+        """Google would keep our permission. So a job hands it back."""
+        row = self._db.get(GoogleAccountRow, user_id)
+        if row and row.calendar_token:
+            enqueue(self._db, "revoke_google", {"locked": row.calendar_token})
+
     def _stop_quests(self, user: User) -> None:
         """No new days, and nothing left open."""
         today = local_day(self._now(), user.timezone)
@@ -93,7 +100,7 @@ class PrivacyService:
     def _become_nobody(self, user_id: UUID) -> None:
         row = self._db.get_one(UserRow, user_id)
         row.email = f"deleted-{uuid4()}@invalid"  # the real one is free again
-        row.password_hash = hash_password(new_session_token())  # nobody knows it
+        row.password_hash = None  # nobody can log in
         row.email_verified_at = None
         row.display_name = "Deleted user"
         row.avatar_url = None

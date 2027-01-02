@@ -46,7 +46,7 @@ class UserRepository:
         row.screen_time_stake_enabled = user.screen_time_stake_enabled
         self._session.flush()
 
-    def set_password(self, user_id: UUID, password_hash: str) -> None:
+    def set_password(self, user_id: UUID, password_hash: str | None) -> None:
         self._session.get_one(UserRow, user_id).password_hash = password_hash
         self._session.flush()
 

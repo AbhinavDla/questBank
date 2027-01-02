@@ -32,7 +32,7 @@ jobs:
             --query Parameter.Value --name "$SETTINGS/DIRECT_DATABASE_URL")
           echo "::add-mask::$DATABASE_URL"
           export DATABASE_URL
-          docker run --rm -e DATABASE_URL -e JWT_SECRET=x -e ANTHROPIC_API_KEY=x \
+          docker run --rm -e DATABASE_URL -e ANTHROPIC_API_KEY=x \
             "$IMAGE" alembic upgrade head
 
       - uses: aws-actions/amazon-ecs-deploy-express-service@v1
@@ -58,7 +58,6 @@ jobs:
           secrets: |
             [
               {"name": "DATABASE_URL", "valueFrom": "${{ env.SETTINGS }}/DATABASE_URL"},
-              {"name": "JWT_SECRET", "valueFrom": "${{ env.SETTINGS }}/JWT_SECRET"},
               {"name": "ANTHROPIC_API_KEY", "valueFrom": "${{ env.SETTINGS }}/ANTHROPIC_API_KEY"}
             ]
 

@@ -46,11 +46,25 @@ class IdentityService:
         timezone: str,
         units: str = "kg",
     ) -> tuple[User, str]:
+        user = self.add_user(
+            email, hash_password(password), display_name, timezone, units
+        )
+        return user, self.start_session(user)
+
+    def add_user(
+        self,
+        email: str,
+        password_hash: str | None,
+        display_name: str,
+        timezone: str,
+        units: str = "kg",
+    ) -> User:
+        """No commit here: the account and its first login are saved together."""
         if self._users.get_by_email(email) is not None:
             raise EmailTaken()
         user = User(
             email=email,
-            password_hash=hash_password(password),
+            password_hash=password_hash,
             display_name=display_name,
             timezone=timezone,
             units=units,
@@ -62,9 +76,7 @@ class IdentityService:
         except IntegrityError:  # two sign-ups for one email at the same moment
             self._db.rollback()
             raise EmailTaken() from None
-        token = self._start_session(user)
-        self._db.commit()
-        return user, token
+        return user
 
     def login(self, email: str, password: str) -> tuple[User, str]:
         self._limiter.check(email)
@@ -75,9 +87,7 @@ class IdentityService:
             raise BadCredentials()
         assert user is not None
         self._limiter.clear(email)
-        token = self._start_session(user)
-        self._db.commit()
-        return user, token
+        return user, self.start_session(user)
 
     def confirm_password(self, user: User, password: str) -> None:
         """Once more, before something that can't be undone. Guesses count."""
@@ -132,7 +142,9 @@ class IdentityService:
     def end_practice_week(self, user: User) -> User:
         return self.update_profile(user, {"practice_week_ends_on": None})
 
-    def _start_session(self, user: User) -> str:
+    def start_session(self, user: User) -> str:
+        """Commits, together with whatever came before it."""
         token = new_session_token()
         self._sessions.add(Session.start(user.id, hash_token(token), self._now()))
+        self._db.commit()
         return token

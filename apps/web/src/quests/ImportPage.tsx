@@ -2,6 +2,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../api/client";
 import type { components } from "../api/schema";
+import { GoogleProblem } from "../auth/GoogleButton";
+import { ConnectCalendar, useConnections } from "../profile/Connections";
 import { DAYS } from "./labels";
 
 type Suggestion = components["schemas"]["SuggestionOut"];
@@ -19,6 +21,11 @@ export function ImportPage() {
       return (await api.POST("/calendar/suggestions", { body })).data!;
     },
   });
+  const connected = useConnections().data;
+  const google = useMutation({
+    mutationFn: async () => (await api.POST("/me/google-calendar/suggestions")).data!,
+  });
+  const found = google.data ?? read.data;
   return (
     <section>
       <h1>Import from your calendar</h1>
@@ -26,6 +33,24 @@ export function ImportPage() {
         We look at the next two weeks and suggest what could be a quest. Nothing is added
         without your tap, and we keep neither the link nor the events.
       </p>
+      <GoogleProblem />
+      {connected?.google_available && (
+        <div className="card mb-6 grid gap-2">
+          <p className="font-medium">Google Calendar</p>
+          {connected.calendar_connected ? (
+            <button onClick={() => google.mutate()} disabled={google.isPending}>
+              Read my Google Calendar
+            </button>
+          ) : (
+            <ConnectCalendar />
+          )}
+          {google.isError && (
+            <p role="alert">
+              {google.error.message}. <ConnectCalendar />
+            </p>
+          )}
+        </div>
+      )}
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -52,10 +77,10 @@ export function ImportPage() {
         {read.isError && <p role="alert">{read.error.message}</p>}
         <button disabled={(!link && !file) || read.isPending}>Read my calendar</button>
       </form>
-      {read.data?.length === 0 && <p>There's nothing in the next two weeks.</p>}
+      {found?.length === 0 && <p>There's nothing in the next two weeks.</p>}
       <ul className="mt-6 grid gap-3">
-        {read.data?.map((found) => (
-          <Found key={found.title} found={found} />
+        {found?.map((one) => (
+          <Found key={one.title} found={one} />
         ))}
       </ul>
     </section>

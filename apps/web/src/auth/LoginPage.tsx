@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { z } from "zod";
 import { api } from "../api/client";
+import { GoogleButton, GoogleProblem } from "./GoogleButton";
 import { safeNext } from "./RequireLogin";
 
 const schema = z.object({
@@ -33,6 +34,7 @@ export function LoginPage() {
     <main className="mx-auto max-w-sm px-4 py-12">
       <form onSubmit={handleSubmit((form) => login.mutate(form))} noValidate>
       <h1>Log in</h1>
+      <GoogleProblem />
       <label>
         Email
         <input type="email" autoComplete="email" {...register("email")} />
@@ -54,6 +56,7 @@ export function LoginPage() {
         {login.isPending ? "Logging in…" : "Log in"}
       </button>
       </form>
+      <GoogleButton />
       <p className="mt-6 text-sm">
         No account yet? <Link to={`/register?${params}`}>Create one</Link>
       </p>

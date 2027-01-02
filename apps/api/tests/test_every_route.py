@@ -16,6 +16,9 @@ PUBLIC = {
     ("post", "/auth/password-reset"),
     ("post", "/auth/password-reset/confirm"),  # the link is the proof
     ("post", "/auth/email/confirm"),
+    ("get", "/auth/options"),
+    ("get", "/auth/google/start"),
+    ("get", "/auth/google/callback"),  # checks its own cookie and state
     ("get", "/health"),
     ("get", "/health/live"),
     ("get", "/health/ready"),

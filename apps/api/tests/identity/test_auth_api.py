@@ -42,7 +42,7 @@ def test_register_stores_an_argon2id_hash(client: TestClient, session: Session) 
     client.post("/auth/signup", json=GOOD)
 
     row = session.scalars(select(UserRow)).one()
-    assert row.password_hash.startswith("$argon2id$")
+    assert row.password_hash and row.password_hash.startswith("$argon2id$")
     assert GOOD["password"] not in row.password_hash
 
 

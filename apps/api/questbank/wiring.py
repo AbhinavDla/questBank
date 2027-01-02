@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session, sessionmaker
 from questbank.ai import Claude, get_client
 from questbank.cache import get_cache
 from questbank.events import EventBus
+from questbank.google.client import get_google
+from questbank.google.service import revoke_google
 from questbank.helpers.gym.service import GymHelper
 from questbank.identity.links import (
     email_change_link,
@@ -113,6 +115,9 @@ def job_handlers(sessions: sessionmaker[Session]) -> dict[str, Handler]:
         ),
         "email_changed": lambda db, payload: email_changed(
             get_mailer(), payload["old_email"]
+        ),
+        "revoke_google": lambda db, payload: revoke_google(
+            get_google(), payload["locked"]
         ),
         "settle": lambda db, payload: settle(sessions, utc_now()),
         "check_photo": lambda db, payload: check_photo(

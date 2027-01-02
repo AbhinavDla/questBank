@@ -110,7 +110,7 @@ def test_export_has_the_facts_and_no_secrets(
         assert found[table], table
     assert "Bob" not in response.text
     hashed = session.scalars(select(UserRow.password_hash)).all()
-    assert not any(secret in response.text for secret in hashed)
+    assert not any(secret and secret in response.text for secret in hashed)
 
 
 def test_deleting_removes_the_person_and_keeps_the_books(

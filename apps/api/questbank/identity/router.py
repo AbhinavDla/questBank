@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from questbank.cache import get_redis
 from questbank.db import get_session
-from questbank.errors import Conflict
+from questbank.errors import AppError, Conflict
 from questbank.identity.dependencies import (
     SESSION_COOKIE,
     CurrentUser,
@@ -30,8 +30,19 @@ from questbank.identity.service import utc_now
 from questbank.ledger.service import has_active_pledge
 from questbank.rate_limit import RateLimiter
 from questbank.settings import get_settings
+from questbank.verification.leetcode import (
+    LeetCodeClient,
+    LeetCodeUnavailable,
+    get_leetcode,
+)
 
 router = APIRouter(tags=["auth"])
+
+
+class NoSuchLeetCodeUser(AppError):
+    status_code = 422
+    code = "no_such_leetcode_user"
+    message = "We couldn't find that LeetCode user"
 
 
 class ActivePledge(Conflict):
@@ -39,7 +50,7 @@ class ActivePledge(Conflict):
     message = "Finish or unlock your active pledge first"
 
 
-def _set_session_cookie(response: Response, token: str) -> None:
+def set_session_cookie(response: Response, token: str) -> None:
     response.set_cookie(
         SESSION_COOKIE,
         token,
@@ -60,14 +71,14 @@ def register(body: RegisterIn, response: Response, service: Service) -> UserOut:
     user, token = service.register(
         body.email, body.password, body.display_name, body.timezone, body.units
     )
-    _set_session_cookie(response, token)
+    set_session_cookie(response, token)
     return _out(user)
 
 
 @router.post("/auth/login")
 def login(body: LoginIn, response: Response, service: Service) -> UserOut:
     user, token = service.login(body.email, body.password)
-    _set_session_cookie(response, token)
+    set_session_cookie(response, token)
     return _out(user)
 
 
@@ -150,14 +161,27 @@ def update_me(
     user: CurrentUser,
     service: Service,
     db: Annotated[Session, Depends(get_session)],
+    leetcode: Annotated[LeetCodeClient, Depends(get_leetcode)],
 ) -> UserOut:
     changes = body.model_dump(exclude_none=True)
+    name = changes.get("leetcode_username")
+    if name and name != user.leetcode_username:
+        _check_leetcode(leetcode, name)
     softer = body.money_stake_enabled is False or (
         body.hardcore_mode is False and user.hardcore_mode
     )
     if softer and has_active_pledge(db, user.id):
         raise ActivePledge()
     return _out(service.update_profile(user, changes))
+
+
+def _check_leetcode(client: LeetCodeClient, name: str) -> None:
+    """A typo would only show up tomorrow, as a missed day."""
+    try:
+        if not client.exists(name):
+            raise NoSuchLeetCodeUser()
+    except LeetCodeUnavailable:
+        pass  # their outage is no reason to refuse a name
 
 
 @router.post("/me/practice-week/end")

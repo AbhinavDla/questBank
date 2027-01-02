@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { z } from "zod";
 import { api, ApiError } from "../api/client";
+import { GoogleButton } from "./GoogleButton";
 import { safeNext } from "./RequireLogin";
 
 const schema = z.object({
@@ -67,6 +68,7 @@ export function RegisterPage() {
       {errors.root && <p role="alert">{errors.root.message}</p>}
       <button disabled={signUp.isPending}>Sign up</button>
       </form>
+      <GoogleButton />
       <p className="mt-6 text-sm">
         Already have an account? <Link to={`/login?${params}`}>Log in</Link>
       </p>

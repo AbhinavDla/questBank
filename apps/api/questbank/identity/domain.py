@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 @dataclass
 class User:
     email: str
-    password_hash: str
+    password_hash: str | None  # None: logs in with Google only
     display_name: str
     timezone: str
     id: UUID = field(default_factory=uuid4)
@@ -25,6 +25,10 @@ class User:
     theme_preset: str = "default"
     theme_mode: str = "system"
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+
+    @property
+    def has_password(self) -> bool:
+        return self.password_hash is not None
 
     def in_practice_week(self, today: date) -> bool:
         ends_on = self.practice_week_ends_on

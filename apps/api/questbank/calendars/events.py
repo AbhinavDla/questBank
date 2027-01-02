@@ -31,7 +31,7 @@ def read_events(
         events = [
             CalendarEvent(
                 str(item.get("SUMMARY", "")).strip()[:80],
-                _instant(item["DTSTART"].dt, ZoneInfo(timezone)),
+                instant(item["DTSTART"].dt, timezone),
             )
             for item in found
         ]
@@ -40,9 +40,9 @@ def read_events(
     return sorted((e for e in events if e.title), key=lambda e: e.starts_at)
 
 
-def _instant(value: date | datetime, zone: ZoneInfo) -> datetime:
+def instant(value: date | datetime, timezone: str) -> datetime:
     if not isinstance(value, datetime):  # an all-day event is just a date
         value = datetime.combine(value, time.min)
     if value.tzinfo is None:  # "floating" time means the user's own zone
-        value = value.replace(tzinfo=zone)
+        value = value.replace(tzinfo=ZoneInfo(timezone))
     return value.astimezone(UTC)

@@ -4,7 +4,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from functools import lru_cache
-from typing import Protocol
+from typing import Any, Protocol
 
 import httpx2
 
@@ -25,11 +25,17 @@ class LeetCodeUnavailable(AppError):
 
 
 class LeetCodeClient(Protocol):
+    def exists(self, username: str) -> bool: ...
     def recent_solved(self, username: str) -> list[Solved]: ...
 
 
 QUERY = """query recent($username: String!, $limit: Int!) {
   recentAcSubmissionList(username: $username, limit: $limit) { titleSlug timestamp }
+}"""
+
+
+USER_QUERY = """query user($username: String!) {
+  matchedUser(username: $username) { username }
 }"""
 
 
@@ -39,18 +45,28 @@ class HttpLeetCodeClient:
     def __init__(self, http: httpx2.Client) -> None:
         self._http = http
 
+    def exists(self, username: str) -> bool:
+        return self._ask(USER_QUERY, username=username)["matchedUser"] is not None
+
     def recent_solved(self, username: str) -> list[Solved]:
-        body = {"query": QUERY, "variables": {"username": username, "limit": 20}}
+        try:
+            return [
+                Solved(r["titleSlug"], datetime.fromtimestamp(int(r["timestamp"]), UTC))
+                for r in self._ask(QUERY, username=username, limit=20)[
+                    "recentAcSubmissionList"
+                ]
+            ]
+        except (KeyError, TypeError, ValueError) as exc:
+            raise LeetCodeUnavailable() from exc
+
+    def _ask(self, query: str, **variables: object) -> dict[str, Any]:
+        body = {"query": query, "variables": variables}
         try:
             response = self._http.post(
                 "https://leetcode.com/graphql", json=body, timeout=5
             )
             response.raise_for_status()
-            rows = response.json()["data"]["recentAcSubmissionList"]
-            return [
-                Solved(r["titleSlug"], datetime.fromtimestamp(int(r["timestamp"]), UTC))
-                for r in rows
-            ]
+            return dict(response.json()["data"])
         except (httpx2.HTTPError, KeyError, TypeError, ValueError) as exc:
             raise LeetCodeUnavailable() from exc
 

@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from questbank.calendars.router import router as calendar_router
 from questbank.error_handlers import install as install_error_handlers
+from questbank.google.router import router as google_router
 from questbank.health import router as health_router
 from questbank.helpers.cooking.router import router as cooking_router
 from questbank.helpers.gym.router import router as gym_router
@@ -40,6 +41,7 @@ app.include_router(progress_router)
 app.include_router(verification_router)
 app.include_router(screen_time_router)
 app.include_router(calendar_router)
+app.include_router(google_router)
 app.include_router(helpers_router)
 app.include_router(gym_router)
 app.include_router(internships_router)

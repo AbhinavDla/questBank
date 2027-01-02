@@ -2965,6 +2965,362 @@
         }
       }
     },
+    "/auth/options": {
+      "get": {
+        "tags": [
+          "google"
+        ],
+        "summary": "Auth Options",
+        "description": "So the page shows a button only when it works.",
+        "operationId": "auth_options_auth_options_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthOptionsOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/google/start": {
+      "get": {
+        "tags": [
+          "google"
+        ],
+        "summary": "Start Login",
+        "operationId": "start_login_auth_google_start_get",
+        "parameters": [
+          {
+            "name": "timezone",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "UTC",
+              "title": "Timezone"
+            }
+          },
+          {
+            "name": "units",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "kg",
+                "lb"
+              ],
+              "type": "string",
+              "default": "kg",
+              "title": "Units"
+            }
+          }
+        ],
+        "responses": {
+          "307": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/google-calendar/start": {
+      "get": {
+        "tags": [
+          "google"
+        ],
+        "summary": "Start Calendar",
+        "description": "One question at a time: the calendar is asked for when it's needed.",
+        "operationId": "start_calendar_me_google_calendar_start_get",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "307": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/google/callback": {
+      "get": {
+        "tags": [
+          "google"
+        ],
+        "summary": "Come Back",
+        "description": "A person looks at this address, so a problem is a page and not JSON.",
+        "operationId": "come_back_auth_google_callback_get",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "default": "",
+              "title": "State"
+            }
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 2000,
+              "default": "",
+              "title": "Code"
+            }
+          },
+          {
+            "name": "google_trip",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Google Trip"
+            }
+          },
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/connections": {
+      "get": {
+        "tags": [
+          "google"
+        ],
+        "summary": "Connections",
+        "operationId": "connections_me_connections_get",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/google-calendar/suggestions": {
+      "post": {
+        "tags": [
+          "google"
+        ],
+        "summary": "Suggest From Google",
+        "operationId": "suggest_from_google_me_google_calendar_suggestions_post",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SuggestionOut"
+                  },
+                  "title": "Response Suggest From Google Me Google Calendar Suggestions Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/google-calendar": {
+      "delete": {
+        "tags": [
+          "google"
+        ],
+        "summary": "Disconnect",
+        "description": "The quests stay. Only our way into the calendar is gone.",
+        "operationId": "disconnect_me_google_calendar_delete",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/occurrences/{occurrence_id}/helper": {
       "get": {
         "tags": [
@@ -5196,6 +5552,19 @@
         ],
         "title": "ApplicationPatch"
       },
+      "AuthOptionsOut": {
+        "properties": {
+          "google": {
+            "type": "boolean",
+            "title": "Google"
+          }
+        },
+        "type": "object",
+        "required": [
+          "google"
+        ],
+        "title": "AuthOptionsOut"
+      },
       "Body_calibrate_quests__quest_id__calibration_post": {
         "properties": {
           "photo": {
@@ -5402,6 +5771,36 @@
           "expires_in_seconds"
         ],
         "title": "ChallengeOut"
+      },
+      "ConnectionsOut": {
+        "properties": {
+          "google_available": {
+            "type": "boolean",
+            "title": "Google Available"
+          },
+          "google_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Google Email"
+          },
+          "calendar_connected": {
+            "type": "boolean",
+            "title": "Calendar Connected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "google_available",
+          "google_email",
+          "calendar_connected"
+        ],
+        "title": "ConnectionsOut"
       },
       "CookingView": {
         "properties": {
@@ -8074,6 +8473,10 @@
             "type": "string",
             "title": "Email"
           },
+          "has_password": {
+            "type": "boolean",
+            "title": "Has Password"
+          },
           "display_name": {
             "type": "string",
             "title": "Display Name"
@@ -8157,6 +8560,7 @@
         "required": [
           "id",
           "email",
+          "has_password",
           "display_name",
           "timezone",
           "avatar_url",

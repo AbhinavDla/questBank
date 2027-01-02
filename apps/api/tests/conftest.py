@@ -14,7 +14,19 @@ os.environ["SESSION_COOKIE_SECURE"] = "true"
 
 from questbank.db import get_session
 from questbank.main import app
+from questbank.verification.leetcode import Solved, get_leetcode
 from tests.helpers import register
+
+
+class NoLeetCode:
+    """No test talks to the real one. Every name exists, and solved nothing."""
+
+    def exists(self, username: str) -> bool:
+        return True
+
+    def recent_solved(self, username: str) -> list[Solved]:
+        return []
+
 
 API_ROOT = Path(__file__).parents[1]
 TEST_DATABASE_URL = os.environ.get(
@@ -52,6 +64,7 @@ def session(engine: Engine) -> Iterator[Session]:
 def client(session: Session) -> Iterator[TestClient]:
     """A logged-out client. https:// because the session cookie is Secure."""
     app.dependency_overrides[get_session] = lambda: session
+    app.dependency_overrides[get_leetcode] = NoLeetCode
     yield TestClient(app, base_url="https://testserver")
     app.dependency_overrides.clear()
 

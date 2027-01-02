@@ -27,7 +27,7 @@ locals {
   parameters = "arn:aws:ssm:${data.aws_region.here.region}:${data.aws_caller_identity.me.account_id}:parameter/questbank/${var.env}"
 
   # Only names. The values are typed in by hand, so they never get into the code or the state.
-  api_secrets    = ["DATABASE_URL", "JWT_SECRET", "ANTHROPIC_API_KEY"]
+  api_secrets    = ["DATABASE_URL", "ANTHROPIC_API_KEY"]
   worker_secrets = concat(local.api_secrets, ["DIRECT_DATABASE_URL"])
 
   settings = {

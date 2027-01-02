@@ -82,6 +82,7 @@ class ProfilePatch(BaseModel):
 class UserOut(BaseModel):
     id: UUID
     email: str
+    has_password: bool
     display_name: str
     timezone: str
     avatar_url: str | None
